@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.sraatolye.bilgiodasi",
+      "sha256_cert_fingerprints": [
+        "A2:AE:69:F7:83:B9:17:6A:50:F3:56:89:B9:D2:CB:BC:EC:52:E8:2C:5C:76:4B:4E:A3:CC:56:71:B5:4C:C4:6E"
+      ]
+    }
+  }
+]

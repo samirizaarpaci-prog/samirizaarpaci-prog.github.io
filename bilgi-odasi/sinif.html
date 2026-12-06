@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilgi Odası · Sınıfa katıl</title>
+<meta name="description" content="Öğretmeninin Bilgi Odası sınıfına katıl.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="simge-64.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Alegreya+Sans:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../stil.css">
+<style>
+  .kod { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: 2.3rem; letter-spacing: .18em; font-weight: 800; margin: .2em 0 .1em; user-select: all; -webkit-user-select: all; }
+  .ac { display: block; width: 100%; margin: 14px 0 6px; padding: 14px 16px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; font: 800 1.08rem/1.2 inherit; text-align: center; text-decoration: none; }
+  .ac:focus-visible { outline: 3px solid var(--lapis); outline-offset: 3px; }
+  .ikinci { background: var(--paper-2); color: var(--ink); border: 1px solid var(--line); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+<article class="sayfa">
+  <div class="marka"><img src="simge.png" alt="" width="52" height="52"><div><b>Bilgi Odası</b><span>SRA Atölye</span></div></div>
+  <h1>Sınıfa katıl</h1>
+  <div id="var">
+    <p>Öğretmenin seni Bilgi Odası'ndaki sınıfına çağırıyor. Sınıf kodun:</p>
+    <p class="kod" id="kod">——————</p>
+    <a class="ac" id="ac" href="#">Bilgi Odası'nda aç</a>
+    <button class="ac ikinci" type="button" id="kopyala">Kodu kopyala</button>
+    <p id="yok" class="not" hidden>Telefonunda Bilgi Odası yüklü değil gibi görünüyor. Uygulamayı öğretmeninden iste, yükledikten sonra bu bağlantıya yeniden dokun.</p>
+    <h2>Uygulama açılmazsa</h2>
+    <ol class="adimlar">
+      <li><span>Bilgi Odası'nı aç ve hesabınla giriş yap.</span></li>
+      <li><span><span class="yol">Takvim</span>'in en altındaki <span class="yol">Öğretmen Kontrol Paneli</span>'ne dokun.</span></li>
+      <li><span><span class="yol">Sınıfa katıl</span>'a bas, yukarıdaki kodu yaz.</span></li>
+    </ol>
+  </div>
+  <div id="bos" hidden>
+    <p>Bu bağlantıda sınıf kodu yok. Öğretmeninden bağlantıyı ya da 6 harfli sınıf kodunu yeniden iste.</p>
+  </div>
+  <div class="not">Sınıfa katılınca adın sınıftakilere görünür; çalışma durumunu yalnızca öğretmenin görür. Ayrıntılar: <a href="gizlilik.html#sinif">Gizlilik Politikası</a></div>
+</article>
+<footer><a href="gizlilik.html">Gizlilik Politikası</a> · <a href="../">SRA Atölye</a></footer>
+</main>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var k = String(q.get('k') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  if (!/^[A-HJ-NP-Z2-9]{6}$/.test(k)) { document.getElementById('var').hidden = true; document.getElementById('bos').hidden = false; return; }
+  document.getElementById('kod').textContent = k;
+  var app = 'bilgiodasi://sinif?k=' + k;
+  var back = location.origin + location.pathname + '?k=' + k + '&yok=1';
+  var android = /Android/i.test(navigator.userAgent);
+  document.getElementById('ac').href = android
+    ? 'intent://sinif?k=' + k + '#Intent;scheme=bilgiodasi;package=com.sraatolye.bilgiodasi;S.browser_fallback_url=' + encodeURIComponent(back) + ';end'
+    : app;
+  if (q.get('yok') === '1') document.getElementById('yok').hidden = false;
+  document.getElementById('kopyala').addEventListener('click', function () {
+    var b = this;
+    (navigator.clipboard ? navigator.clipboard.writeText(k) : Promise.reject()).then(function () { b.textContent = 'Kopyalandı: ' + k; }, function () { b.textContent = 'Kod: ' + k; });
+  });
+})();
+</script>
+</body>
+</html>

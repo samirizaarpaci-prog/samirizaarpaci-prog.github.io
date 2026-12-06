@@ -16,11 +16,12 @@
 <article class="sayfa">
   <div class="marka"><img src="simge.png" alt="" width="52" height="52"><div><b>Bilgi Odası</b><span>SRA Atölye</span></div></div>
   <h1>Gizlilik Politikası</h1>
-  <p class="tarih">Son güncelleme: 5 Aralık 2026</p>
+  <p class="tarih">Son güncelleme: 6 Aralık 2026</p>
   <p>Bilgi Odası, SRA Atölye'nin geliştirdiği bir çalışma uygulamasıdır. Bu sayfa, uygulamanın hangi bilgileri kullandığını, nerede sakladığını ve bunları nasıl silebileceğini anlatır.</p>
 
   <ul class="ozet">
-    <li>Kartların ve kartlara eklediğin fotoğraf, video, ses kaydı ve PDF'ler <b>yalnızca senin telefonunda</b> saklanır. Hiçbir sunucuya gönderilmez.</li>
+    <li>Kartların ve kartlara eklediğin fotoğraf, video, ses kaydı ve PDF'ler <b>yalnızca senin telefonunda</b> saklanır. Tek istisna: bir desteyi kendin <b>sınıfına</b> gönderirsen o deste sunucudan geçer (bkz. <a href="#sinif">Sınıf ve öğretmen kontrolü</a>).</li>
+    <li><b>Sınıf</b> isteğe bağlıdır. Bir sınıfa katılırsan adın sınıftakilere görünür; çalışma sayılarını (kaç kart, ne zaman tekrar ettin) yalnızca öğretmenin görür. Öğretmenine gönderdiğin ses kaydını yalnızca o dinler.</li>
     <li>Üyelik <b>isteğe bağlıdır</b>. Üye olursan adın ve e-posta adresin saklanır.</li>
     <li>Kullanım istatistikleri <b>kendiliğinden kapalıdır</b>. Yalnızca sen açarsan gönderilir.</li>
     <li>Uygulamada reklam yoktur. Bilgilerin satılmaz, reklam için kullanılmaz.</li>
@@ -35,6 +36,22 @@
   <h3>Deste ve kart paylaşımı</h3>
   <p>Bir desteyi ya da kartı "Paylaş" ile gönderdiğinde, kartların içeriği (konu, numara, ip uçları) ve dosyaları (fotoğraf, video, ses, PDF) tek bir dosya olur ve <b>senin seçtiğin uygulamayla</b> (örneğin WhatsApp ya da e-posta) gönderilir. Tekrar geçmişin dosyaya girmez. Dosya SRA Atölye'nin sunucularından geçmez; gönderdiğin uygulamanın kuralları geçerlidir. Üyeysen dosyada adın da yazar.</p>
   <p>Dosyayı açan kişi desteyi kendi telefonuna yükler. O kişinin telefonundaki kopyayı biz göremeyiz ve silemeyiz; kartlarını kimlerle paylaşacağına sen karar verirsin. Sana gönderilen bir desteyi açtığında da bilgiler yalnızca senin telefonunda saklanır.</p>
+  <p>Paylaşan kişi <b>Öğretmen kontrolü</b>nü açtıysa, dosyayı açarken sana sorulur. Yalnızca sen izin verirsen bu destedeki çalışma sayıların paylaşan kişiye gider (bkz. <a href="#sinif">Sınıf ve öğretmen kontrolü</a>). İzin vermezsen hiçbir şey gönderilmez.</p>
+
+  <h2 id="sinif">Sınıf ve öğretmen kontrolü (isteğe bağlı)</h2>
+  <p>Öğretmenler uygulamada sınıf oluşturabilir. Öğrenciler sınıfa öğretmenin verdiği kodla ya da bağlantıyla, hesaplarıyla katılır. Sınıf için Google Firebase'te (Cloud Firestore) şunlar saklanır:</p>
+  <ul>
+    <li><b>Sınıfın kendisi:</b> adı, kodu, öğretmenin adı ve hesap numarası, yeni öğrenci alıp almadığı.</li>
+    <li><b>Sınıftakiler:</b> her öğrencinin sınıfta görünen adı (öğrenci kendisi yazar; yalnızca adını yazması yeterlidir) ve katıldığı zaman. Bu adları sınıftaki öğrenciler ve öğretmen görür.</li>
+    <li><b>Çalışma sayıları:</b> öğrencinin sınıf destelerindeki kart sayısı, başlamadığı kart sayısı, bugünkü ve gecikmiş tekrar sayısı, son 7 gündeki tekrar sayısı ve kaçının hatasız olduğu, son çalıştığı gün. Bunları <b>yalnızca öğretmen</b> ve öğrencinin kendisi görür. Kartların içeriği, fotoğrafları ve anlatımlar bu sayılara girmez.</li>
+    <li><b>Sınıfa gönderilen desteler:</b> öğretmen bir desteyi sınıfa gönderdiğinde destenin kartları ve dosyaları (fotoğraf, video, ses, PDF) sunucuda saklanır ve sınıftaki öğrencilerin telefonuna iner. Bunları yalnızca o sınıftakiler indirebilir.</li>
+    <li><b>Öğretmene gönderilen ses kayıtları:</b> öğrenci, tekrarda kaydettiği anlatımı "Öğretmene gönder" ile gönderirse kayıt, hangi karta ait olduğu ve gönderildiği zamanla saklanır. Kaydı <b>yalnızca öğretmen</b> dinler; öğretmen dinlediğinde öğrenciye "dinledi" yazar.</li>
+  </ul>
+  <p><b>Öğretmen kontrolü:</b> Öğretmen bir desteyi dosyayla paylaşırken bu seçeneği açarsa, dosyayı açıp izin veren kişinin o destedeki çalışma sayıları ve adı öğretmene gider. Bu öğrenciler birbirinin adını görmez.</p>
+  <p>Öğrenci istediği zaman sınıftan ayrılabilir ya da öğretmen kontrolünü kapatabilir; o zaman sunucudaki adı, çalışma sayıları ve gönderdiği ses kayıtları silinir. Öğretmen öğrenciyi sınıftan çıkarabilir, ses kayıtlarını ve sınıfı silebilir. Sınıf silinince sınıfla ilgili her şey sunucudan silinir. Telefona inmiş desteler telefonda kalır.</p>
+
+  <h3>Hazır Desteler Dükkânı</h3>
+  <p>Dükkândaki desteler SRA Atölye'nin hazırladığı ve koyduğu destelerdir; sunucuda saklanır. Dükkânı açmak ya da ücretsiz bir desteyi indirmek için hesap gerekmez ve senin hakkında bir bilgi gönderilmez. İndirdiğin deste telefonunda saklanır.</p>
 
   <h2>2. Üyelik (isteğe bağlı)</h2>
   <p>Uygulamanın bütün çalışma özellikleri üye olmadan kullanılabilir. Üye olursan şu bilgiler saklanır:</p>
@@ -73,11 +90,11 @@
     <li><b>Mikrofon:</b> Yalnızca sen "Ses kaydet"e basıp kaydı başlattığında, kartına ya da ip ucuna sesli anlatım eklemek için. Kayıt telefonunda kalır, hiçbir yere gönderilmez. İzin vermezsen telefonundaki bir ses dosyasını seçebilirsin.</li>
     <li><b>Bildirim:</b> Günlük tekrar hatırlatması ve yeni kartların "İlk 24 Saat" tekrarları için. Hatırlatmalar telefonunda kurulur; bunun için hiçbir bilgi gönderilmez.</li>
     <li><b>Tam saatinde alarm:</b> İlk 24 Saat hatırlatmaları gecikmesin diye. Yalnızca sen Ayarlar'dan izin verirsen kullanılır; hiçbir bilgi gönderilmez.</li>
-    <li><b>İnternet:</b> Yalnızca üyelik, isteğe bağlı istatistikler, "Ben de istiyorum" isteği ve uygulamanın ortak ayarlarını (örneğin kutuların tekrar süreleri) almak için.</li>
+    <li><b>İnternet:</b> Yalnızca üyelik, isteğe bağlı istatistikler, "Ben de istiyorum" isteği, sınıf ve öğretmen kontrolü, Hazır Desteler Dükkânı ve uygulamanın ortak ayarlarını (örneğin kutuların tekrar süreleri) almak için.</li>
   </ul>
 
   <h2>5. Bilgileri kimler işler?</h2>
-  <p>Üyelik bilgileri, istatistikler, "Ben de istiyorum" ve hediye kayıtları, Google'ın Firebase hizmetinde (Firebase Authentication ve Cloud Firestore) saklanır. Google bu hizmeti çalıştırırken güvenlik için IP adresi gibi teknik bilgileri de işleyebilir. Google'ın sunucuları Türkiye dışında olabilir.</p>
+  <p>Üyelik bilgileri, istatistikler, "Ben de istiyorum" ve hediye kayıtları, sınıf bilgileri, sınıfa gönderilen desteler ve öğretmene gönderilen ses kayıtları ile dükkândaki desteler, Google'ın Firebase hizmetinde (Firebase Authentication ve Cloud Firestore) saklanır. Google bu hizmeti çalıştırırken güvenlik için IP adresi gibi teknik bilgileri de işleyebilir. Google'ın sunucuları Türkiye dışında olabilir.</p>
   <p>Bilgilerin bunun dışında kimseyle paylaşılmaz ve satılmaz. Yasaların zorunlu kıldığı durumlar bunun dışındadır.</p>
   <p>Google'ın kuralları: <a href="https://policies.google.com/privacy?hl=tr">Google Gizlilik Politikası</a> · <a href="https://firebase.google.com/support/privacy">Firebase ve gizlilik</a></p>
 
@@ -87,11 +104,14 @@
     <li>İstatistiklerin, paylaşımı kapatana ya da hesabını silene kadar.</li>
     <li>"Ben de istiyorum" isteğin, geri alana ya da hesabını silene kadar.</li>
     <li>Hediye kaydın, hediyenin süresi bitene kadar. Süresi biten kayıtlar temizlenir; istersen daha önce silinmesini de isteyebilirsin.</li>
+    <li>Sınıftaki adın ve çalışma sayıların, sınıftan ayrılana, öğretmen seni çıkarana ya da sınıfı silene kadar.</li>
+    <li>Sınıfa gönderilen desteler, öğretmen sınıftan kaldırana ya da sınıfı silene kadar.</li>
+    <li>Öğretmene gönderilen ses kayıtları, öğretmen ya da öğrenci silene, öğrenci sınıftan ayrılana ya da sınıf silinene kadar.</li>
   </ul>
 
   <h2 id="silme">7. Bilgilerini silmek</h2>
   <ul>
-    <li><b>Uygulamadan:</b> <span class="yol">Ayarlar</span>'ın en üstündeki hesap satırına dokun, açılan <span class="yol">Hesabım</span> sayfasında <span class="yol">Hesabımı sil</span>'e bas. Hesabın, adın, e-posta adresin, istatistiklerin ve "Ben de istiyorum" isteğin silinir.</li>
+    <li><b>Uygulamadan:</b> <span class="yol">Ayarlar</span>'ın en üstündeki hesap satırına dokun, açılan <span class="yol">Hesabım</span> sayfasında <span class="yol">Hesabımı sil</span>'e bas. Hesabın, adın, e-posta adresin, istatistiklerin ve "Ben de istiyorum" isteğin silinir. Öğretmensen sınıfların her şeyiyle; öğrenciysen sınıflardaki adın, çalışma sayıların ve gönderdiğin ses kayıtların da silinir.</li>
     <li><b>Uygulamaya giremiyorsan:</b> <a href="hesap-silme.html">Hesap silme sayfasındaki</a> adımları izle.</li>
   </ul>
   <p>Kartların sunucuda olmadığı için hesabın silinince de telefonunda kalır. Uygulamayı kaldırdığında onlar da silinir.</p>
@@ -106,6 +126,7 @@
     <li>Uygulamada reklam yoktur. Reklam kimliği ve konum kullanılmaz.</li>
     <li>Üye olurken doğum ayı ve yılı sorulur. Bu bilgi yalnızca o anda telefonda kullanılır; saklanmaz, hiçbir yere gönderilmez.</li>
     <li>18 yaşından küçükler velilerinin izniyle üye olabilir. Çocukların hesabı da diğer hesaplarla aynıdır.</li>
+    <li>Çocuk bir sınıfa katılırsa sınıfta yazdığı ad sınıftakilere görünür; yalnızca adını yazması yeterlidir. Çalışma sayılarını yalnızca öğretmeni görür. Veli, çocuğunun sınıftan ayrılmasını ya da sınıf kayıtlarının silinmesini isteyebilir.</li>
     <li>Premium aboneliği Google Play üzerinden alınır; Google Play'in aile ayarlarıyla satın almalar veli onayına bağlanabilir.</li>
     <li>Veliler, çocuklarının hangi bilgilerinin saklandığını sorabilir; hesabın ve bilgilerin silinmesini isteyebilir. Bunun için bize e-postayla yazmaları yeterli.</li>
   </ul>
