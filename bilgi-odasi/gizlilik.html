@@ -20,7 +20,7 @@
   <p>Bilgi Odası, SRA Atölye'nin geliştirdiği bir çalışma uygulamasıdır. Bu sayfa, uygulamanın hangi bilgileri kullandığını, nerede sakladığını ve bunları nasıl silebileceğini anlatır.</p>
 
   <ul class="ozet">
-    <li>Kartların ve kartlara eklediğin fotoğraf, video, ses kaydı ve PDF'ler <b>yalnızca senin telefonunda</b> saklanır. Bir desteyi paylaşınca ya da <b>sınıfına</b> gönderince dosya olarak (WhatsApp vb.) gider, sunucumuza uğramaz. Tek istisna: öğretmenine gönderdiğin anlatım ses kaydı, öğretmenin telefonuna inene kadar sunucuda geçici durur (bkz. <a href="#sinif">Sınıf ve öğretmen kontrolü</a>).</li>
+    <li>Kartların ve kartlara eklediğin fotoğraf, video, ses kaydı ve PDF'ler <b>yalnızca senin telefonunda</b> saklanır. Bir desteyi paylaşınca ya da <b>sınıfına</b> gönderince dosya olarak (WhatsApp vb.) gider, sunucumuza uğramaz. İki istisna var: öğretmenine gönderdiğin anlatım ses kaydı, öğretmenin telefonuna inene kadar sunucuda geçici durur (bkz. <a href="#sinif">Sınıf ve öğretmen kontrolü</a>); bir desteni kendin <b>dükkâna önerirsen</b> o deste, yönetici karar verene kadar sunucuda durur (bkz. <a href="#dukkan">Hazır Desteler Dükkânı</a>).</li>
     <li><b>Sınıf</b> isteğe bağlıdır. Bir sınıfa katılırsan adın sınıftakilere görünür; çalışma sayılarını (kaç kart, ne zaman tekrar ettin) yalnızca öğretmenin görür. Öğretmenine gönderdiğin ses kaydını yalnızca o dinler.</li>
     <li>Üyelik <b>isteğe bağlıdır</b>. Üye olursan adın ve e-posta adresin saklanır.</li>
     <li>Kullanım istatistikleri <b>kendiliğinden kapalıdır</b>. Yalnızca sen açarsan gönderilir.</li>
@@ -50,8 +50,9 @@
   <p><b>Öğretmen kontrolü:</b> Öğretmen bir desteyi dosyayla paylaşırken bu seçeneği açarsa, dosyayı açıp izin veren kişinin o destedeki çalışma sayıları ve adı öğretmene gider. Bu öğrenciler birbirinin adını görmez.</p>
   <p>Öğrenci istediği zaman sınıftan ayrılabilir ya da öğretmen kontrolünü kapatabilir; o zaman sunucudaki adı ve çalışma sayıları silinir, gönderdiği ses kayıtları da silinir (öğretmenin telefonuna inmiş olanları, öğretmenin uygulaması açılınca siler). Öğretmen öğrenciyi sınıftan çıkarabilir, ses kayıtlarını ve sınıfı silebilir. Sınıf silinince sınıfla ilgili her şey sunucudan, öğrencilerin ses kayıtları öğretmenin telefonundan da silinir. Öğrencilerin telefonuna inmiş desteler telefonda kalır.</p>
 
-  <h3>Hazır Desteler Dükkânı</h3>
-  <p>Dükkândaki desteler SRA Atölye'nin hazırladığı ve koyduğu destelerdir; sunucuda saklanır. Dükkânı açmak ya da ücretsiz bir desteyi indirmek için hesap gerekmez ve senin hakkında bir bilgi gönderilmez. İndirdiğin deste telefonunda saklanır.</p>
+  <h3 id="dukkan">Hazır Desteler Dükkânı</h3>
+  <p>Dükkândaki desteleri SRA Atölye koyar: kendi hazırladıklarını ya da kullanıcıların önerip yöneticinin onayladıklarını. Dükkândaki desteler sunucuda saklanır; altında hazırlayanın dükkânda görünmesini istediği adı yazar. Dükkânı açmak ya da ücretsiz bir desteyi indirmek için hesap gerekmez ve senin hakkında bir bilgi gönderilmez. İndirdiğin deste telefonunda saklanır.</p>
+  <p><b>Dükkâna deste önermek (isteğe bağlı):</b> e-postası doğrulanmış hesabı olan kullanıcı kendi destesini yönetici onayına gönderebilir. Bunun için sunucuya şunlar gider: destenin kendisi (kartlar ve dosyaları), dükkânda görünecek ad, hesabın e-posta adresi, kullanıcının yazdığı iletişim bilgisi (e-posta adresi ya da WhatsApp hattı), kısa açıklama ve önerilen fiyat. Bunları <b>yalnızca yönetici</b> (SRA Atölye) görür; iletişim bilgisi yalnızca öneriyle ilgili konuşmak için kullanılır. Yönetici karar verince destenin dosyası sunucudan silinir; onaylanırsa deste dükkâna konur. Kullanıcı sonucu (onaylandı ya da gerekçesiyle reddedildi) uygulamada görür, sonra öneri kaydı da silinir. Kullanıcı önerisini istediği zaman geri çekebilir. Bir kullanıcı aynı anda en fazla 3 deste önerebilir.</p>
 
   <h2>2. Üyelik (isteğe bağlı)</h2>
   <p>Uygulamanın bütün çalışma özellikleri üye olmadan kullanılabilir. Üye olursan şu bilgiler saklanır:</p>
@@ -94,7 +95,7 @@
   </ul>
 
   <h2>5. Bilgileri kimler işler?</h2>
-  <p>Üyelik bilgileri, istatistikler, "Ben de istiyorum" ve hediye kayıtları, sınıf bilgileri, sınıfa gönderilen desteler ve öğretmene gönderilen ses kayıtları ile dükkândaki desteler, Google'ın Firebase hizmetinde (Firebase Authentication ve Cloud Firestore) saklanır. Google bu hizmeti çalıştırırken güvenlik için IP adresi gibi teknik bilgileri de işleyebilir. Google'ın sunucuları Türkiye dışında olabilir.</p>
+  <p>Üyelik bilgileri, istatistikler, "Ben de istiyorum" ve hediye kayıtları, sınıf bilgileri, sınıfa gönderilen desteler ve öğretmene gönderilen ses kayıtları ile dükkândaki ve dükkâna önerilen desteler, Google'ın Firebase hizmetinde (Firebase Authentication ve Cloud Firestore) saklanır. Google bu hizmeti çalıştırırken güvenlik için IP adresi gibi teknik bilgileri de işleyebilir. Google'ın sunucuları Türkiye dışında olabilir.</p>
   <p>Bilgilerin bunun dışında kimseyle paylaşılmaz ve satılmaz. Yasaların zorunlu kıldığı durumlar bunun dışındadır.</p>
   <p>Google'ın kuralları: <a href="https://policies.google.com/privacy?hl=tr">Google Gizlilik Politikası</a> · <a href="https://firebase.google.com/support/privacy">Firebase ve gizlilik</a></p>
 
@@ -106,6 +107,7 @@
     <li>Hediye kaydın, hediyenin süresi bitene kadar. Süresi biten kayıtlar temizlenir; istersen daha önce silinmesini de isteyebilirsin.</li>
     <li>Sınıftaki adın ve çalışma sayıların, sınıftan ayrılana, öğretmen seni çıkarana ya da sınıfı silene kadar.</li>
     <li>Sınıfa gönderilen desteler sunucuda saklanmaz; dosya olarak gider.</li>
+    <li>Dükkâna önerilen deste ve öneri bilgileri (iletişim bilgisi dahil), yönetici karar verene ya da sen geri çekene kadar; karar verilince dosya silinir, sonucu görünce öneri kaydı da silinir. Onaylanan deste ve hazırlayanın adı, dükkândan kaldırılana kadar dükkânda durur.</li>
     <li>Öğretmene gönderilen ses kayıtları, öğretmenin telefonuna inene kadar (öğretmen uygulamayı açınca iner). Sonra kayıt öğretmenin telefonunda durur; öğretmen silebilir.</li>
   </ul>
 
