@@ -20,7 +20,7 @@
   <p>Bilgi Odası, SRA Atölye'nin geliştirdiği bir çalışma uygulamasıdır. Bu sayfa, uygulamanın hangi bilgileri kullandığını, nerede sakladığını ve bunları nasıl silebileceğini anlatır.</p>
 
   <ul class="ozet">
-    <li>Kartların ve kartlara eklediğin fotoğraf, video, ses kaydı ve PDF'ler <b>yalnızca senin telefonunda</b> saklanır. Tek istisna: bir desteyi kendin <b>sınıfına</b> gönderirsen o deste sunucudan geçer (bkz. <a href="#sinif">Sınıf ve öğretmen kontrolü</a>).</li>
+    <li>Kartların ve kartlara eklediğin fotoğraf, video, ses kaydı ve PDF'ler <b>yalnızca senin telefonunda</b> saklanır. Bir desteyi paylaşınca ya da <b>sınıfına</b> gönderince dosya olarak (WhatsApp vb.) gider, sunucumuza uğramaz. Tek istisna: öğretmenine gönderdiğin anlatım ses kaydı, öğretmenin telefonuna inene kadar sunucuda geçici durur (bkz. <a href="#sinif">Sınıf ve öğretmen kontrolü</a>).</li>
     <li><b>Sınıf</b> isteğe bağlıdır. Bir sınıfa katılırsan adın sınıftakilere görünür; çalışma sayılarını (kaç kart, ne zaman tekrar ettin) yalnızca öğretmenin görür. Öğretmenine gönderdiğin ses kaydını yalnızca o dinler.</li>
     <li>Üyelik <b>isteğe bağlıdır</b>. Üye olursan adın ve e-posta adresin saklanır.</li>
     <li>Kullanım istatistikleri <b>kendiliğinden kapalıdır</b>. Yalnızca sen açarsan gönderilir.</li>
@@ -43,8 +43,8 @@
   <ul>
     <li><b>Sınıfın kendisi:</b> adı, kodu, öğretmenin adı ve hesap numarası, yeni öğrenci alıp almadığı.</li>
     <li><b>Sınıftakiler:</b> her öğrencinin sınıfta görünen adı (öğrenci kendisi yazar; yalnızca adını yazması yeterlidir) ve katıldığı zaman. Bu adları sınıftaki öğrenciler ve öğretmen görür.</li>
-    <li><b>Çalışma sayıları:</b> öğrencinin sınıf destelerindeki kart sayısı, başlamadığı kart sayısı, bugünkü ve gecikmiş tekrar sayısı, son 7 gündeki tekrar sayısı ve kaçının hatasız olduğu, son çalıştığı gün. Bunları <b>yalnızca öğretmen</b> ve öğrencinin kendisi görür. Kartların içeriği, fotoğrafları ve anlatımlar bu sayılara girmez.</li>
-    <li><b>Sınıfa gönderilen desteler:</b> öğretmen bir desteyi sınıfa gönderdiğinde destenin kartları ve dosyaları (fotoğraf, video, ses, PDF) sunucuya geçici olarak konur ve sınıftaki öğrencilerin telefonuna iner. Bunları yalnızca o sınıftakiler indirebilir. Sunucu bir posta kutusu gibidir: sınıftaki herkes indirince, en geç 7 gün sonra kartlar ve dosyalar sunucudan silinir. Yalnızca destenin adı ve kart sayısı, öğretmen yeniden gönderebilsin diye kalır.</li>
+    <li><b>Çalışma sayıları:</b> öğrencinin sınıf destelerindeki (destenin adıyla) kart sayısı, başlamadığı kart sayısı, bugünkü ve gecikmiş tekrar sayısı, son 7 gündeki tekrar sayısı ve kaçının hatasız olduğu, son çalıştığı gün. Bunları <b>yalnızca öğretmen</b> ve öğrencinin kendisi görür. Kartların içeriği, fotoğrafları ve anlatımlar bu sayılara girmez.</li>
+    <li><b>Sınıfa gönderilen desteler:</b> öğretmen desteyi dosya olarak (WhatsApp vb.) gönderir; kartlar ve dosyalar (fotoğraf, video, ses, PDF) sunucuya gitmez. Dosyada sınıfın kodu ve adı yazar. Sınıftaki öğrenci dosyayı açınca o destedeki çalışma sayıları öğretmene gitmeye başlar (öğretmen kontrolü sınıf destelerinde kendiliğinden açıktır; sınıfa katılırken bu söylenir). Sınıfta olmayan biri dosyayı açarsa sınıfa katılması önerilir; katılmazsa hiçbir bilgisi sunucuya gitmez.</li>
     <li><b>Öğretmene gönderilen ses kayıtları:</b> öğrenci, tekrarda kaydettiği anlatımı "Öğretmene gönder" ile gönderirse kayıt, hangi karta ait olduğu ve gönderildiği zamanla sunucuya geçici olarak konur. Kaydı <b>yalnızca öğretmen</b> dinler. Kayıt öğretmenin telefonuna inince sunucudan silinir; sunucuda yalnızca "ulaştı" ve "dinlendi" bilgisi kalır, öğrencinin telefonu bunu görünce o da silinir.</li>
   </ul>
   <p><b>Öğretmen kontrolü:</b> Öğretmen bir desteyi dosyayla paylaşırken bu seçeneği açarsa, dosyayı açıp izin veren kişinin o destedeki çalışma sayıları ve adı öğretmene gider. Bu öğrenciler birbirinin adını görmez.</p>
@@ -105,7 +105,7 @@
     <li>"Ben de istiyorum" isteğin, geri alana ya da hesabını silene kadar.</li>
     <li>Hediye kaydın, hediyenin süresi bitene kadar. Süresi biten kayıtlar temizlenir; istersen daha önce silinmesini de isteyebilirsin.</li>
     <li>Sınıftaki adın ve çalışma sayıların, sınıftan ayrılana, öğretmen seni çıkarana ya da sınıfı silene kadar.</li>
-    <li>Sınıfa gönderilen destelerin kartları ve dosyaları, sınıftaki herkes indirene kadar; en geç 7 gün. Destenin adı ve kart sayısı, öğretmen sınıftan kaldırana ya da sınıfı silene kadar.</li>
+    <li>Sınıfa gönderilen desteler sunucuda saklanmaz; dosya olarak gider.</li>
     <li>Öğretmene gönderilen ses kayıtları, öğretmenin telefonuna inene kadar (öğretmen uygulamayı açınca iner). Sonra kayıt öğretmenin telefonunda durur; öğretmen silebilir.</li>
   </ul>
 
