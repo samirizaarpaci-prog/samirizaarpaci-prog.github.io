@@ -44,8 +44,8 @@
     <li><b>Sınıfın kendisi:</b> adı, kodu, öğretmenin adı ve hesap numarası, yeni öğrenci alıp almadığı.</li>
     <li><b>Sınıftakiler:</b> her öğrencinin sınıfta görünen adı (öğrenci kendisi yazar; yalnızca adını yazması yeterlidir) ve katıldığı zaman. Bu adları sınıftaki öğrenciler ve öğretmen görür.</li>
     <li><b>Çalışma sayıları:</b> öğrencinin sınıf destelerindeki kart sayısı, başlamadığı kart sayısı, bugünkü ve gecikmiş tekrar sayısı, son 7 gündeki tekrar sayısı ve kaçının hatasız olduğu, son çalıştığı gün. Bunları <b>yalnızca öğretmen</b> ve öğrencinin kendisi görür. Kartların içeriği, fotoğrafları ve anlatımlar bu sayılara girmez.</li>
-    <li><b>Sınıfa gönderilen desteler:</b> öğretmen bir desteyi sınıfa gönderdiğinde destenin kartları ve dosyaları (fotoğraf, video, ses, PDF) sunucuda saklanır ve sınıftaki öğrencilerin telefonuna iner. Bunları yalnızca o sınıftakiler indirebilir.</li>
-    <li><b>Öğretmene gönderilen ses kayıtları:</b> öğrenci, tekrarda kaydettiği anlatımı "Öğretmene gönder" ile gönderirse kayıt, hangi karta ait olduğu ve gönderildiği zamanla saklanır. Kaydı <b>yalnızca öğretmen</b> dinler; öğretmen dinlediğinde öğrenciye "dinledi" yazar.</li>
+    <li><b>Sınıfa gönderilen desteler:</b> öğretmen bir desteyi sınıfa gönderdiğinde destenin kartları ve dosyaları (fotoğraf, video, ses, PDF) sunucuya geçici olarak konur ve sınıftaki öğrencilerin telefonuna iner. Bunları yalnızca o sınıftakiler indirebilir. Sunucu bir posta kutusu gibidir: sınıftaki herkes indirince, en geç 7 gün sonra kartlar ve dosyalar sunucudan silinir. Yalnızca destenin adı ve kart sayısı, öğretmen yeniden gönderebilsin diye kalır.</li>
+    <li><b>Öğretmene gönderilen ses kayıtları:</b> öğrenci, tekrarda kaydettiği anlatımı "Öğretmene gönder" ile gönderirse kayıt, hangi karta ait olduğu ve gönderildiği zamanla sunucuya geçici olarak konur. Kaydı <b>yalnızca öğretmen</b> dinler. Kayıt öğretmenin telefonuna inince sunucudan silinir; sunucuda yalnızca "ulaştı" ve "dinlendi" bilgisi kalır, öğrencinin telefonu bunu görünce o da silinir.</li>
   </ul>
   <p><b>Öğretmen kontrolü:</b> Öğretmen bir desteyi dosyayla paylaşırken bu seçeneği açarsa, dosyayı açıp izin veren kişinin o destedeki çalışma sayıları ve adı öğretmene gider. Bu öğrenciler birbirinin adını görmez.</p>
   <p>Öğrenci istediği zaman sınıftan ayrılabilir ya da öğretmen kontrolünü kapatabilir; o zaman sunucudaki adı, çalışma sayıları ve gönderdiği ses kayıtları silinir. Öğretmen öğrenciyi sınıftan çıkarabilir, ses kayıtlarını ve sınıfı silebilir. Sınıf silinince sınıfla ilgili her şey sunucudan silinir. Telefona inmiş desteler telefonda kalır.</p>
@@ -105,8 +105,8 @@
     <li>"Ben de istiyorum" isteğin, geri alana ya da hesabını silene kadar.</li>
     <li>Hediye kaydın, hediyenin süresi bitene kadar. Süresi biten kayıtlar temizlenir; istersen daha önce silinmesini de isteyebilirsin.</li>
     <li>Sınıftaki adın ve çalışma sayıların, sınıftan ayrılana, öğretmen seni çıkarana ya da sınıfı silene kadar.</li>
-    <li>Sınıfa gönderilen desteler, öğretmen sınıftan kaldırana ya da sınıfı silene kadar.</li>
-    <li>Öğretmene gönderilen ses kayıtları, öğretmen ya da öğrenci silene, öğrenci sınıftan ayrılana ya da sınıf silinene kadar.</li>
+    <li>Sınıfa gönderilen destelerin kartları ve dosyaları, sınıftaki herkes indirene kadar; en geç 7 gün. Destenin adı ve kart sayısı, öğretmen sınıftan kaldırana ya da sınıfı silene kadar.</li>
+    <li>Öğretmene gönderilen ses kayıtları, öğretmenin telefonuna inene kadar (öğretmen uygulamayı açınca iner). Sonra kayıt öğretmenin telefonunda durur; öğretmen silebilir.</li>
   </ul>
 
   <h2 id="silme">7. Bilgilerini silmek</h2>
