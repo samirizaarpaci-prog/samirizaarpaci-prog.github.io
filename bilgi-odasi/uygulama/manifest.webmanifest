@@ -1,0 +1,26 @@
+{
+  "name": "Bilgi Odası",
+  "short_name": "Bilgi Odası",
+  "lang": "tr",
+  "description": "Aralıklı tekrarla çalışma masası",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#7a5634",
+  "theme_color": "#7a5634",
+  "icons": [
+    {
+      "src": "icons/simge-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/simge-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
