@@ -524,7 +524,8 @@ p { margin: 0; }
 }
 .layer__bar h2 { flex: 1; min-width: 0; font-size: var(--fs-lg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .layer__body { flex: 1; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
-.layer__inner { max-width: 560px; margin: 0 auto; padding-block: 16px 24px; padding-left: max(16px, var(--sal)); padding-right: max(16px, var(--sar)); display: grid; gap: 16px; }
+/* sütun ekran genişliğini geçemez: uzun konu adı ya da tek satırlık bir yazı sayfayı yana taşırmaz (0.36) */
+.layer__inner { max-width: 560px; margin: 0 auto; padding-block: 16px 24px; padding-left: max(16px, var(--sal)); padding-right: max(16px, var(--sar)); display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .layer__foot { flex: none; background: var(--paper); box-shadow: 0 -1px 0 var(--line); padding: 10px max(16px, var(--sar)) calc(10px + var(--sab)) max(16px, var(--sal)); }
 .layer__foot > div { max-width: 560px; margin: 0 auto; display: grid; gap: 8px; }
 .desk-layer .layer__body { background: transparent; }
@@ -605,7 +606,7 @@ img.img-wait { opacity: 0; }
 
 /* ---------- kart formu / kart görünümü ---------- */
 .cardwrap { perspective: 1400px; }
-.pcard { --head: max(50px, 3.125rem); padding: 0 14px 16px; min-height: 260px; display: grid; grid-template-rows: auto 1fr; transform-origin: 50% 50%; }
+.pcard { --head: max(50px, 3.125rem); padding: 0 14px 16px; min-height: 260px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; transform-origin: 50% 50%; }
 .pcard[data-side="back"] { background: linear-gradient(var(--rule-red), var(--rule-red)) 0 var(--head) / 100% 1.5px no-repeat, var(--paper); }
 /* kartı çevirme: ön yüz kenarına doğru döner (kopyası), yeni yüz öbür kenardan dönerek gelir; ortada kart hafifçe kalkar */
 .cardwrap { position: relative; }
@@ -621,7 +622,7 @@ img.img-wait { opacity: 0; }
 .pcard__title span { font-size: var(--fs-sm); font-weight: 700; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pcard__date { flex: none; font-size: var(--fs-xs); font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .pcard__body { padding-top: 12px; }
-.pcard__cols { display: grid; gap: 12px; align-content: start; }
+.pcard__cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
 .strip {
   border: 0; border-radius: 8px; padding: 10px 0; min-height: 132px; width: 30px;
   display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 8px;
@@ -631,7 +632,7 @@ img.img-wait { opacity: 0; }
 .strip span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font-weight: 800; font-size: var(--fs-sm); letter-spacing: .04em; }
 .strip em { font-style: normal; font-size: 11px; font-weight: 800; background: var(--paper); border-radius: 8px; padding: 0 5px; min-width: 20px; text-align: center; }
 .strip[data-focus]:not([data-focus=""]) { box-shadow: inset 0 0 0 2px var(--accent); }
-.slot { display: grid; gap: 8px; padding: 12px; border-radius: 10px; border: 1.5px solid var(--line); background: color-mix(in srgb, var(--paper) 88%, transparent); text-align: left; width: 100%; color: var(--ink); }
+.slot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 12px; border-radius: 10px; border: 1.5px solid var(--line); background: color-mix(in srgb, var(--paper) 88%, transparent); text-align: left; width: 100%; color: var(--ink); }
 .slot__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 8px; }
 .slot__head b { font-family: var(--font-display); font-size: var(--fs-lg); }
 .slot__head small { font-size: var(--fs-xs); font-weight: 800; color: var(--ink-2); white-space: nowrap; }
@@ -715,6 +716,55 @@ body.dragging .movezone__to { border-color: var(--accent); color: var(--accent);
 .photo-strip .thumb { scroll-snap-align: start; aspect-ratio: 3 / 4; }
 .photo-strip--one { grid-auto-columns: 62%; }
 @media (min-width: 480px) { .photo-strip { grid-auto-columns: 44%; } }
+/* kartın yüzünde ses kayıtları (0.36): fotoğraf boyunda kutucuk değil, küçük satır; dar yerde tek, genişte iki-üç sütun */
+.aulist { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr)); gap: 8px; }
+.thumb--row { aspect-ratio: auto; width: 100%; min-width: 0; min-height: 48px; display: grid; grid-template-columns: 34px minmax(0, 1fr); grid-template-areas: "m n" "m d"; column-gap: 8px; align-content: center; padding: 6px 10px 6px 6px; border-radius: 10px; background: color-mix(in srgb, var(--lapis) 10%, var(--paper-2)); color: var(--ink); text-align: left; }
+.thumb--row .media { grid-area: m; position: relative; inset: auto; width: 34px; height: 34px; border-radius: 50%; background: none; }
+.thumb--row .media .ico { display: none; }
+.thumb--audio.thumb--row .media::after { inset: 0; width: 34px; height: 34px; background-color: #2b5c9e; background-size: 18px; } /* her temada koyu mavi üstünde beyaz: okunur */
+.thumb--row .fname { grid-area: n; align-self: end; position: static; min-width: 0; max-width: none; padding: 0; border-radius: 0; background: none; box-shadow: none; color: var(--ink); font-size: var(--fs-sm); line-height: 1.25; }
+.thumb--row .fname .hn { color: var(--hint-green, #1d6a36); }
+.thumb--row .pdfbadge { grid-area: d; justify-self: start; align-self: start; position: static; max-width: none; padding: 0; border-radius: 0; background: none; color: var(--ink-2); font-size: var(--fs-xs); line-height: 1.3; font-variant-numeric: tabular-nums; }
+.thumb--row .pdfbadge__t, .thumb--row .no { display: none; }
+/* dal (0.36): aynı daldaki dosyalar bir çerçevede; çerçevenin sol üstünde Dal1 (dosyaların üstüne binmez) */
+.dalbox, .dalmini, .vdal { --dal-l: #22508c; --dal-d: #8fb5e8; --dal: var(--dal-l); }
+[data-dk="2"] { --dal-l: #1d6545; --dal-d: #6cc394; }
+[data-dk="3"] { --dal-l: #653a8e; --dal-d: #bb9de3; }
+[data-dk="4"] { --dal-l: #99410c; --dal-d: #f09a5c; }
+[data-dk="5"] { --dal-l: #0c5f67; --dal-d: #5cc4cc; }
+[data-dk="6"] { --dal-l: #9c2d58; --dal-d: #ec8fb3; }
+:root[data-theme="dark"]:not([data-bo-theme="light"]) :is(.dalbox, .vdal), :root[data-bo-theme="dark"] :is(.dalbox, .vdal) { --dal: var(--dal-d); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-bo-theme="light"]) :is(.dalbox, .vdal) { --dal: var(--dal-d); } }
+.dalbox { display: grid; gap: 5px; align-content: start; min-width: 0; padding: 5px 6px 6px; border: 2px solid var(--dal); border-radius: 10px; background: color-mix(in srgb, var(--dal) 8%, transparent); }
+.dalbox__l { justify-self: start; display: inline-flex; align-items: center; gap: 4px; color: var(--dal); font-family: var(--font-ui); font-size: .85rem; font-weight: 800; line-height: 1.2; letter-spacing: .02em; padding: 0 2px; }
+.dalbox__btn { border: 0; background: none; min-height: 34px; margin: -6px 0 -6px -4px; padding: 0 6px; border-radius: 8px; cursor: pointer; }
+.dalbox__btn .ico { width: 14px; height: 14px; stroke-width: 2.2; }
+.dalbox__in { min-width: 0; }
+.dalbox--strip { scroll-snap-align: start; }
+.dalbox--strip .dalbox__in { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.dalbox--au, .dalbox--grid { grid-column: 1 / -1; }
+.dalbox--au .dalbox__in { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr)); gap: 8px; }
+.dalbox--grid .dalbox__in { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.dalbox--au .thumb--row { background: color-mix(in srgb, var(--lapis) 10%, var(--paper)); }
+/* cevapta sorunun dalı: dosya adının üstünde çok küçük; adı küçültmez, yerini değiştirmez */
+.thumb .dalmini { position: absolute; left: 4px; bottom: 24px; padding: 0 3px; border-radius: 3px; background: rgba(255, 253, 248, .92); color: var(--dal-l); font-size: 8.5px; font-weight: 800; line-height: 1.35; letter-spacing: .02em; pointer-events: none; }
+.thumb--ed .dalmini { bottom: 31px; }
+.thumbs:not(.thumbs--lg) .thumb .dalmini { left: 3px; bottom: 20px; font-size: 7.5px; }
+.thumb--row .dalmini { grid-area: d; justify-self: end; align-self: center; position: static; padding: 0; background: none; color: var(--dal); }
+:root[data-theme="dark"]:not([data-bo-theme="light"]) .thumb--row .dalmini, :root[data-bo-theme="dark"] .thumb--row .dalmini { color: var(--dal-d); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-bo-theme="light"]) .thumb--row .dalmini { color: var(--dal-d); } }
+/* dal seçimi: dokunulan dosya dala girer (onay işareti) */
+.thumb--pick .pickmark { position: absolute; top: 5px; right: 5px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; border: 2px solid #fff; background: rgba(20, 16, 10, .45); box-shadow: 0 1px 3px rgba(0, 0, 0, .35); }
+.thumb--pick .pickmark .ico { width: 15px; height: 15px; stroke-width: 3; color: #fff; opacity: 0; }
+.thumb--pick.is-on { outline: 3px solid var(--accent); outline-offset: 2px; }
+.thumb--pick.is-on .pickmark { background: var(--accent); border-color: var(--accent-ink); }
+.thumb--pick.is-on .pickmark .ico { opacity: 1; color: var(--accent-ink); }
+.thumb--pick.thumb--audio .media::after { display: none; }
+.dalsel { position: sticky; top: -1px; z-index: 3; display: grid; gap: 8px; padding: 10px 12px; border-radius: 10px; background: var(--paper); box-shadow: 0 0 0 1.5px var(--accent), var(--shadow-sm); }
+.dalsel p { margin: 0; display: grid; gap: 2px; }
+.dalsel p span { color: var(--ink-2); font-size: var(--fs-sm); }
+.daltools { display: grid; gap: 6px; justify-items: start; }
+.daltools small { color: var(--ink-2); font-size: var(--fs-xs); line-height: 1.4; }
 .empty-slot { padding: 18px 10px; border-radius: 8px; background: var(--paper-2); color: var(--ink-2); font-size: var(--fs-sm); text-align: center; }
 .tip { display: flex; gap: 10px; align-items: flex-start; font-size: var(--fs-sm); color: var(--ink-2); }
 .tip .ico { width: 20px; height: 20px; color: var(--lapis); stroke-width: 2; margin-top: 1px; }
@@ -756,6 +806,8 @@ body.dragging .movezone__to { border-color: var(--accent); color: var(--accent);
 .acct__who { display: grid; gap: 2px; min-width: 0; }
 .acct__who b { font-family: var(--font-display); font-size: var(--fs-lg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .acct__who span { color: var(--ink-2); font-size: var(--fs-sm); overflow-wrap: anywhere; }
+/* Üye No (0.36): Hesabım'ın en altında, küçük ve soluk (göze çarpmaz) */
+.acct__no { margin: 2px 0 0; text-align: center; font-size: var(--fs-xs); color: var(--ink-3); letter-spacing: .04em; }
 .acct .pill { justify-self: start; }
 .acct .pill .ico { width: 14px; height: 14px; stroke-width: 2.6; }
 .formerr { color: var(--danger); font-weight: 700; font-size: var(--fs-sm); }
@@ -906,6 +958,9 @@ body.dragging .movezone__to { border-color: var(--accent); color: var(--accent);
 .viewer__label > b { font-weight: 800; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
 .viewer__label { flex: 1; }
 .vname { display: inline-block; padding: 0 7px; border-radius: 6px; background: #f5efe3; color: #22252d; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* görüntüleyicide dal (0.36): koyu zeminde açık renk; soruda okunur, cevapta çok küçük */
+.viewer .vdal { color: var(--dal-d); font-size: 9px; font-weight: 800; letter-spacing: .02em; vertical-align: top; }
+.viewer .vdal--q { font-size: inherit; }
 .vgo-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .14); color: #f5efe3; font-weight: 800; font-size: var(--fs-sm); }
 .vgo-btn .ico { width: 18px; height: 18px; }
 .vgo-btn[aria-expanded="true"] { background: #f5efe3; color: #22252d; }
@@ -1089,6 +1144,7 @@ body.sheet-open .toast { top: calc(var(--sat) + 14px); bottom: auto; animation-n
 .toplist li { display: grid; gap: 1px; }
 .toplist span { color: var(--ink-2); font-size: var(--fs-sm); overflow-wrap: anywhere; }
 .toplist small { color: var(--ink-2); font-size: var(--fs-xs); }
+.toplist__no { color: var(--ink-3); font-family: var(--font-ui); font-size: var(--fs-xs); font-weight: 700; letter-spacing: .03em; white-space: nowrap; }
 
 /* yönetici: uzun kutular */
 .lbox { display: grid; gap: 10px; padding: 12px; border-radius: 12px; background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--line); }
@@ -2560,9 +2616,20 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     return Array.from(new Uint8Array(b)).map((x) => x.toString(16).padStart(2, '0')).join('');
   }
   const ttl = (s) => Date.now() + (parseInt(s || '3600', 10) - 120) * 1000;
+  /* Üye No (0.36): hesabın değişmeyen kimliğinden (uid) üretilir; kullanıcı adını değiştirse de aynı kalır, değiştirilemez.
+     8 harf/rakam (karışmasın diye I, L, O, U yok), ortada çizgi: 7K3M-Q9XA. Sunucuya ayrıca yazılmaz; yönetici de uid'den hesaplar. */
+  const NO_ABC = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+  async function memberNo(uid) {
+    if (!uid) return '';
+    const b = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('bilgi-odasi-uye:' + uid)));
+    let n = 0; for (let i = 0; i < 5; i++) n = n * 256 + b[i]; // ilk 40 bit → 8 harf (40 bit tam sayıya sığar)
+    let s = ''; for (let i = 0; i < 8; i++) { s = NO_ABC[n % 32] + s; n = Math.floor(n / 32); }
+    return s.slice(0, 4) + '-' + s.slice(4);
+  }
 
   async function keep() {
     if (sess) sess.h = await sha256(sess.email);
+    if (sess && sess.uid && !sess.no) { try { sess.no = await memberNo(sess.uid); } catch (e) { /* bir dahakine */ } }
     if (store) await store.setLocal('session', sess);
   }
   function fromAuth(j, prev) {
@@ -2572,6 +2639,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
       name: j.displayName != null && j.displayName !== '' ? j.displayName : (prev && prev.name) || '',
       verified: prev ? !!prev.verified : false,
       h: prev ? prev.h : '',
+      no: prev && prev.uid === (j.localId || prev.uid) ? prev.no || '' : '',
       idToken: j.idToken,
       refreshToken: j.refreshToken || (prev && prev.refreshToken) || '',
       exp: ttl(j.expiresIn),
@@ -2611,6 +2679,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
       if (!FB) return null;
       try { sess = (await st.getLocal('session')) || null; } catch (e) { sess = null; }
       if (sess && !sess.h && sess.email) { try { sess.h = await sha256(sess.email); } catch (e) { /* eski oturum: sonra hesaplanır */ } }
+      if (sess && sess.uid && !sess.no) { try { sess.no = await memberNo(sess.uid); } catch (e) { /* sonra hesaplanır */ } }
       return sess;
     },
     /* Arka planda: hesap hâlâ var mı, e-posta doğrulandı mı */
@@ -2651,6 +2720,15 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
       return sess.verified;
     },
     async signOut() { sess = null; await keep(); },
+    /* Adı değiştir (0.36): hesabın adı Firebase'de değişir. Üye No değişmez; yönetici kişiyi onunla tanımaya devam eder. */
+    async changeName(name) {
+      if (!sess) throw fail('NOT_SIGNED_IN');
+      const u = await post('update', { idToken: await token(), displayName: name, returnSecureToken: true });
+      sess = Object.assign(fromAuth(u, sess), { verified: sess.verified, name });
+      await keep();
+      return sess;
+    },
+    memberNo,
     /* Güvenlik için eski şifre yeniden sorulur; sonra şifre değişir ve oturum yeni anahtarla sürer */
     async changePassword(oldPass, newPass) {
       if (!sess) throw fail('NOT_SIGNED_IN');
@@ -2821,27 +2899,27 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
   const PAGES = {
     'dag-a': { t: "Türkiye'nin Dağları", s: 'Ana başlıklar', l: ['1. Oluşumlarına göre dağlar', '2. Kıvrım dağları', '3. Kırık (faylı) dağlar', '4. Volkanik dağlar'] },
     'dag-b': { t: "Türkiye'nin Dağları", s: 'Genel kazanımlar', l: ['1. Dağları oluşumlarına göre sınıflandırır.', '2. Kıvrım dağlarının oluşumunu açıklar.', '3. Kırık dağları ve grabenleri örnekler.', '4. Volkanik dağları haritada gösterir.'] },
-    'dag-o': { t: 'Öğrendiklerim', s: "Türkiye'nin Dağları", l: ['1. Dağlar oluşumlarına göre üçe ayrılır.', '2. Kuzey Anadolu ve Toroslar kıvrım dağıdır.', "3. Ege'deki dağlar kırıklarla yükselmiştir.", '4. Ağrı, Erciyes, Hasan, Nemrut volkaniktir.'] },
+    'dag-o': { t: 'Öğrendiğim Detaylar', s: "Türkiye'nin Dağları", l: ['1. Dağlar oluşumlarına göre üçe ayrılır.', '2. Kuzey Anadolu ve Toroslar kıvrım dağıdır.', "3. Ege'deki dağlar kırıklarla yükselmiştir.", '4. Ağrı, Erciyes, Hasan, Nemrut volkaniktir.'] },
     'dag-c': { t: 'Cevap', s: "Türkiye'nin Dağları", l: ['2. Alp-Himalaya kuşağında yan basınçla', '    kıvrılıp yükselmişlerdir.', '3. Yunt, Bozdağlar, Aydın, Menteşe: horst.', '    Aralarında Gediz, Menderes grabenleri.', '4. Doğu ve İç Anadolu ile Karacadağ.'] },
     'aks-a': { t: 'Akarsular', s: 'Ana başlıklar', l: ["1. Karadeniz'e dökülenler", "2. Ege Denizi'ne dökülenler", "3. Akdeniz'e dökülenler", "4. Basra Körfezi'ne dökülenler"] },
     'aks-b': { t: 'Akarsular', s: 'Genel kazanımlar', l: ["1. Karadeniz'e dökülen akarsuları sayar.", "2. Ege'ye dökülen akarsuları sayar.", "3. Akdeniz'e dökülen akarsuları sayar.", "4. Basra Körfezi'ne ulaşan akarsuları açıklar."] },
-    'aks-o': { t: 'Öğrendiklerim', s: 'Akarsular', l: ['1. Kızılırmak, Yeşilırmak, Sakarya', '2. Gediz, Küçük ve Büyük Menderes', '3. Seyhan, Ceyhan, Göksu', '4. Fırat ve Dicle'] },
+    'aks-o': { t: 'Öğrendiğim Detaylar', s: 'Akarsular', l: ['1. Kızılırmak, Yeşilırmak, Sakarya', '2. Gediz, Küçük ve Büyük Menderes', '3. Seyhan, Ceyhan, Göksu', '4. Fırat ve Dicle'] },
     'aks-c': { t: 'Cevap', s: 'Akarsular', l: ['1. Kızılırmak, tamamı Türkiye sınırları', '    içinde kalan en uzun akarsudur.', "4. Fırat ve Dicle Irak'ta birleşip", '    Şattülarap adıyla denize ulaşır.'] },
     'gol-a': { t: "Türkiye'nin Gölleri", s: 'Ana başlıklar', l: ['1. Tektonik göller', '2. Krater gölleri', '3. Volkanik set gölleri', '4. Heyelan set gölleri'] },
     'gol-b': { t: "Türkiye'nin Gölleri", s: 'Genel kazanımlar', l: ['1. Tektonik göllere örnek verir.', '2. Krater göllerinin oluşumunu açıklar.', '3. Volkanik set göllerini örnekler.', '4. Heyelan set göllerinin oluşumunu açıklar.'] },
-    'gol-o': { t: 'Öğrendiklerim', s: 'Göller', l: ['1. Tuz Gölü tektonik bir göldür.', '2. Nemrut Krater Gölü volkaniktir.', '3. Van Gölü lav setiyle oluşmuştur.', '4. Tortum Gölü heyelan set gölüdür.'] },
+    'gol-o': { t: 'Öğrendiğim Detaylar', s: 'Göller', l: ['1. Tuz Gölü tektonik bir göldür.', '2. Nemrut Krater Gölü volkaniktir.', '3. Van Gölü lav setiyle oluşmuştur.', '4. Tortum Gölü heyelan set gölüdür.'] },
     'gol-c': { t: 'Cevap', s: 'Göller', l: ['1. Tuz Gölü sığ ve çok tuzludur.', "3. Van Gölü Türkiye'nin en büyük", '    gölüdür; suyu sodalıdır.', '4. Heyelan vadiyi kapatınca oluşur.'] },
     'ikl-a': { t: 'İklim Tipleri', s: 'Ana başlıklar', l: ['1. Karadeniz iklimi', '2. Akdeniz iklimi', '3. Karasal iklim'] },
     'ikl-b': { t: 'İklim Tipleri', s: 'Genel kazanımlar', l: ['1. Karadeniz ikliminin özelliklerini söyler.', '2. Akdeniz ikliminin özelliklerini söyler.', '3. Karasal iklimin özelliklerini söyler.'] },
-    'ikl-o': { t: 'Öğrendiklerim', s: 'İklim Tipleri', l: ['1. Karadeniz: her mevsim yağışlı.', '2. Akdeniz: yaz sıcak-kurak, kış ılık-yağışlı.', '3. Karasal: yaz sıcak-kurak, kış soğuk-karlı.'] },
+    'ikl-o': { t: 'Öğrendiğim Detaylar', s: 'İklim Tipleri', l: ['1. Karadeniz: her mevsim yağışlı.', '2. Akdeniz: yaz sıcak-kurak, kış ılık-yağışlı.', '3. Karasal: yaz sıcak-kurak, kış soğuk-karlı.'] },
     'ikl-c': { t: 'Cevap', s: 'İklim Tipleri', l: ['1. Bitki örtüsü: orman', '2. Bitki örtüsü: maki', '3. Bitki örtüsü: bozkır', 'Yağış en çok: Karadeniz kıyıları'] },
     'bit-a': { t: 'Bitki Örtüsü', s: 'Ana başlıklar', l: ['1. Ormanlar', '2. Makiler', '3. Bozkırlar'] },
     'bit-b': { t: 'Bitki Örtüsü', s: 'Genel kazanımlar', l: ['1. Ormanların yayılış alanlarını gösterir.', '2. Makinin nasıl oluştuğunu açıklar.', '3. Bozkırın özelliklerini açıklar.'] },
-    'bit-o': { t: 'Öğrendiklerim', s: 'Bitki Örtüsü', l: ['1. Karadeniz kıyılarında gür ormanlar var.', '2. Akdeniz kıyılarında maki yaygındır.', "3. İç Anadolu'da bozkır görülür."] },
+    'bit-o': { t: 'Öğrendiğim Detaylar', s: 'Bitki Örtüsü', l: ['1. Karadeniz kıyılarında gür ormanlar var.', '2. Akdeniz kıyılarında maki yaygındır.', "3. İç Anadolu'da bozkır görülür."] },
     'bit-c': { t: 'Cevap', s: 'Bitki Örtüsü', l: ['2. Maki, ormanlar tahrip edilince', '    yerine gelen çalılıktır.', '3. Bozkır ilkbaharda yeşerir,', '    yaz kuraklığında kurur.'] },
     'kon-a': { t: "Türkiye'nin Konumu", s: 'Ana başlıklar', l: ['1. Matematik konum', '2. Yerel saat farkı', '3. Ortak saat'] },
     'kon-b': { t: "Türkiye'nin Konumu", s: 'Genel kazanımlar', l: ["1. Türkiye'nin matematik konumunu söyler.", '2. Yerel saat farkını hesaplar.', '3. Ortak saat uygulamasını açıklar.'] },
-    'kon-o': { t: 'Öğrendiklerim', s: 'Konum', l: ['1. 36°-42° kuzey enlemleri arasında', '2. 26°-45° doğu boylamları arasında', '3. Doğu ile batı arası 76 dakika'] },
+    'kon-o': { t: 'Öğrendiğim Detaylar', s: 'Konum', l: ['1. 36°-42° kuzey enlemleri arasında', '2. 26°-45° doğu boylamları arasında', '3. Doğu ile batı arası 76 dakika'] },
     'kon-c': { t: 'Cevap', s: 'Konum', l: ['3. 19 boylam x 4 dakika = 76 dakika', 'Ortak saat: 45° doğu (UTC+3)'] },
   };
 
@@ -2925,7 +3003,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
   const ACC = window.BO_ACCOUNT && window.BO_ACCOUNT.enabled ? window.BO_ACCOUNT : null; // üyelik (telefon uygulaması)
   const DEV = !!window.__BO_DEV; // yalnızca geliştirme/test sayfaları
   const CLOUD_READY = false; // bulut paketi hazır olunca açılacak; şimdilik her şey cihazda
-  const APP_VERSION = '0.35';
+  const APP_VERSION = '0.36';
 
   /* ---------- güvenli şablon ---------- */
   function Raw(s) { this.s = s; }
@@ -3679,7 +3757,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
   const copyTasks = (l) => l.map((t) => Object.assign({}, t));
   function todayTasks() { return copyTasks(taskMemo().today); }
   function allTasks() { return copyTasks(taskMemo().all); } // kilitli kutulardakiler dahil
-  /* kartın bölümleri: ön yüzde Ana Başlıklar (ana), Genel Kazanımlar (baslik: eskiden "Ana Başlıklar" adıyla), Öğrendiklerim;
+  /* kartın bölümleri: ön yüzde Ana Başlıklar (ana), Genel Kazanımlar (baslik: eskiden "Ana Başlıklar" adıyla), Öğrendiğim Detaylar;
      şeritte İp uçları ve Ek ip uçları (Genel Kazanımlar'daki dosyalara bağlı); arkada Cevap */
   const SLOTS = ['ana', 'baslik', 'ogren', 'ipucu', 'ekipucu', 'cevap', 'cana', 'cbaslik', 'cipucu', 'cekipucu', 'cogren'];
   const emptyPhotos = () => ({ ana: [], baslik: [], ogren: [], ipucu: [], ekipucu: [], cevap: [], cana: [], cbaslik: [], cipucu: [], cekipucu: [], cogren: [] });
@@ -3690,6 +3768,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
   const isAns = (k) => !!ANS_OF[k];
   const BACK_SLOTS = ['cana', 'cbaslik', 'cipucu', 'cekipucu', 'cogren', 'cevap'];
   const FRONT_ORDER = ['ana', 'baslik', 'ipucu', 'ekipucu', 'ogren'];
+  const DAL_SLOTS = FRONT_ORDER; // dal (0.36) yalnızca soru tarafında: ön yüzün bölümleri
   function allPhotos(c) { const p = c.photos || {}; return SLOTS.reduce((a, k) => a.concat(p[k] || []), []); }
   function hintPhotoN(c) { const p = c.photos || {}; return (p.ipucu || []).length + (p.ekipucu || []).length; }
   /* kartın bütün dosyaları: üç bölümün fotoğrafları + ip uçlarına eklenenler */
@@ -3701,7 +3780,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
      Dosyalar bir ağaç kurar: Ana Başlıklar (dosya1) → Genel Kazanımlar (dosya1.1: dosya1'in alt başlığı, isteğe bağlı)
      → İp uçları (dosya1.1.1) → Ek ip uçları (dosya1.1.1.1). İp uçlarının numaraları koyu yeşil gösterilir.
      of: bağlı olduğu üst dosyanın kimliği. n: kullanıcının verdiği kendi numarası (yoksa sıradaki boş numara).
-     Öğrendiklerim ve Cevap'ta p: kullanıcının verdiği çok parçalı numara (1.3 gibi). Üst dosyanın adı değişince alttakiler de değişir. */
+     Öğrendiğim Detaylar ve Cevap'ta p: kullanıcının verdiği çok parçalı numara (1.3 gibi). Üst dosyanın adı değişince alttakiler de değişir. */
   const fid = (f) => (f && (f.id || f.ref)) || '';
   const newFid = () => 'f' + rid();
   const PARENT = Object.assign({ baslik: 'ana', ipucu: 'baslik', ekipucu: 'ipucu' }, ANS_OF); // bölüm → bağlanabileceği bölüm
@@ -3734,12 +3813,20 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
       out[k] = {}; const fl = p[k] || []; const own = ownNos(fl.filter((f) => !(f.p && f.p.length)));
       fl.forEach((f) => { const path = f.p && f.p.length ? f.p.slice() : [own[fid(f)]]; out[k][fid(f)] = { path, base: path.length, top: true }; });
     });
-    /* cevaplar: bağlı olduğu dosyanın numarası (ip ucu cevaplarında yeşil kısım da aynı); aynı dosyanın birden çok cevabı (2), (3) */
+    /* dallar (0.36): ön yüzün bir bölümünde birbirine bağlanan dosyalar (f.dal: dalın kimliği). Numara bölümün içinde:
+       dalın ilk dosyası hangi dalınkinden önce geliyorsa o Dal1 olur. Tek dosyası kalan dal sayılmaz. */
+    DAL_SLOTS.forEach((k) => {
+      const gs = {}; (p[k] || []).forEach((f) => { if (f.dal && out[k][fid(f)]) (gs[f.dal] = gs[f.dal] || []).push(out[k][fid(f)]); });
+      Object.keys(gs).filter((g) => gs[g].length > 1).map((g) => ({ g, first: gs[g].map((x) => x.path).sort(cmpPath)[0] }))
+        .sort((a, b) => cmpPath(a.first, b.first)).forEach((x, i) => gs[x.g].forEach((y) => { y.dal = i + 1; }));
+    });
+    /* cevaplar: bağlı olduğu dosyanın numarası (ip ucu cevaplarında yeşil kısım da aynı); aynı dosyanın birden çok cevabı (2), (3);
+       sorusu bir daldaysa o dalın numarası (cevapta çok küçük yazar) */
     Object.keys(ANS_OF).forEach((ak) => {
       out[ak] = {}; const fk = ANS_OF[ak]; const seen = {};
       (p[ak] || []).forEach((f) => {
         const pp = out[fk][f.of]; const k = (seen[f.of] = (seen[f.of] || 0) + 1);
-        out[ak][fid(f)] = { path: pp ? pp.path.slice() : [0], base: pp ? pp.base : 1, top: !pp, k };
+        out[ak][fid(f)] = { path: pp ? pp.path.slice() : [0], base: pp ? pp.base : 1, top: !pp, k, dal: (pp && pp.dal) || 0 };
       });
     });
     return out;
@@ -3757,7 +3844,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
   /* bölümün dosyaları ad sırasıyla ve adlarıyla */
   function namedFiles(photos, slot, paths) {
     const pa = (paths || filePaths(photos))[slot] || {};
-    return ((photos || {})[slot] || []).map((f) => { const x = pa[fid(f)] || { path: [0], base: 1, top: true }; return { f, slot, path: x.path, base: x.base, top: x.top, k: x.k || 0, name: pathName(x.path) + ansNo(x), html: nameHtml(x) }; }).sort((a, b) => cmpPath(a.path, b.path) || a.k - b.k);
+    return ((photos || {})[slot] || []).map((f) => { const x = pa[fid(f)] || { path: [0], base: 1, top: true }; return { f, slot, path: x.path, base: x.base, top: x.top, k: x.k || 0, dal: x.dal || 0, name: pathName(x.path) + ansNo(x), html: nameHtml(x) }; }).sort((a, b) => cmpPath(a.path, b.path) || a.k - b.k);
   }
   function fileName(photos, slot, f) { const x = (filePaths(photos)[slot] || {})[fid(f)]; return pathName(x) + ansNo(x); }
   /* görüntüleyicideki sıra: Ana Başlık → kazanımları → ip uçları → ek ip uçları (aşağı kaydırdıkça derine), sonra bağsızlar */
@@ -3783,6 +3870,13 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
       const ps = photos[ANS_OF[ak]] || []; const keep = [];
       (photos[ak] || []).forEach((f) => { if (f.of && ps.some((q) => q.id === f.of)) keep.push(f); else { delete f.of; delete f.n; (photos.cevap = photos.cevap || []).push(f); } });
       if (photos[ak]) photos[ak] = keep;
+    });
+    /* dal: tek dosyası kalan dal dağılır; arka yüzde dal yoktur (cevap, sorusunun dalını gösterir) */
+    SLOTS.forEach((k) => {
+      const l = photos[k] || [];
+      if (DAL_SLOTS.indexOf(k) < 0) { l.forEach((f) => { delete f.dal; }); return; }
+      const n = {}; l.forEach((f) => { if (f.dal) n[f.dal] = (n[f.dal] || 0) + 1; });
+      l.forEach((f) => { if (f.dal && n[f.dal] < 2) delete f.dal; });
     });
     return photos;
   }
@@ -3978,7 +4072,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     AU.url = ''; AU.own = false;
     auDraw(); auMark();
   }
-  /* küçük resimden: kartın sayfalarındaki adıyla ("Kart 3 · Öğrendiklerim · 2") */
+  /* küçük resimden: kartın sayfalarındaki adıyla ("Kart 3 · Öğrendiğim Detaylar · 2") */
   function auLabelOf(el) {
     const p = el.dataset.ph.split('|'); let label = el.dataset.name || '';
     const c = el.dataset.card ? S.cards[el.dataset.card] : el.dataset.draft ? draftView() : null;
@@ -4128,7 +4222,10 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     const fn = !nx ? '' : ctx.rename
       ? html`<span class="fname fname--edit" role="button" tabindex="0" data-act="file-rename" data-slot="${ctx.rename}" data-fid="${fid(ph)}" aria-label="${nm}: adını değiştir"><span class="fname__t">${nx.html}</span>${icon('edit')}</span>`
       : html`<span class="fname"><span class="fname__t">${nx.html}</span></span>`;
-    return html`<button class="thumb${pdf ? ' thumb--pdf' : ''}${med ? ' thumb--media thumb--' + ph.type : ''}${nx && ctx.rename ? ' thumb--ed' : ''}" type="button" data-act="view-photo" data-ph="${phAttr(ph)}" data-type="${ph.type || 'image'}" data-pages="${ph.pages || ''}" data-dur="${ph.dur || ''}"${ph.thumb && ph.type === 'video' ? raw(' data-thumb="' + ESC(phAttr(ph.thumb)) + '"') : ''} data-no="${no}"${cx}${dg}${nm ? raw(' data-name="' + ESC(nm) + '"') : ''} aria-label="${nm ? nm + ': ' : ''}${lbl}">${phInner(ph)}${fn}<span class="no">${no}</span>${del ? html`<span class="del" role="button" tabindex="0" data-act="${del}" data-ref="${ph.ref}" data-target="${target || ''}" aria-label="${nm ? nm + ' dosyasını kaldır' : 'Dosyayı kaldır'}">×</span>` : ''}</button>`;
+    // cevap: sorusu bir daldaysa dal adı çok küçük, adın üstünde (adı küçültmez, yeri değiştirmez)
+    const dl = nx && nx.dal && isAns(ctx.vslot || '') ? html`<span class="dalmini" data-dk="${dalTone(nx.dal)}" aria-hidden="true">dal${nx.dal}</span>` : '';
+    const row = ph.type === 'audio' && ctx && ctx.row; // kartın yüzünde ses: küçük satır
+    return html`<button class="thumb${pdf ? ' thumb--pdf' : ''}${med ? ' thumb--media thumb--' + ph.type : ''}${row ? ' thumb--row' : ''}${nx && ctx.rename ? ' thumb--ed' : ''}" type="button" data-act="view-photo" data-ph="${phAttr(ph)}" data-type="${ph.type || 'image'}" data-pages="${ph.pages || ''}" data-dur="${ph.dur || ''}"${ph.thumb && ph.type === 'video' ? raw(' data-thumb="' + ESC(phAttr(ph.thumb)) + '"') : ''} data-no="${no}"${cx}${dg}${nm ? raw(' data-name="' + ESC(nm) + '"') : ''} aria-label="${nm ? nm + (dl ? ' (dal' + nx.dal + ')' : '') + ': ' : ''}${lbl}">${phInner(ph)}${fn}${dl}<span class="no">${no}</span>${del ? html`<span class="del" role="button" tabindex="0" data-act="${del}" data-ref="${ph.ref}" data-target="${target || ''}" aria-label="${nm ? nm + ' dosyasını kaldır' : 'Dosyayı kaldır'}">×</span>` : ''}</button>`;
   }
   function loadImage(file) {
     return new Promise((res, rej) => { const u = URL.createObjectURL(file); const im = new Image(); im.onload = () => res({ im, u }); im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('img')); }; im.src = u; });
@@ -5213,6 +5310,31 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
       <small class="sharebox__hint">Yeni birine göndermek için "Başka birine paylaş"; daha önce gönderdiklerine son hali için "Paylaşımı yenile". İkisi de son hali gönderir.</small></section>`;
   }
 
+  /* Kartın yüzündeki bir bölümün dosyaları (0.36): fotoğraf, video ve PDF yatay şeritte; ses kayıtları altında küçük satırlar
+     (eskiden her ses fotoğraf boyunda bir kutucuktu: çok kayıtta kart ekrana sığmıyordu). Soru tarafında aynı daldaki dosyalar
+     bir çerçevede, çerçevenin sol üstünde Dal1; cevaplarda sorunun dalı dosya adının üstünde çok küçük yazar (thumb). */
+  function slotBody(nl, cardId, key, no) {
+    const vis = nl.filter((x) => x.f.type !== 'audio'); const au = nl.filter((x) => x.f.type === 'audio');
+    const one = (row) => (x) => thumb(x.f, no, null, null, { card: cardId, vslot: key, nx: x, row });
+    return html`${vis.length ? html`<div class="photo-strip${vis.length === 1 ? ' photo-strip--one' : ''}">${dalRun(vis, key, one(false), 'strip')}</div>` : ''}${au.length ? html`<div class="aulist">${dalRun(au, key, one(true), 'au')}</div>` : ''}`;
+  }
+  /* dosyaları sırayla dizer; soru tarafında aynı daldakiler, dalın ilk dosyasının yerinde tek çerçevede toplanır */
+  function dalRun(items, slot, render, mode, label) {
+    if (DAL_SLOTS.indexOf(slot) < 0) return items.map(render);
+    const done = {}; const out = [];
+    items.forEach((x) => {
+      if (!x.dal) { out.push(render(x)); return; }
+      if (done[x.dal]) return; done[x.dal] = 1;
+      const mem = items.filter((y) => y.dal === x.dal);
+      out.push(dalBox(x.dal, mem.map(render), mode, mem.length, label ? label(x.dal, mem) : null));
+    });
+    return out;
+  }
+  const dalTone = (k) => ((k - 1) % 6) + 1; // çerçeve rengi: Dal1 mavi, Dal2 yeşil, Dal3 mor…
+  function dalBox(k, inner, mode, n, label) {
+    const st = mode === 'strip' ? raw(' style="grid-column:span ' + n + '"') : '';
+    return html`<div class="dalbox dalbox--${mode}" data-dk="${dalTone(k)}" role="group" aria-label="${'Dal' + k}"${st}>${label || html`<span class="dalbox__l">Dal${k}</span>`}<div class="dalbox__in">${inner}</div></div>`;
+  }
   /* fiziksel kart görünümü (form ve tekrar ortak) */
   function cardFace(c, mode, opts) {
     opts = opts || {};
@@ -5222,7 +5344,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     const slot = (key, title, sub) => {
       const list = ph[key] || []; const nl = namedFiles(ph, key, P);
       if (mode === 'edit') return html`<button class="slot slot--btn" type="button" data-act="edit-photos" data-slot="${key}"><span class="slot__head"><b>${title}</b><small>${countLabel(list, '+ Ekle')}</small></span><span class="slot__sub">${sub}</span>${list.length ? html`<span class="thumbs">${nl.slice(0, 4).map((x) => html`<span class="thumb${x.f.type === 'pdf' ? ' thumb--pdf' : ''}${isMedia(x.f) ? ' thumb--media thumb--' + x.f.type : ''}">${phInner(x.f)}<span class="fname"><span class="fname__t">${x.html}</span></span><span class="no">${no}</span></span>`)}</span>` : ''}</button>`;
-      return html`<div class="slot"><div class="slot__head"><b>${title}</b><small>${countLabel(list, 'Boş')}</small></div>${list.length ? html`<div class="photo-strip${list.length === 1 ? ' photo-strip--one' : ''}">${nl.map((x) => thumb(x.f, no, null, null, { card: c.id, vslot: key, nx: x }))}</div>` : html`<div class="empty-slot">Dosya yok</div>`}</div>`;
+      return html`<div class="slot"><div class="slot__head"><b>${title}</b><small>${countLabel(list, 'Boş')}</small></div>${list.length ? slotBody(nl, c.id, key, no) : html`<div class="empty-slot">Dosya yok</div>`}</div>`;
     };
     const side = opts.side === 'back' ? 'back' : 'front';
     const anim = Date.now() - (UI.flipAt || 0) < 400;
@@ -5231,7 +5353,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
       ? html`<button class="strip" type="button" data-act="edit-hints" aria-label="İp ucu ekle">${hintsN ? html`<em>${hintsN}</em>` : ''}<span>İp ucu ekle</span></button>`
       : html`<button class="strip" type="button" data-act="view-hints" data-id="${c.id}" data-focus="${opts.focus || ''}" aria-label="İp uçları"><em>${hintsN}</em><span>İp uçları</span></button>`;
     const body = side === 'front'
-      ? html`${slot('ana', 'Ana Başlıklar', 'Konunun ana başlıklarını çıkar')}${slot('baslik', 'Genel Kazanımlar', 'Konudan madde madde genel kazanımları çıkar')}<div class="pcard__row">${strip}${slot('ogren', 'Öğrendiklerim', 'Öğrendiğin bilgileri madde madde yaz')}</div>`
+      ? html`${slot('ana', 'Ana Başlıklar', 'Konunun ana başlıklarını çıkar')}${slot('baslik', 'Genel Kazanımlar', 'Konudan madde madde genel kazanımları çıkar')}<div class="pcard__row">${strip}${slot('ogren', 'Öğrendiğim Detaylar', 'Öğrendiğin detayları madde madde yaz')}</div>`
       : backSlots(ph, mode, slot);
     return html`<div class="cardwrap"><div class="index pcard${anim ? ' flipin' : ''}" data-side="${side}">${head}<div class="pcard__body"><div class="pcard__cols">${body}</div></div></div></div>`;
   }
@@ -5452,10 +5574,12 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
       <div class="stats">
         <div class="stat"><span class="stat__l">Paylaşan üye</span><b class="stat__v tnum">${list.length}</b><span class="stat__s">son 7 günde açan: ${active7}</span></div>
         <div class="stat"><span class="stat__l">Toplam tekrar</span><b class="stat__v tnum">${sum('tekrar')}</b><span class="stat__s">${sum('kart')} kart · ${sum('anlatim')} anlatım</span></div>
+        <div class="stat"><span class="stat__l">${icon('trash')} Silinen kart</span><b class="stat__v tnum">${sum('kartSil')}</b><span class="stat__s">silinen deste: ${sum('desteSil')}</span></div>
         <div class="stat stat--want" id="a-want"><span class="stat__l">${icon('heart')} Bulutu bekleyen</span><b class="stat__v tnum">${st.want != null ? st.want : '—'}</b><span class="stat__s">${st.want != null ? '"Ben de istiyorum" diyen üye' : st.wantErr === 'rules' ? 'Firestore kuralları güncellenince görünür' : 'Şimdi alınamadı'}</span></div>
       </div>
       ${top.length ? html`<div style="display:grid;gap:6px"><span class="lbl" style="font-weight:800">En çok kullananlar</span>
-        <ol class="toplist">${top.map((u) => html`<li><b>${u.name || 'Adsız'}</b><span>${u.email || ''}</span><small class="tnum">${u.days || 0} gün · ${(u.c && u.c.tekrar) || 0} tekrar · ${(u.c && u.c.kart) || 0} kart · son: ${u.last ? fmtDate(u.last, true) : '—'}</small>${u.email ? html`<button class="linkbtn" type="button" data-act="gift-prefill" data-email="${u.email}">${icon('crown')} Premium hediye et</button>` : ''}</li>`)}</ol></div>` : html`<p style="color:var(--ink-2)">Henüz paylaşan üye yok.</p>`}
+        <ol class="toplist">${top.map((u) => { const c = u.c || {}; const del = [c.kartSil ? c.kartSil + ' kart' : '', c.desteSil ? c.desteSil + ' deste' : ''].filter(Boolean).join(', ');
+          return html`<li><b>${u.name || 'Adsız'}${u.no ? html` <span class="toplist__no tnum">Üye No ${u.no}</span>` : ''}</b><span>${u.email || ''}</span><small class="tnum">${u.days || 0} gün · ${c.tekrar || 0} tekrar · ${c.kart || 0} kart${del ? ' · silinen: ' + del : ''} · son: ${u.last ? fmtDate(u.last, true) : '—'}</small>${u.email ? html`<button class="linkbtn" type="button" data-act="gift-prefill" data-email="${u.email}" data-no="${u.no || ''}">${icon('crown')} Premium hediye et</button>` : ''}</li>`; })}</ol></div>` : html`<p style="color:var(--ink-2)">Henüz paylaşan üye yok.</p>`}
       ${feats.length ? html`<div style="display:grid;gap:6px"><span class="lbl" style="font-weight:800">Özellik kullanımı (toplam)</span><div class="kv">${feats.map((x) => html`<span>${x[0]}</span><b class="tnum">${x[1]}</b>`)}</div></div>` : ''}
       <div style="display:grid;gap:6px"><span class="lbl" style="font-weight:800">Sürümler</span><div class="kv">${Object.keys(vers).sort().map((k) => html`<span>${k}</span><b class="tnum">${vers[k]}</b>`)}</div></div>
       <button class="btn btn--secondary btn--sm" type="button" data-act="admin-stats">Yenile</button></section>`;
@@ -5821,6 +5945,16 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
 
   /* ---------- üyelik ---------- */
   function initials(s) { const p = String(s || '?').trim().split(/\s+/); return ((p[0] || '?')[0] + (p.length > 1 ? p[p.length - 1][0] : '')).toLocaleUpperCase('tr'); }
+  /* Üye No (0.36): hesabın değişmeyen numarası (uid'den; account.js). Ad değişse de aynı kalır; yönetici hediye verdiği kişiyi
+     onunla tanır. Hesabım'ın en altında, küçük ve soluk; kopyalama düğmesi yok. */
+  function memberLine(s) {
+    if (!s || !s.uid) return '';
+    if (!s.no) {
+      if (ACC.memberNo && !UI.noWait) { UI.noWait = true; ACC.memberNo(s.uid).then((n) => { s.no = n; UI.noWait = false; renderLayers(); }, () => { UI.noWait = false; }); }
+      return '';
+    }
+    return html`<p class="acct__no">Üye No: <span class="tnum">${s.no}</span></p>`;
+  }
   function accountLayer() {
     if (!ACC) return layerShell('Hesap', html`<section class="paper note"><p>Üyelik bu sürümde kapalı.</p></section>`);
     const s = ACC.session; const f = UI.acc || (resetAccForm(), UI.acc);
@@ -5838,10 +5972,12 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
         <section class="paper share" style="padding:4px 14px 12px">${sw('share', SHARE_TITLE, SHARE_SUB, sharing(), 'toggle-share')}<p class="share__note">${SHARE_NOTE}</p></section>
         <p class="tip">${icon('phone')}<span>Kartların, fotoğrafların ve PDF'lerin yalnızca bu telefonda. Hesabında sadece adın ve e-postan tutulur${sharing() ? '; paylaşımı açtığın için kullanım sayıların da gönderiliyor' : ''}.</span></p>
         <section class="paper list">
+          <button class="item" type="button" data-act="acc-name"><span class="item__no">${icon('edit')}</span><span class="item__main"><b>Adımı değiştir</b><span>Uygulamada ve sınıflarda görünen adın</span></span>${icon('chev')}</button>
           <button class="item" type="button" data-act="acc-signout"><span class="item__no">${icon('logout')}</span><span class="item__main"><b>Çıkış yap</b><span>Kartların bu telefonda kalır</span></span>${icon('chev')}</button>
           <button class="item" type="button" data-act="acc-pass"><span class="item__no">${icon('lock')}</span><span class="item__main"><b>Şifremi değiştir</b><span>Eski şifreni yazıp yenisini seçersin</span></span>${icon('chev')}</button>
           <button class="item" type="button" data-act="acc-delete"><span class="item__no">${icon('trash')}</span><span class="item__main"><b>Hesabımı sil</b><span>Hesabın kalıcı olarak silinir; kartların bu telefonda hesapsız kalır</span></span>${icon('chev')}</button>
-        </section>`);
+        </section>
+        ${memberLine(s)}`);
     }
     const up = f.tab === 'up';
     const ageStep = up && !f.age;
@@ -6043,7 +6179,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
       return html`<h2>Bilgi Odası'na hoş geldin</h2>
         <p>Bir konuyu çalışıp bitirince başlıklarını ve öğrendiklerini fotoğraflarsın. Uygulama sana hangi gün, kaç kez ve hangi teknikle anlatacağını söyler.</p>
         ${v ? html`<a class="btn btn--secondary" href="${v}" target="_blank" rel="noopener">${icon('video')} Nasıl kullanılır? (video)</a>` : html`<div class="tip">${icon('video')}<span>"Nasıl kullanılır?" videosu yakında burada olacak.</span></div>`}
-        <ol style="margin:0;padding-left:20px;display:grid;gap:6px;color:var(--ink-2)"><li>Her ders için bir deste oluştur.</li><li>Dersi bitirince kart oluştur: Ana Başlıklar, Genel Kazanımlar, Öğrendiklerim, Cevap.</li><li>Masandaki kutuları her gün aç; konuyu anlat, hatanı adresiyle yaz.</li></ol>
+        <ol style="margin:0;padding-left:20px;display:grid;gap:6px;color:var(--ink-2)"><li>Her ders için bir deste oluştur.</li><li>Dersi bitirince kart oluştur: Ana Başlıklar, Genel Kazanımlar, Öğrendiğim Detaylar, Cevap.</li><li>Masandaki kutuları her gün aç; konuyu anlat, hatanı adresiyle yaz.</li></ol>
         <p class="tip">${icon('phone')}<span>Kartların ve fotoğrafların yalnızca bu ${NATIVE ? 'telefonda' : 'cihazda'} saklanır, hiçbir sunucuya gitmez.</span></p>
         ${ACC && !ACC.session ? html`<button class="linkbtn" type="button" data-act="welcome-account" style="justify-self:center">Üye ol ya da giriş yap</button>` : ''}
         <div class="actions"><button class="btn btn--primary" type="button" data-act="welcome-sample">Örnek desteyle dene</button><button class="btn btn--secondary" type="button" data-act="welcome-empty">Kendi destemi oluşturacağım</button>
@@ -6143,7 +6279,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
         ${addTiles('photo', 'data-slot="' + sh.slot + '"' + (par ? ' data-of="' + ESC(of) + '"' : ''))}
         ${whereLine({ type: 'photos', slot: sh.slot, autofocus: false, keepScroll: true })}
         ${UI.uploading ? html`<span class="pill pill--warn">${UI.uploading} dosya hazırlanıyor…</span>` : ''}
-        ${list.length ? html`<div class="thumbs thumbs--lg">${list.map((x) => thumb(x.f, no, 'del-photo', null, { draft: 1, vslot: sh.slot, nx: x, drag: sh.slot, rename: sh.slot }))}</div>${dragTip(list.length)}${moveZone(sh.slot)}` : html`<div class="empty-slot">Henüz dosya yok. İlk eklediğin dosya1 olur; sağ altta kart numarası (${no}) görünür.</div>`}
+        ${list.length ? html`${dalBar(sh, sh.slot)}<div class="thumbs thumbs--lg">${dalGrid(sh, sh.slot, list, (x) => thumb(x.f, no, 'del-photo', null, { draft: 1, vslot: sh.slot, nx: x, drag: sh.slot, rename: sh.slot }))}</div>${dragTip(list.length)}${moveZone(sh.slot)}${dalTools(sh, sh.slot, list)}` : html`<div class="empty-slot">Henüz dosya yok. İlk eklediğin dosya1 olur; sağ altta kart numarası (${no}) görünür.</div>`}
         ${ANS[sh.slot] && list.length ? ansButton(sh.slot) : ''}
         <button class="btn btn--secondary" type="button" data-act="close-sheet">Bitti</button>`;
     }
@@ -6243,7 +6379,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
         return html`<section class="hint-sec"><h3>${SLOT_NAMES[k]}</h3><p>${SLOT_SUBS[k]}</p>
           ${ofParents(k).length ? ofPick(k, false) : html`<p class="tip">${icon('info')}<span>${none[k]}</span></p>`}
           ${addTiles('photo', 'data-slot="' + k + '" data-of="' + ESC(of) + '"')}
-          ${list.length ? html`<div class="thumbs thumbs--lg">${list.map((x) => thumb(x.f, no, 'del-photo', k, { draft: 1, vslot: k, nx: x, drag: k, rename: k }))}</div>${dragTip(list.length, true)}` : ''}</section>`;
+          ${list.length ? html`${dalBar(sh, k)}<div class="thumbs thumbs--lg">${dalGrid(sh, k, list, (x) => thumb(x.f, no, 'del-photo', k, { draft: 1, vslot: k, nx: x, drag: k, rename: k }))}</div>${dragTip(list.length, true)}${dalTools(sh, k, list)}` : ''}</section>`;
       };
       const typed = dr.hints.reduce((n, h) => n + h.list.length, 0);
       return html`<h2>İp uçları</h2>
@@ -6370,6 +6506,12 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
         ${sh.err ? html`<p class="formerr" role="alert">${sh.err}</p>` : ''}${sh.msg ? html`<p class="tip">${icon('info')}<span>${sh.msg}</span></p>` : ''}
         <button class="linkbtn" type="button" data-act="acc-pass-forgot"${sh.busy ? raw(' disabled') : ''}>Eski şifremi hatırlamıyorum</button>
         <div class="actions actions--2"><button class="btn btn--primary" type="button" data-act="acc-pass-go"${sh.busy ? raw(' disabled') : ''}>${sh.busy ? 'Değişiyor…' : 'Şifreyi değiştir'}</button><button class="btn btn--ghost" type="button" data-act="close-sheet">Vazgeç</button></div>`;
+    }
+    if (t === 'acc-name') {
+      return html`<h2>Adını değiştir</h2><p>Uygulamada ve sınıflarında görünen adın. Üye numaran değişmez.</p>
+        <div class="field"><label for="nm-in">Adın</label><input class="input" id="nm-in" data-sheet="name" maxlength="40" autocomplete="name" value="${sh.name || ''}"></div>
+        ${sh.err ? html`<p class="formerr" role="alert">${sh.err}</p>` : ''}
+        <div class="actions actions--2"><button class="btn btn--primary" type="button" data-act="acc-name-go"${sh.busy ? raw(' disabled') : ''}>${sh.busy ? 'Kaydediliyor…' : 'Kaydet'}</button><button class="btn btn--ghost" type="button" data-act="close-sheet">Vazgeç</button></div>`;
     }
     if (t === 'acc-delete') {
       return html`<h2>Hesabın silinsin mi?</h2><p>Hesabın ve hesap bilgilerin (ad, e-posta) kalıcı olarak silinir; bu geri alınamaz. Kartların, fotoğrafların ve PDF'lerin bu telefonda kalır. Onaylamak için şifreni yaz.</p>
@@ -7301,6 +7443,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
       openSheet({ type: 'confirm', title: dk.name + ' silinsin mi?', text: n ? 'Destedeki ' + n + ' kart ve fotoğrafları da silinir. Bu geri alınamaz.' : 'Deste boş. Silinince geri alınamaz.', ok: 'Desteyi sil', danger: true, autofocus: false,
         onOk: () => {
           const r = dk.link && clReg()[dk.link.c]; if (r && isReceived(dk)) r.skip = (r.skip || []).filter((x) => x !== dk.source.id).concat([dk.source.id]); // sınıf destesi: kendiliğinden yeniden inmez
+          if (!dk.sample) track('desteSil'); // kullanım istatistiği (0.36): silinen deste sayısı
           deckCards(dk.id).forEach(removeCard); delete S.decks[dk.id]; bump(); St.remove('deck_' + dk.id); S.settings.deckOrder = deckOrder(); saveSettings(); UI.layers = UI.layers.filter((l) => !(l.type === 'deck' && l.id === dk.id)); toast('Deste silindi.');
         } });
     },
@@ -7395,6 +7538,36 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
       }
       go(); renderSheet(); renderLayers();
     },
+    /* dal (0.36): seçime başla, dosyalara dokun, kaydet ya da kaldır */
+    'dal-new'(el) { const sh = UI.sheet; if (!sh || !UI.draft) return; sh.dalSel = { slot: el.dataset.slot, gid: '', ids: [] }; sh.keepScroll = true; renderSheet(); },
+    'dal-edit'(el) {
+      const sh = UI.sheet; const dr = UI.draft; if (!sh || !dr) return;
+      const slot = el.dataset.slot; const gid = el.dataset.gid;
+      sh.dalSel = { slot, gid, ids: (dr.photos[slot] || []).filter((f) => f.dal === gid).map(fid) }; sh.keepScroll = true; renderSheet();
+    },
+    'dal-pick'(el) {
+      const s = UI.sheet && UI.sheet.dalSel; if (!s) return;
+      const id = el.dataset.fid; const i = s.ids.indexOf(id); if (i >= 0) s.ids.splice(i, 1); else s.ids.push(id);
+      renderSheet();
+    },
+    'dal-save'() {
+      const sh = UI.sheet; const s = sh && sh.dalSel; const dr = UI.draft; if (!s || !dr || s.ids.length < 2) return;
+      const list = dr.photos[s.slot] || []; const gid = s.gid || 'd' + rid();
+      list.forEach((f) => { if (s.ids.indexOf(fid(f)) >= 0) f.dal = gid; else if (f.dal === gid) delete f.dal; }); // başka daldaki dosya seçildiyse bu dala geçer
+      normFiles(dr.photos); sh.dalSel = null; if (!s.gid) track('dal');
+      const mem = namedFiles(dr.photos, s.slot).filter((x) => x.f.dal === gid);
+      toast((mem.length && mem[0].dal ? 'Dal' + mem[0].dal : 'Dal') + (s.gid ? ' kaydedildi: ' : ' oluştu: ') + mem.map((x) => x.name).join(', ') + '.');
+      renderSheet(); renderLayers();
+    },
+    'dal-remove'() {
+      const sh = UI.sheet; const s = sh && sh.dalSel; const dr = UI.draft; if (!s || !dr || !s.gid) return;
+      const k = dalNoOf(s.slot, s.gid);
+      (dr.photos[s.slot] || []).forEach((f) => { if (f.dal === s.gid) delete f.dal; });
+      normFiles(dr.photos); sh.dalSel = null;
+      toast((k ? 'Dal' + k : 'Dal') + ' kaldırıldı. Dosyalar yerinde duruyor.');
+      renderSheet(); renderLayers();
+    },
+    'dal-cancel'() { const sh = UI.sheet; if (sh && sh.dalSel) { sh.dalSel = null; renderSheet(); } },
     'hint-file-del'(el, e) {
       e.stopPropagation();
       const [item, i, key] = String(el.dataset.target || '').split('.'); const ref = el.dataset.ref;
@@ -7453,7 +7626,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     'edit-card'(el) { const c = S.cards[el.dataset.id]; UI.draft = { id: c.id, deckId: c.deckId, no: String(c.no), noManual: true, konu: c.konu || '', origKonu: c.konu || '', createdAt: c.createdAt, photos: normFiles(Object.assign(emptyPhotos(), clone(c.photos || {}))), hints: clone(c.hints || []), zernuci: c.zernuci, side: 'front', added: [], removed: [], hof: {} }; pushLayer({ type: 'card-form' }); },
     'delete-card'(el) {
       const c = S.cards[el.dataset.id];
-      openSheet({ type: 'confirm', title: 'Kart ' + c.no + ' silinsin mi?', text: 'Kart, fotoğrafları ve tekrar geçmişi silinir. Bu geri alınamaz.', ok: 'Kartı sil', danger: true, autofocus: false, onOk: () => { removeCard(c); UI.layers = UI.layers.filter((l) => !(l.type === 'card' && l.id === c.id)); toast('Kart silindi.'); } });
+      openSheet({ type: 'confirm', title: 'Kart ' + c.no + ' silinsin mi?', text: 'Kart, fotoğrafları ve tekrar geçmişi silinir. Bu geri alınamaz.', ok: 'Kartı sil', danger: true, autofocus: false, onOk: () => { if (!isSampleCard(c)) track('kartSil'); removeCard(c); UI.layers = UI.layers.filter((l) => !(l.type === 'card' && l.id === c.id)); toast('Kart silindi.'); } });
     },
     'early-card'(el) { const c = S.cards[el.dataset.id]; startSession([{ kind: 'card', group: c.box, card: c, since: null }], 'early'); },
     'free-review'(el) { const c = S.cards[el.dataset.id]; beginSession([{ kind: 'card', group: 'kitaplik', card: c }], 'free'); },
@@ -7833,13 +8006,14 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
       if (!EMAIL_RE.test(email)) { toast('E-posta adresini kontrol et.'); const el = $('#gf-email'); if (el) el.focus(); return; }
       const h = await sha256hex(email); const m = parseInt(f.months, 10) || 0; const t = today();
       a.gifts = Object.assign({}, a.gifts || {}, { [h]: { until: m ? addMonthsTo(t, m) : null, at: t } });
-      UI.giftLabels = Object.assign({}, UI.giftLabels || {}, { [h]: email }); St.setLocal('giftlabels', UI.giftLabels);
+      const lbl = email + (f.no && f.noFor === email ? ' · Üye No ' + f.no : ''); // listeden seçildiyse Üye No da yazılır (ad değişse de tanınır)
+      UI.giftLabels = Object.assign({}, UI.giftLabels || {}, { [h]: lbl }); St.setLocal('giftlabels', UI.giftLabels);
       UI.giftForm = { email: '', months: f.months }; renderLayers();
       toast(email + ' için hediye eklendi. Kaydetmeyi unutma.');
     },
     'gift-del'(el) { const a = UI.adminDraft; if (!a || !a.gifts) return; delete a.gifts[el.dataset.h]; renderLayers(); },
     'gift-prefill'(el) {
-      UI.giftForm = Object.assign({ months: '1' }, UI.giftForm || {}, { email: el.dataset.email || '' }); renderLayers();
+      UI.giftForm = Object.assign({ months: '1' }, UI.giftForm || {}, { email: el.dataset.email || '', no: el.dataset.no || '', noFor: String(el.dataset.email || '').trim().toLowerCase() }); renderLayers();
       const s2 = $('#a-gifts'); if (s2) s2.scrollIntoView({ block: 'start', behavior: 'smooth' });
     },
     'box-down'(el) { moveBox(+el.dataset.i, 1); },
@@ -7974,8 +8148,10 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
       if (!ACC || !isAdmin()) return;
       UI.adminStats = { loading: true }; renderLayers();
       const [st, want] = await Promise.allSettled([ACC.listStats(), ACC.countInterest()]);
-      if (st.status === 'fulfilled') UI.adminStats = { list: st.value, at: Date.now() };
-      else { const e = st.reason; UI.adminStats = { err: e && e.code === 'PERMISSION_DENIED' ? 'Sunucu izin vermedi. Firestore kurallarının yeni hâlini yapıştırdığından emin ol.' : accErr(e) }; }
+      if (st.status === 'fulfilled') {
+        UI.adminStats = { list: st.value, at: Date.now() };
+        for (const u of st.value) { try { u.no = await ACC.memberNo(u.uid); } catch (e) { u.no = ''; } } // Üye No: ad değişse de aynı (0.36)
+      } else { const e = st.reason; UI.adminStats = { err: e && e.code === 'PERMISSION_DENIED' ? 'Sunucu izin vermedi. Firestore kurallarının yeni hâlini yapıştırdığından emin ol.' : accErr(e) }; }
       UI.adminStats.want = want.status === 'fulfilled' ? want.value : null;
       UI.adminStats.wantErr = want.status === 'rejected' ? (want.reason && want.reason.code === 'PERMISSION_DENIED' ? 'rules' : 'other') : '';
       renderLayers();
@@ -7992,6 +8168,19 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
       catch (e) { S.settings.statsDelete = uid; saveSettings(); U.pending = true; toast('Paylaşım kapandı. İnternete bağlanınca gönderilmiş istatistiklerin silinecek.'); }
     },
     'acc-pass'() { openSheet({ type: 'acc-pass', old: '', pw1: '', pw2: '' }); },
+    'acc-name'() { if (ACC && ACC.session) openSheet({ type: 'acc-name', name: ACC.session.name || '' }); },
+    async 'acc-name-go'() {
+      const sh = UI.sheet; if (!sh || sh.busy || !ACC || !ACC.session) return;
+      const name = String(sh.name || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+      if (!name) { sh.err = 'Adını yaz.'; renderSheet(); return; }
+      if (name === String(ACC.session.name || '')) { closeSheet(); return; }
+      sh.busy = true; sh.err = ''; renderSheet();
+      try {
+        await ACC.changeName(name); track('adDegistir');
+        closeSheet(); toast('Adın değişti: ' + name + '. Üye numaran aynı kaldı.'); refresh();
+        if (sharing()) syncStats(true); // paylaşılan istatistikte de yeni ad (sunucu sık yazdırmazsa sonra)
+      } catch (e) { sh.busy = false; sh.err = accErr(e); renderSheet(); }
+    },
     async 'acc-pass-go'() {
       const sh = UI.sheet; if (!sh || sh.busy) return;
       const bad = (m) => { sh.err = m; renderSheet(); };
@@ -8248,7 +8437,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     UI.draft = { id: null, deckId: id, no: '', noManual: false, konu: '', origKonu: '', createdAt: today(), photos: emptyPhotos(), hints: [], zernuci: S.settings.zernuci !== false, side: 'front', added: [], removed: [], hof: {} };
     UI.draft.no = String(defaultNo(UI.draft));
     pushLayer({ type: 'card-form' });
-    // Yeni kartta kamera hemen açılır: Ana Başlıklar → Genel Kazanımlar → Öğrendiklerim → İp uçları → Cevap art arda çekilir.
+    // Yeni kartta kamera hemen açılır: Ana Başlıklar → Genel Kazanımlar → Öğrendiğim Detaylar → İp uçları → Cevap art arda çekilir.
     if (S.settings.autoCam !== false && camOK()) openCamera({ kind: 'slot', slot: 'ana' }, { auto: true });
   }
   function discardDraft() {
@@ -8263,7 +8452,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     const dr = UI.draft; if (!dr) return false;
     if (UI.uploading) { toast('Dosyalar hazırlanıyor, biraz bekle.'); return false; }
     const n = (dr.photos.ana || []).length + dr.photos.baslik.length + dr.photos.ogren.length;
-    if (!n) { toast('En az bir fotoğraf, video, ses ya da PDF ekle: Ana Başlıklar, Genel Kazanımlar ya da Öğrendiklerim.'); return false; }
+    if (!n) { toast('En az bir fotoğraf, video, ses ya da PDF ekle: Ana Başlıklar, Genel Kazanımlar ya da Öğrendiğim Detaylar.'); return false; }
     const no = parseInt(String(dr.no || '').trim(), 10);
     if (!(no >= 1 && no <= 99999) || !/^\s*\d+\s*$/.test(String(dr.no || ''))) { toast('Kart numarası 1 ile 99999 arasında bir sayı olmalı.'); return false; }
     if (cardsList().some((c) => c.deckId === dr.deckId && c.no === no && c.id !== dr.id)) { toast('Bu destede ' + no + ' numaralı kart zaten var. Başka bir numara yaz.'); return false; }
@@ -8382,7 +8571,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
   };
   /* cevabın numarası, ait olduğu ön yüz dosyasının numarasıdır: başka bir numara yazınca o dosyanın cevabı olur */
   Object.keys(ANS_OF).forEach((ak) => { RENAME_HELP[ak] = 'Hangi dosyanın cevabıysa onun numarasını yaz ya da aşağıdan seç. Öndeki dosyaların cevabı henüz olmasa da olur. O dosyanın başka cevabı da varsa bu, sonraki cevabı olur: dosya3 (2).'; });
-  const IN_SLOT = { ana: 'Ana Başlıklar\'da', baslik: 'Genel Kazanımlar\'da', ipucu: 'İp uçları\'nda', ekipucu: 'Ek ip uçları\'nda', ogren: 'Öğrendiklerim\'de' };
+  const IN_SLOT = { ana: 'Ana Başlıklar\'da', baslik: 'Genel Kazanımlar\'da', ipucu: 'İp uçları\'nda', ekipucu: 'Ek ip uçları\'nda', ogren: 'Öğrendiğim Detaylar\'da' };
   /* numarayı uygula: kazanımda ilk sayı ana başlığı, ip ucunda baştaki sayılar kazanımı gösterir; hata varsa açıklamasını döndürür */
   function renameFile(slot, id, text) {
     const dr = UI.draft; const f = (dr.photos[slot] || []).find((x) => fid(x) === id); if (!f) return 'Dosya bulunamadı.';
@@ -8427,6 +8616,40 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     }
     normFiles(dr.photos);
     return '';
+  }
+  /* =========================================================
+     DAL (0.36): soru tarafında (ön yüzün bölümleri) birbiriyle ilgili dosyalar bir dala toplanır: Dal1, Dal2… İsteğe bağlı.
+     Dosyanın dal kimliği f.dal'da durur; numara bölümün içinde dalın ilk dosyasının sırasıyla verilir (filePaths).
+     Pencerede "Dal oluştur" → dosyalara dokunarak seç → "Dal yap". Dalın adına dokununca dosyaları değiştirilir ya da dal kaldırılır.
+     Kartın yüzünde ve pencerede aynı daldaki dosyalar bir çerçevede, çerçevenin sol üstünde Dal1 yazar (dosyaların üstüne yazmaz).
+     Cevaplarda sorunun dalı dosya adının üstünde çok küçük yazar (dal1); adı küçültmez, yeri değiştirmez.
+     ========================================================= */
+  const dalSelOf = (sh, slot) => (sh && sh.dalSel && sh.dalSel.slot === slot ? sh.dalSel : null);
+  function dalNoOf(slot, gid) {
+    const dr = UI.draft; if (!dr || !gid) return 0;
+    const one = (dr.photos[slot] || []).find((f) => f.dal === gid); const x = one && (filePaths(dr.photos)[slot] || {})[fid(one)];
+    return (x && x.dal) || 0;
+  }
+  function dalGrid(sh, slot, list, render) {
+    const sel = dalSelOf(sh, slot);
+    if (!sel) return dalRun(list, slot, render, 'grid', (k, mem) => html`<button class="dalbox__l dalbox__btn" type="button" data-act="dal-edit" data-slot="${slot}" data-gid="${mem[0].f.dal}" aria-label="${'Dal' + k + ': dosyalarını değiştir ya da dalı kaldır'}">Dal${k}${icon('edit')}</button>`);
+    // seçim: dosyaya dokununca dala girer ya da çıkar (sürükleme, ad ve silme bu sırada kapalı)
+    const pick = (x) => {
+      const on = sel.ids.indexOf(fid(x.f)) >= 0;
+      return html`<button class="thumb thumb--pick${on ? ' is-on' : ''}${x.f.type === 'pdf' ? ' thumb--pdf' : ''}${isMedia(x.f) ? ' thumb--media thumb--' + x.f.type : ''}" type="button" data-act="dal-pick" data-fid="${fid(x.f)}" aria-pressed="${on ? 'true' : 'false'}" aria-label="${x.name + (on ? ': dalda' : ': dala ekle')}">${phInner(x.f)}<span class="fname"><span class="fname__t">${x.html}</span></span><span class="pickmark" aria-hidden="true">${icon('check')}</span></button>`;
+    };
+    return dalRun(list, slot, pick, 'grid');
+  }
+  /* seçim sırasında pencerenin üstünde (kayarken de görünür): ne yapılacağı ve düğmeler */
+  function dalBar(sh, slot) {
+    const sel = dalSelOf(sh, slot); if (!sel) return '';
+    const n = sel.ids.length; const k = sel.gid ? dalNoOf(slot, sel.gid) : 0;
+    return html`<div class="dalsel" role="group" aria-label="Dal seçimi"><p><b>${sel.gid ? 'Dal' + k + ': hangi dosyalar olsun?' : 'Yeni dal: birlikte olacak dosyalara dokun'}</b><span>${n ? n + ' dosya seçili' + (n < 2 ? '; en az iki dosya seç' : '') : 'En az iki dosya seç'}</span></p>
+      <div class="row-actions"><button class="btn btn--primary btn--sm" type="button" data-act="dal-save"${n < 2 ? raw(' disabled') : ''}>${icon('check')} ${sel.gid ? 'Kaydet' : 'Dal yap'}</button>${sel.gid ? html`<button class="btn btn--secondary btn--sm" type="button" data-act="dal-remove">${icon('close')} Dalı kaldır</button>` : ''}<button class="btn btn--quiet btn--sm" type="button" data-act="dal-cancel">Vazgeç</button></div></div>`;
+  }
+  function dalTools(sh, slot, list) {
+    if (DAL_SLOTS.indexOf(slot) < 0 || dalSelOf(sh, slot) || list.length < 2) return ''; // genel Cevap'ta dal yok
+    return html`<div class="daltools"><button class="btn btn--secondary btn--sm" type="button" data-act="dal-new" data-slot="${slot}">${icon('link')} Dal oluştur</button><small>İsteğe bağlı: birbiriyle ilgili dosyaları bir çerçevede topla (Dal1, Dal2…). Cevaplarında hangi dala bağlı oldukları küçükçe yazar.</small></div>`;
   }
   function dragTip(n, hints) {
     return n > 1 || (hints && n) ? html`<p class="dragtip">${icon('move')}<span>Yerini değiştirmek için dosyaya basılı tut, başka bir dosyanın${hints ? ' ya da yukarıdaki bir düğmenin' : ''} üstüne sürükle.</span></p>` : '';
@@ -8576,14 +8799,14 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
   /* =========================================================
      KAMERA: uygulamanın içinde, art arda çekim
      ========================================================= */
-  const SLOT_NAMES = { ana: 'Ana Başlıklar', baslik: 'Genel Kazanımlar', ogren: 'Öğrendiklerim', ipucu: 'İp uçları', ekipucu: 'Ek ip uçları', cevap: 'Cevap',
-    cana: 'Ana Başlıkların cevapları', cbaslik: 'Kazanımların cevapları', cipucu: 'İp uçlarının cevapları', cekipucu: 'Ek ip uçlarının cevapları', cogren: 'Öğrendiklerimin cevapları' };
+  const SLOT_NAMES = { ana: 'Ana Başlıklar', baslik: 'Genel Kazanımlar', ogren: 'Öğrendiğim Detaylar', ipucu: 'İp uçları', ekipucu: 'Ek ip uçları', cevap: 'Cevap',
+    cana: 'Ana Başlıkların cevapları', cbaslik: 'Kazanımların cevapları', cipucu: 'İp uçlarının cevapları', cekipucu: 'Ek ip uçlarının cevapları', cogren: 'Öğrendiğim Detayların cevapları' };
   const CAM_SLOTS = ['ana', 'baslik', 'ogren', 'ipucu', 'ekipucu', 'cevap']; // kameradaki sekmeler (cevaplara "Cevabını çek" ile geçilir)
   const CAM_TABS = { ana: 'Başlıklar', baslik: 'Kazanımlar' }; // kameradaki kısa adlar
   const SLOT_SUBS = {
     ana: 'Konunun ana başlıklarını çıkar ve fotoğrafla.',
     baslik: 'Konudan madde madde genel kazanımları çıkar ve fotoğrafla.',
-    ogren: 'Öğrendiğin bilgileri madde madde yaz ve fotoğrafla.',
+    ogren: 'Öğrendiğin detayları madde madde yaz ve fotoğrafla.',
     ipucu: 'Her ip ucu Genel Kazanımlar\'daki bir dosyaya bağlanır: önce onu seç, sonra ekle. Adları kendiliğinden verilir: dosya1\'in ip uçları dosya1.1, dosya1.2…',
     ekipucu: 'İp ucunun ip ucu: önce ip ucunu seç, sonra ekle. Adları: dosya1.1\'in ip uçları dosya1.1.1, dosya1.1.2…',
     cevap: 'Doğru bilgilerin fotoğrafı; tekrarda anlattıktan sonra açılır.',
@@ -8748,10 +8971,12 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     if (!files.length) { out.push({ ph: null, text, addr, label, no, grp, chip: grp }); return; }
     files.forEach((f, j) => out.push({ ph: f, text: j === 0 ? text : '', addr, label: label + (files.length > 1 ? ' · ' + (j + 1) + '/' + files.length : ''), no: no + '.' + addr, grp, chip: grp }));
   }
-  const PAGE_GRP = { ana: ['a', 'Başlıklar'], baslik: ['b', 'Kazanımlar'], ipucu: ['i', 'İp uçları'], ekipucu: ['e', 'Ek ip uçları'], ogren: ['o', 'Öğrendiklerim'], cevap: ['c', 'Cevap'] };
+  const PAGE_GRP = { ana: ['a', 'Başlıklar'], baslik: ['b', 'Kazanımlar'], ipucu: ['i', 'İp uçları'], ekipucu: ['e', 'Ek ip uçları'], ogren: ['o', 'Detaylar'], cevap: ['c', 'Cevap'] };
   Object.keys(ANS_OF).forEach((ak) => { PAGE_GRP[ak] = ['c', 'Cevap']; });
   const pageTitle = (k) => (isAns(k) ? 'Cevap' : SLOT_NAMES[k]);
-  const filePage = (x, no) => ({ ph: x.f, no, slot: x.slot, path: x.path, of: x.f.of || '', label: pageTitle(x.slot) + ' · ' + x.name, lh: ESC(pageTitle(x.slot)) + ' · <span class="vname">' + x.html.s + '</span>', grp: PAGE_GRP[x.slot][0], chip: PAGE_GRP[x.slot][1] });
+  /* dal (0.36): soruda "· Dal1", cevapta adın yanında çok küçük "dal1" */
+  const dalLh = (x) => (!x.dal ? '' : isAns(x.slot) ? ' <small class="vdal" data-dk="' + dalTone(x.dal) + '">dal' + x.dal + '</small>' : ' · <span class="vdal vdal--q" data-dk="' + dalTone(x.dal) + '">Dal' + x.dal + '</span>');
+  const filePage = (x, no) => ({ ph: x.f, no, slot: x.slot, path: x.path, of: x.f.of || '', label: pageTitle(x.slot) + ' · ' + x.name + (x.dal ? (isAns(x.slot) ? ' (dal' + x.dal + ')' : ' · Dal' + x.dal) : ''), lh: ESC(pageTitle(x.slot)) + ' · <span class="vname">' + x.html.s + '</span>' + dalLh(x), grp: PAGE_GRP[x.slot][0], chip: PAGE_GRP[x.slot][1] });
   function frontPages(c) {
     const ph = c.photos || {}; const no = c.no || '?'; const P = filePaths(ph);
     const out = outline(ph, P).map((x) => filePage(x, no)); // aşağı kaydırdıkça: dosya1 → dosya1.1 → dosya1.1.1 …
@@ -9001,7 +9226,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     if (!v) { if (cur) viewerOut(cur); return; }
     if (!cur) clearGhosts(root);
     const n = v.pages.length;
-    // Maddeye atla: ip ucu olan kartlarda altta Başlıklar, Öğrendiklerim, 2.1, 13.2… düğmeleri
+    // Maddeye atla: ip ucu olan kartlarda altta Başlıklar, Detaylar, 2.1, 13.2… düğmeleri
     const groups = [];
     v.pages.forEach((p, i) => { if (p.grp && !groups.some((g) => g.key === p.grp)) groups.push({ key: p.grp, label: p.chip, i }); });
     const jump = groups.some((g) => ['a', 'b', 'o', 'c'].indexOf(g.key) < 0)
@@ -9274,8 +9499,9 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
      St.setLocal('newsSeen')): başka hesaba geçince yeniden çıkmaz. Yeni kurulumda gösterilmez. Ayarlar'da sürüm yazısının
      yanında "Yenilikler" ile yeniden açılır. */
   const NEWS = [
+    { v: '0.36', items: ['Ses kayıtları kartta artık küçük satırlar hâlinde: çok sayıda ve uzun kayıt olsa da kart ekrana sığar. Uzun konu adı da kartı yana taşırmaz.', 'Dal: soru tarafında birbiriyle ilgili dosyaları bir çerçevede topla (Dal1, Dal2…). Bölümün dosya penceresinde "Dal oluştur"a dokun, dosyaları seç. Cevaplarında hangi dala bağlı oldukları küçükçe yazar.', 'Genel Kazanımlar\'ın altındaki bölümün adı artık "Öğrendiğim Detaylar".', 'Hesabım: adını değiştirebilirsin. Sayfanın en altında değişmeyen Üye No\'n yazar.', 'Uygulama simgesi artık keskin.'] },
     { v: '0.35', items: ['Ses kaydına dokununca ekran kaplanmıyor: altta küçük bir çalar açılır. Durdurup başka kayda geçebilirsin; döndüğünde kaldığı yerden sürer.', 'Öğretmen Kontrol Paneli: Takvim\'in en altında. Sınıf oluştur, öğrencilerin kodla ya da bağlantıyla katılsın; desteyi WhatsApp\'tan sınıfa gönder. Dosyayı açan öğrencide öğretmen kontrolü kendiliğinden açılır, her öğrencinin çalışmasını görürsün.', 'Öğrenciler tekrarda kaydettikleri anlatımı "Öğretmene gönder" ile öğretmenine yollayabilir.', 'Desteyi paylaşırken "Öğretmen kontrolü"nü açarsan, desteye çalışan öğrencilerin durumunu panelden görürsün.', 'Hazır Desteler Dükkânı: Desteler\'in en altında. Kendi desteni de "Dükkâna öner" ile yöneticinin onayına gönderebilirsin.'] },
-    { v: '0.34', items: ['Otomatik yedek: haftada bir, telefonun Belgeler › Bilgi Odası klasörüne. Ayarlar → Veriler.', 'Ses ve videoları hızlı dinle: oynatırken altındaki 1,25×, 1,5×, 1,75× ya da 2× düğmesine dokun.', 'Ana Başlıklar\'daki bir dosyayı basılı tutup Genel Kazanımlar\'a ya da Öğrendiklerim\'e sürükleyerek taşıyabilirsin.'] },
+    { v: '0.34', items: ['Otomatik yedek: haftada bir, telefonun Belgeler › Bilgi Odası klasörüne. Ayarlar → Veriler.', 'Ses ve videoları hızlı dinle: oynatırken altındaki 1,25×, 1,5×, 1,75× ya da 2× düğmesine dokun.', 'Ana Başlıklar\'daki bir dosyayı basılı tutup Genel Kazanımlar\'a ya da Öğrendiğim Detaylar\'a sürükleyerek taşıyabilirsin.'] },
     { v: '0.33', items: ['Fotoğraf kırpma ve döndürme: fotoğrafa dokun, altındaki Kırp\'a dokun.', 'Tahmini süre artık yazmıyor; Masa\'da anlatım ve kart sayısı var.'] },
     { v: '0.32', items: ['Ana ekran kutucuğu: bugünkü tekrarların telefonun ana ekranında. Ayarlar → Ana ekran kutucuğu.', 'Yoğunlaşmış Tekrar: sınava hazırlanırken kartlar sınava kadar sık gelir. Ayarlar → Yoğunlaşmış Tekrar.', 'Haftalık özet: Pazar ve Pazartesi Masa\'da.', 'Önceki kutuya al: dalgınlıkla ilerlettiğin kartı kartın sayfasından geri alabilirsin.'] },
   ];
@@ -9434,7 +9660,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
   const myName = () => (ACC && ACC.session && String(ACC.session.name || '').trim().split(/\s+/)[0]) || '';
   const fromText = (f) => (f ? f + ' paylaştı' : 'Bir arkadaşın paylaştı');
   function shareSig(id) { // destenin paylaşılan içeriği (kartlar, numaralar, konular, dosyalar, ip uçları)
-    const s = JSON.stringify(deckCards(id).map((c) => [c.id, c.no, c.konu || '', contentFiles(c).map((f) => f.ref || f.src), (c.hints || []).map((h) => [h.item, (h.list || []).map((x) => [x.text || '', x.sub || ''])])]));
+    const s = JSON.stringify(deckCards(id).map((c) => [c.id, c.no, c.konu || '', contentFiles(c).map((f) => (f.ref || f.src) + (f.dal ? '~' + f.dal : '')), (c.hints || []).map((h) => [h.item, (h.list || []).map((x) => [x.text || '', x.sub || ''])])]));
     let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
     return (h >>> 0).toString(36) + '.' + s.length.toString(36);
   }
@@ -10798,7 +11024,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     if (s.over) s.over.classList.remove('is-over');
     if (drop && s.over) dropFile(s.slot, s.fid, s.over);
   }
-  /* Başka bölüme taşıma (0.34): Ana Başlıklar, Genel Kazanımlar ve Öğrendiklerim arasında. Dosya yeni bölümün sonuna, bağsız
+  /* Başka bölüme taşıma (0.34): Ana Başlıklar, Genel Kazanımlar ve Öğrendiğim Detaylar arasında. Dosya yeni bölümün sonuna, bağsız
      olarak gider ve oranın sıradaki numarasını alır; cevapları da arka yüzde yeni bölümün cevaplarına geçer. Ana başlığın
      kazanımları bağsız kalır (Genel Kazanımlar'da). İp ucu bağlı kazanım taşınmaz (ip uçları bir kazanıma bağlı olmalı). */
   const MOVE_TO = { ana: ['baslik', 'ogren'], baslik: ['ana', 'ogren'], ogren: ['ana', 'baslik'] };
@@ -10814,7 +11040,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     if (from === 'baslik' && (P.ipucu || []).some((x) => x.of === fid(f))) { toast('Bu kazanıma bağlı ip uçları var. Önce ip uçlarını başka bir kazanıma taşı.'); return; }
     const oldName = fileName(P, from, f);
     const kids = from === 'ana' ? (P.baslik || []).filter((k) => k.of === fid(f)) : [];
-    list.splice(i, 1); delete f.of; delete f.n; delete f.p;
+    list.splice(i, 1); delete f.of; delete f.n; delete f.p; delete f.dal; // dalı eski bölümde kalır
     kids.forEach((k) => { delete k.of; delete k.n; });
     P[to] = (P[to] || []).concat([f]);
     const fa = ANS[from], ta = ANS[to]; // cevapları da gider
@@ -10832,8 +11058,8 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     if (t.dataset.fid) {
       const b = list.findIndex((f) => fid(f) === t.dataset.fid); if (b < 0 || b === a) return;
       const fb = list[b]; const oldB = pathName(before[fid(fb)]);
-      list[a] = fb; list[b] = fa; // yer ve ad değiştirirler: bağlı oldukları dosya ve elle verilen numara da
-      ['of', 'n', 'p'].forEach((k) => { const o = fa[k]; if (fb[k] === undefined) delete fa[k]; else fa[k] = fb[k]; if (o === undefined) delete fb[k]; else fb[k] = o; });
+      list[a] = fb; list[b] = fa; // yer ve ad değiştirirler: bağlı oldukları dosya, elle verilen numara ve dal da
+      ['of', 'n', 'p', 'dal'].forEach((k) => { const o = fa[k]; if (fb[k] === undefined) delete fa[k]; else fa[k] = fb[k]; if (o === undefined) delete fb[k]; else fb[k] = o; });
       normFiles(dr.photos); toast(oldA + ' ile ' + oldB + ' yer değiştirdi.');
     } else {
       const of = t.dataset.of || ''; if ((fa.of || '') === of || (!of && HINT_SLOTS[slot])) return;
@@ -10945,6 +11171,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     if (e.key === 'Enter' && e.target.matches && e.target.matches('#search-in')) { e.preventDefault(); e.target.blur(); }
     if (e.key === 'Enter' && e.target.matches && e.target.matches('#acc-pass') && UI.acc) { e.preventDefault(); A[UI.acc.tab === 'up' ? 'acc-signup' : 'acc-signin'](); }
     if (e.key === 'Enter' && e.target.matches && e.target.matches('#pw-old, #pw-new, #pw-new2')) { e.preventDefault(); A['acc-pass-go'](); }
+    if (e.key === 'Enter' && e.target.matches && e.target.matches('#nm-in')) { e.preventDefault(); A['acc-name-go'](); }
     if (e.key === 'Enter' && e.target.matches && e.target.matches('#del-pass')) { e.preventDefault(); A['acc-delete-go'](); }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('span[role="button"][data-act]')) { e.preventDefault(); e.target.click(); }
   });
@@ -11203,7 +11430,8 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
      Kartların içeriği ve fotoğraflar hiçbir zaman gönderilmez. İnternet yokken telefonda birikir, bağlanınca gönderilir.
      ========================================================= */
   const STAT_NAMES = { kart: 'Kart', deste: 'Deste', oturum: 'Tekrar oturumu', tekrar: 'Tekrar', anlatim: 'Anlatım', hata: 'Hata adresi', kamera: 'Kamera çekimi', belge: 'Belge modu', galeri: 'Galeriden', pdf: 'PDF', goruntule: 'Görüntüleyici', kaydir: 'Sayfa kaydırma', atla: 'Maddeye atlama', ipucuAc: 'İp ucu açma', kisayol: 'Ana ekran kısayolu', kaydetyeni: 'Kaydet + yeni', geri: 'Geri alma', arama: 'Arama', ilerleme: 'İlerleme ekranı', takvim: 'Takvim', yedek: 'Yedek alma', video: 'Video ekleme', ses: 'Ses ekleme', sirala: 'Dosya sıralama', adver: 'Dosyaya ad verme', numaraylagit: 'Numarayla gitme', kendikutu: 'Kendi kutusu ekleme', paylas: 'Deste/kart paylaşma', paylasimAl: 'Paylaşılan dosya açma', anlatimKayit: 'Anlatım kaydı', cevapYap: 'Kaydı cevap yapma', kirp: 'Fotoğraf kırpma', kutucuk: 'Ana ekran kutucuğu', sinav: 'Yoğunlaşmış Tekrar', otoyedek: 'Otomatik yedek', hiz: 'Oynatma hızı', tasi: 'Dosyayı başka bölüme taşıma',
-    sesDinle: 'Ses dinleme (çalar)', ogretmenPaneli: 'Öğretmen paneli', sinifOlustur: 'Sınıf oluşturma', sinifKatil: 'Sınıfa katılma', sinifBaglanti: 'Sınıf bağlantısı paylaşma', sinifaGonder: 'Sınıfa deste gönderme', sesGonder: 'Öğretmene ses gönderme', ogretmenKontrolu: 'Öğretmen kontrolü', dukkan: 'Dükkân', dukkanIndir: 'Dükkândan indirme' };
+    sesDinle: 'Ses dinleme (çalar)', ogretmenPaneli: 'Öğretmen paneli', sinifOlustur: 'Sınıf oluşturma', sinifKatil: 'Sınıfa katılma', sinifBaglanti: 'Sınıf bağlantısı paylaşma', sinifaGonder: 'Sınıfa deste gönderme', sesGonder: 'Öğretmene ses gönderme', ogretmenKontrolu: 'Öğretmen kontrolü', dukkan: 'Dükkân', dukkanIndir: 'Dükkândan indirme',
+    kartSil: 'Kart silme', desteSil: 'Deste silme', dal: 'Dal oluşturma', adDegistir: 'Ad değiştirme' };
   const SYNC_EVERY = 5 * 60 * 1000;
   const U = { t: 0, syncing: false, pending: false };
   function usage() { if (!S.usage || typeof S.usage !== 'object') S.usage = { first: '', last: '', days: 0, c: {}, sync: 0 }; if (!S.usage.c) S.usage.c = {}; return S.usage; }
