@@ -1,5 +1,5 @@
 /* Bilgi Odası web sürümü: çevrimdışı çalışsın diye uygulama kabuğunu ve yazı tiplerini saklar. build.py üretir. */
-const VERSION = 'f964d923c1';
+const VERSION = '5cac48ec70';
 const SHELL = 'bo-kabuk-' + VERSION;
 const EXTRA = 'bo-dis';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'config.json', 'icons/simge-192.png', 'icons/simge-512.png', 'icons/apple-touch-icon.png', 'icons/simge-64.png'];
