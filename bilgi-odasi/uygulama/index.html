@@ -1173,6 +1173,24 @@ body.sheet-open .toast { top: calc(var(--sat) + 14px); bottom: auto; animation-n
 .toplist span { color: var(--ink-2); font-size: var(--fs-sm); overflow-wrap: anywhere; }
 .toplist small { color: var(--ink-2); font-size: var(--fs-xs); }
 .toplist__no { color: var(--ink-3); font-family: var(--font-ui); font-size: var(--fs-xs); font-weight: 700; letter-spacing: .03em; white-space: nowrap; }
+/* yönetici: üye listesi (0.39) */
+.memwrap { display: grid; gap: 10px; }
+.memcount { color: var(--ink-2); font-size: var(--fs-sm); font-weight: 700; }
+.memlist { margin: 0; padding: 0; list-style: none; display: grid; gap: 0; }
+.memlist li { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--line); min-width: 0; }
+.memlist li:first-child { border-top: 0; padding-top: 2px; }
+.memlist__top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; min-width: 0; }
+.memlist__top b { overflow-wrap: anywhere; }
+.memlist__no { color: var(--ink-3); font-family: var(--font-ui); font-size: var(--fs-xs); font-weight: 700; letter-spacing: .03em; white-space: nowrap; }
+.memlist__old { color: var(--ink-2); font-size: var(--fs-xs); font-style: italic; overflow-wrap: anywhere; }
+.memlist__mail { color: var(--ink-2); font-size: var(--fs-sm); overflow-wrap: anywhere; }
+.memlist small { color: var(--ink-2); font-size: var(--fs-xs); }
+.memlist__acts { display: flex; flex-wrap: wrap; gap: 2px 16px; }
+.memlist__acts .linkbtn { display: inline-flex; gap: 4px; align-items: center; min-height: 32px; }
+.memlist__acts .linkbtn .ico { width: 14px; height: 14px; }
+.memlist__acts [data-act=gift-prefill] .ico { color: var(--gold); }
+.memlist__none { color: var(--ink-2); font-size: var(--fs-sm); }
+.toplist .memlist__old { font-size: var(--fs-xs); }
 
 /* yönetici: uzun kutular */
 .lbox { display: grid; gap: 10px; padding: 12px; border-radius: 12px; background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--line); }
@@ -2668,6 +2686,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
       verified: prev ? !!prev.verified : false,
       h: prev ? prev.h : '',
       no: prev && prev.uid === (j.localId || prev.uid) ? prev.no || '' : '',
+      created: prev && prev.uid === (j.localId || prev.uid) ? prev.created || 0 : 0, // hesabın açıldığı an (lookup'tan; üye listesi için)
       idToken: j.idToken,
       refreshToken: j.refreshToken || (prev && prev.refreshToken) || '',
       exp: ttl(j.expiresIn),
@@ -2680,6 +2699,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     sess.email = String(u.email || sess.email).toLowerCase();
     sess.name = u.displayName || sess.name || '';
     sess.verified = !!u.emailVerified;
+    if (u.createdAt) sess.created = Number(u.createdAt) || sess.created || 0;
   }
   async function renew() {
     const r = await req(ST + KEY, {
@@ -2771,8 +2791,8 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
       if (!sess) return;
       const j = await post('signInWithPassword', { email: sess.email, password: pass, returnSecureToken: true });
       if (before) { try { await before(); } catch (e) { /* sınıf kayıtları: olmayan ya da silinemeyen atlanır */ } }
-      // paylaşılmış kullanım istatistikleri ve "Ben de istiyorum" kaydı da silinir (yoksa sorun değil)
-      for (const col of ['stats/', 'interest/']) {
+      // üye kaydı (yöneticinin üye listesi), paylaşılmış kullanım istatistikleri ve "Ben de istiyorum" kaydı da silinir (yoksa sorun değil)
+      for (const col of ['users/', 'stats/', 'interest/']) {
         try { await req(FS + col + encodeURIComponent(j.localId) + KEY, { method: 'DELETE', headers: { Authorization: 'Bearer ' + j.idToken } }); } catch (e) { /* */ }
       }
       await post('delete', { idToken: j.idToken });
@@ -3031,7 +3051,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
   const ACC = window.BO_ACCOUNT && window.BO_ACCOUNT.enabled ? window.BO_ACCOUNT : null; // üyelik (telefon uygulaması)
   const DEV = !!window.__BO_DEV; // yalnızca geliştirme/test sayfaları
   const CLOUD_READY = false; // bulut paketi hazır olunca açılacak; şimdilik her şey cihazda
-  const APP_VERSION = '0.38';
+  const APP_VERSION = '0.39';
 
   /* ---------- güvenli şablon ---------- */
   function Raw(s) { this.s = s; }
@@ -5601,6 +5621,54 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
         <p>Yapmadığın tekrar kaybolmaz, ertesi gün listenin başına gelir. Bir kart günde en fazla bir kez karşına çıkar.</p></section>`);
   }
 
+  /* Yönetici: üye listesi (0.39). Hesap açan herkes (0.39 ya da sonraki sürümü açmışsa): adı, eski adları, Üye No, e-posta,
+     katıldığı ve son açtığı gün, varsa Premium hediyesi; hediye ve e-posta düğmeleri. Ad, eski ad, Üye No ya da e-postayla aranır. */
+  const memNoKey = (x) => String(x || '').toUpperCase().replace(/[\s-]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1'); // Üye No'da O, I, L yok
+  const trLow = (x) => String(x || '').toLocaleLowerCase('tr-TR');
+  function memberHit(m, q) {
+    const t = trLow(q).trim(); if (!t) return true;
+    if ([m.name, m.email].concat(m.names || []).some((x) => trLow(x).indexOf(t) >= 0)) return true;
+    const k = memNoKey(q); return k.length >= 3 && /^[0-9A-Z]+$/.test(k) && memNoKey(m.no).indexOf(k) >= 0;
+  }
+  function agoDay(k) {
+    if (!k) return '—'; const n = E.diffDays(k, today());
+    return n <= 0 ? 'bugün' : n === 1 ? 'dün' : n < 7 ? n + ' gün önce' : fmtDate(k, parts(k).y !== parts(today()).y);
+  }
+  function memberList() {
+    const st = UI.members; if (!st || !st.list) return '';
+    const all = st.list; const q = String(UI.memQ || '');
+    const hits = all.filter((m) => memberHit(m, q));
+    const shown = UI.memAll ? hits : hits.slice(0, 20);
+    const act7 = all.filter((m) => m.last && E.diffDays(m.last, today()) <= 6).length;
+    const gifts = (UI.adminDraft && UI.adminDraft.gifts) || cfg().gifts || {};
+    return html`<p class="memcount" role="status">${all.length} üye · son 7 günde açan: ${act7}${q.trim() ? ' · ' + hits.length + ' bulundu' : ''}</p>
+      ${hits.length ? html`<ol class="memlist">${shown.map((m) => { const g = m.h && gifts[m.h];
+        return html`<li data-uid="${m.uid}">
+          <div class="memlist__top"><b>${m.name || 'Adsız'}</b><span class="memlist__no tnum">Üye No ${m.no}</span></div>
+          ${m.names.length ? html`<span class="memlist__old">Eski ${m.names.length > 1 ? 'adları' : 'adı'}: ${m.names.join(', ')}</span>` : ''}
+          <span class="memlist__mail">${m.email}</span>
+          <small class="tnum">Katıldı: ${m.since ? fmtDate(m.since, true) : '—'} · Son açış: ${agoDay(m.last)}${g ? ' · Premium hediyesi: ' + (g.until ? fmtDate(g.until, true) + ' tarihine kadar' : 'süresiz') : ''}</small>
+          <div class="memlist__acts">
+            <button class="linkbtn" type="button" data-act="gift-prefill" data-email="${m.email}" data-no="${m.no}">${icon('crown')} Premium hediye et</button>
+            <a class="linkbtn" href="${'mailto:' + m.email + '?subject=' + encodeURIComponent('Bilgi Odası')}">${icon('mail')} E-posta yaz</a>
+          </div></li>`; })}</ol>` : html`<p class="memlist__none">Bu aramayla eşleşen üye yok.</p>`}
+      ${hits.length > shown.length ? html`<button class="btn btn--quiet btn--sm" type="button" data-act="mem-more">Hepsini göster (${hits.length})</button>` : ''}`;
+  }
+  function membersSection() {
+    const st = UI.members;
+    const head = html`<h2 class="hstack" style="font-size:var(--fs-lg)">${icon('users')} Üyeler</h2>`;
+    const note = html`<p style="color:var(--ink-2);font-size:var(--fs-sm)">Hesap açan herkes. Üye No hiç değişmez: adını değiştiren üyeyi onunla tanırsın, eski adları da yazar. Uygulamanın 0.39 ya da sonraki sürümünü açan üyeler listede görünür.</p>`;
+    if (!st || st.err) {
+      return html`<section class="paper" id="a-members" style="padding:14px 16px;display:grid;gap:10px">${head}${note}
+        ${st && st.err ? html`<p class="formerr" role="alert">${st.err}</p>` : ''}
+        <button class="btn btn--secondary" type="button" data-act="admin-members">${icon('users')} Üyeleri getir</button></section>`;
+    }
+    if (st.loading) return html`<section class="paper" id="a-members" style="padding:14px 16px;display:grid;gap:10px">${head}<p role="status">Getiriliyor…</p></section>`;
+    return html`<section class="paper" id="a-members" style="padding:14px 16px;display:grid;gap:12px">${head}${note}
+      <div class="field"><label for="mem-q">Ara</label><input class="input" id="mem-q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Ad, Üye No ya da e-posta" value="${UI.memQ || ''}"></div>
+      <div id="mem-list" class="memwrap">${memberList()}</div>
+      <button class="btn btn--secondary btn--sm" type="button" data-act="admin-members">Yenile</button></section>`;
+  }
   /* yönetici: paylaşımı açan üyelerin kullanım sayıları */
   function statsScore(u) { const c = u.c || {}; return (u.days || 0) * 10 + (c.tekrar || 0) + (c.kart || 0) * 3; }
   function statsSection() {
@@ -5628,7 +5696,8 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
       </div>
       ${top.length ? html`<div style="display:grid;gap:6px"><span class="lbl" style="font-weight:800">En çok kullananlar</span>
         <ol class="toplist">${top.map((u) => { const c = u.c || {}; const del = [c.kartSil ? c.kartSil + ' kart' : '', c.desteSil ? c.desteSil + ' deste' : ''].filter(Boolean).join(', ');
-          return html`<li><b>${u.name || 'Adsız'}${u.no ? html` <span class="toplist__no tnum">Üye No ${u.no}</span>` : ''}</b><span>${u.email || ''}</span><small class="tnum">${u.days || 0} gün · ${c.tekrar || 0} tekrar · ${c.kart || 0} kart${del ? ' · silinen: ' + del : ''} · son: ${u.last ? fmtDate(u.last, true) : '—'}</small>${u.email ? html`<button class="linkbtn" type="button" data-act="gift-prefill" data-email="${u.email}" data-no="${u.no || ''}">${icon('crown')} Premium hediye et</button>` : ''}</li>`; })}</ol></div>` : html`<p style="color:var(--ink-2)">Henüz paylaşan üye yok.</p>`}
+          const mu = UI.members && UI.members.byUid ? UI.members.byUid[u.uid] : null; // üye listesi getirildiyse eski adları da
+          return html`<li><b>${u.name || 'Adsız'}${u.no ? html` <span class="toplist__no tnum">Üye No ${u.no}</span>` : ''}</b>${mu && mu.names.length ? html`<span class="memlist__old">Eski ${mu.names.length > 1 ? 'adları' : 'adı'}: ${mu.names.join(', ')}</span>` : ''}<span>${u.email || ''}</span><small class="tnum">${u.days || 0} gün · ${c.tekrar || 0} tekrar · ${c.kart || 0} kart${del ? ' · silinen: ' + del : ''} · son: ${u.last ? fmtDate(u.last, true) : '—'}</small>${u.email ? html`<button class="linkbtn" type="button" data-act="gift-prefill" data-email="${u.email}" data-no="${u.no || ''}">${icon('crown')} Premium hediye et</button>` : ''}</li>`; })}</ol></div>` : html`<p style="color:var(--ink-2)">Henüz paylaşan üye yok.</p>`}
       ${feats.length ? html`<div style="display:grid;gap:6px"><span class="lbl" style="font-weight:800">Özellik kullanımı (toplam)</span><div class="kv">${feats.map((x) => html`<span>${x[0]}</span><b class="tnum">${x[1]}</b>`)}</div></div>` : ''}
       <div style="display:grid;gap:6px"><span class="lbl" style="font-weight:800">Sürümler</span><div class="kv">${Object.keys(vers).sort().map((k) => html`<span>${k}</span><b class="tnum">${vers[k]}</b>`)}</div></div>
       <button class="btn btn--secondary btn--sm" type="button" data-act="admin-stats">Yenile</button></section>`;
@@ -5716,8 +5785,9 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     return html`${cl.packs.map((gb) => { const x = packPrice(gb, cl); return html`<span><b class="tnum">+${money(gb)} GB: ${money(x.price)} ${cur}/ay</b> · maliyet ${money(x.cost)} · senin payın ${money(x.share)}${cl.grossUp ? ' · KDV, Google ve stopaj ' + money(x.price - x.cost - x.share) : ''}</span>`; })}`;
   }
   function giftsSection(a) {
-    const g = a.gifts || {}; const names = UI.giftLabels || {};
-    const list = Object.keys(g).map((h) => Object.assign({ h }, g[h], { label: names[h] || 'Hesap · ' + h.slice(0, 8) })).sort((x, y) => (y.at || '').localeCompare(x.at || ''));
+    const g = a.gifts || {}; const names = UI.giftLabels || {}; const mb = (UI.members && UI.members.byH) || {};
+    const lab = (h) => (mb[h] ? (mb[h].name || 'Adsız') + ' · Üye No ' + mb[h].no + ' · ' + mb[h].email : names[h] || 'Hesap · ' + h.slice(0, 8));
+    const list = Object.keys(g).map((h) => Object.assign({ h }, g[h], { label: lab(h) })).sort((x, y) => (y.at || '').localeCompare(x.at || ''));
     const f = UI.giftForm || (UI.giftForm = { email: '', months: '1' });
     const t = today();
     return html`<section class="paper" style="padding:14px 16px;display:grid;gap:12px" id="a-gifts" aria-labelledby="a-gifts-h">
@@ -5858,6 +5928,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     const groups = ['h24', 'z5', 'z4', 'z3', 'z2', 'z1', 'ilk', 'yh', 'hf', 'ya', 'ay'].concat((a.boxes || []).map((b) => b.id), ['gunluk', 'kitaplik']);
     return layerShell('Yönetici paneli', html`
       <p class="tip">${icon('info')}<span>${St.acct || ACC ? 'Burada kaydettiğin ayarlar uygulamayı açan herkese ulaşır. Bu paneli yalnızca senin hesabın görür ve değiştirebilir.' : 'Geliştirme sayfası: ayarlar yalnızca bu tarayıcıda geçerli.'}</span></p>
+      ${ACC ? membersSection() : ''}
       ${ACC ? statsSection() : ''}
       <section class="paper" style="padding:14px 16px;display:grid;gap:12px">
         <h2 style="font-size:var(--fs-lg)">Genel</h2>
@@ -8087,7 +8158,8 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
       if (!EMAIL_RE.test(email)) { toast('E-posta adresini kontrol et.'); const el = $('#gf-email'); if (el) el.focus(); return; }
       const h = await sha256hex(email); const m = parseInt(f.months, 10) || 0; const t = today();
       a.gifts = Object.assign({}, a.gifts || {}, { [h]: { until: m ? addMonthsTo(t, m) : null, at: t } });
-      const lbl = email + (f.no && f.noFor === email ? ' · Üye No ' + f.no : ''); // listeden seçildiyse Üye No da yazılır (ad değişse de tanınır)
+      const mm = UI.members && UI.members.byH && UI.members.byH[h]; // üye listesinde varsa adı ve Üye No'su
+      const lbl = mm ? (mm.name || 'Adsız') + ' · Üye No ' + mm.no + ' · ' + email : email + (f.no && f.noFor === email ? ' · Üye No ' + f.no : ''); // listeden seçildiyse Üye No da yazılır (ad değişse de tanınır)
       UI.giftLabels = Object.assign({}, UI.giftLabels || {}, { [h]: lbl }); St.setLocal('giftlabels', UI.giftLabels);
       UI.giftForm = { email: '', months: f.months }; renderLayers();
       toast(email + ' için hediye eklendi. Kaydetmeyi unutma.');
@@ -8225,6 +8297,26 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
       toast('Çıkış yapıldı. Hesabının kartları bu telefonda saklı; yeniden giriş yapınca gelir.'); refresh();
     },
     'acc-share'(el) { if (UI.acc) UI.acc.share = el.checked; },
+    async 'admin-members'() {
+      if (!ACC || !ACC.fs || !isAdmin()) return;
+      UI.members = { loading: true }; renderLayers();
+      try {
+        const docs = await ACC.fs.list('users', { mask: ['name', 'email', 'names', 'since', 'last'] });
+        const list = [];
+        for (const d of docs) {
+          if (!d || !d.id) continue;
+          const email = String(d.email || '').trim().toLowerCase(); let no = ''; let h = '';
+          try { no = await ACC.memberNo(d.id); } catch (e) { /* */ }
+          try { h = email ? await sha256hex(email) : ''; } catch (e) { /* */ }
+          list.push({ uid: d.id, no, h, email, name: String(d.name || '').trim(), names: Array.isArray(d.names) ? d.names.filter((x) => typeof x === 'string' && x.trim()) : [], since: typeof d.since === 'string' ? d.since : '', last: typeof d.last === 'string' ? d.last : '' });
+        }
+        list.sort((x, y) => (y.last || '').localeCompare(x.last || '') || x.name.localeCompare(y.name, 'tr'));
+        const byH = {}; const byUid = {}; list.forEach((m) => { if (m.h) byH[m.h] = m; byUid[m.uid] = m; });
+        UI.members = { list, byH, byUid, at: Date.now() }; UI.memAll = false;
+      } catch (e) { UI.members = { err: e && e.code === 'PERMISSION_DENIED' ? 'Sunucu izin vermedi. Firestore kurallarının yeni hâlini (üye listesi) yapıştırıp yayınladığından emin ol.' : accErr(e) }; }
+      renderLayers();
+    },
+    'mem-more'() { UI.memAll = true; const box = $('#mem-list'); if (box) box.innerHTML = String(memberList()); },
     async 'admin-stats'() {
       if (!ACC || !isAdmin()) return;
       UI.adminStats = { loading: true }; renderLayers();
@@ -8260,6 +8352,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
         await ACC.changeName(name); track('adDegistir');
         closeSheet(); toast('Adın değişti: ' + name + '. Üye numaran aynı kaldı.'); refresh();
         if (sharing()) syncStats(true); // paylaşılan istatistikte de yeni ad (sunucu sık yazdırmazsa sonra)
+        memberSync(true); // üye listesinde yeni ad, eskisi "eski adı" olarak (0.39)
       } catch (e) { sh.busy = false; sh.err = accErr(e); renderSheet(); }
     },
     async 'acc-pass-go'() {
@@ -8396,7 +8489,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     await switchProfile(uid); finishLoginExtras(opts);
   }
   function finishLoginExtras(opts) {
-    setTimeout(checkGift, 0); adoptWant();
+    setTimeout(checkGift, 0); adoptWant(); memberSync(true); // yöneticinin üye listesi (0.39)
     CL.lastSync = 0; setTimeout(() => { clSync(true); subSync(true); subLoad(true); }, 600); // sınıf desteleri, öğretmen kontrolü, dükkân önerileri (0.35)
     if (UI.joinAfter != null) { const k = UI.joinAfter; UI.joinAfter = null; setTimeout(() => clOpenJoin(k), 400); }
     if (opts && opts.share && ACC.session) { S.settings.shareStatsUid = ACC.session.uid; S.settings.statsDelete = ''; saveSettings(); syncStats(true); } // üye olurken açıldıysa
@@ -9651,6 +9744,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
      St.setLocal('newsSeen')): başka hesaba geçince yeniden çıkmaz. Yeni kurulumda gösterilmez. Ayarlar'da sürüm yazısının
      yanında "Yenilikler" ile yeniden açılır. */
   const NEWS = [
+    { v: '0.39', items: ['Hesabın, yöneticinin üye listesinde adın, e-postan ve değişmeyen Üye No\'nla görünür. Adını değiştirsen de tanınırsın; hediyeler ve haberler sana ulaşır. Ayrıntısı Gizlilik politikasında.'] },
     { v: '0.38', items: ['Soruyu değiştir: kartı düzenlerken "Soruyu değiştir"e dokun, değiştireceğin soruyu seç, yenisini istediğin biçimde ekle (fotoğraf, video, ses ya da PDF). Numarası, dalı ve cevapları aynı kalır.', 'Bir dosyayı silerken artık soru sorulmaz: cevaplarıyla birlikte silinir. Yanlışlıkla sildiysen hemen çıkan bildirimdeki "Geri al"a dokun.', 'Dal, içinde tek dosya kalsa da durur.'] },
     { v: '0.36', items: ['Ses kayıtları kartta artık küçük satırlar hâlinde: çok sayıda ve uzun kayıt olsa da kart ekrana sığar. Uzun konu adı da kartı yana taşırmaz.', 'Dal: soru tarafında birbiriyle ilgili dosyaları bir çerçevede topla (Dal1, Dal2…). Bölümün dosya penceresinde "Dal oluştur"a dokun, dosyaları seç. Cevaplarında hangi dala bağlı oldukları küçükçe yazar.', 'Genel Kazanımlar\'ın altındaki bölümün adı artık "Öğrendiğim Detaylar".', 'Hesabım: adını değiştirebilirsin. Sayfanın en altında değişmeyen Üye No\'n yazar.', 'Uygulama simgesi artık keskin.'] },
     { v: '0.35', items: ['Ses kaydına dokununca ekran kaplanmıyor: altta küçük bir çalar açılır. Durdurup başka kayda geçebilirsin; döndüğünde kaldığı yerden sürer.', 'Öğretmen Kontrol Paneli: Takvim\'in en altında. Sınıf oluştur, öğrencilerin kodla ya da bağlantıyla katılsın; desteyi WhatsApp\'tan sınıfa gönder. Dosyayı açan öğrencide öğretmen kontrolü kendiliğinden açılır, her öğrencinin çalışmasını görürsün.', 'Öğrenciler tekrarda kaydettikleri anlatımı "Öğretmene gönder" ile öğretmenine yollayabilir.', 'Desteyi paylaşırken "Öğretmen kontrolü"nü açarsan, desteye çalışan öğrencilerin durumunu panelden görürsün.', 'Hazır Desteler Dükkânı: Desteler\'in en altında. Kendi desteni de "Dükkâna öner" ile yöneticinin onayına gönderebilirsin.'] },
@@ -11325,6 +11419,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     if (e.key === 'Enter' && e.target.matches && e.target.matches('#acc-pass') && UI.acc) { e.preventDefault(); A[UI.acc.tab === 'up' ? 'acc-signup' : 'acc-signin'](); }
     if (e.key === 'Enter' && e.target.matches && e.target.matches('#pw-old, #pw-new, #pw-new2')) { e.preventDefault(); A['acc-pass-go'](); }
     if (e.key === 'Enter' && e.target.matches && e.target.matches('#nm-in')) { e.preventDefault(); A['acc-name-go'](); }
+    if (e.key === 'Enter' && e.target.matches && e.target.matches('#mem-q')) { e.preventDefault(); e.target.blur(); } // üye arama: klavye kapansın
     if (e.key === 'Enter' && e.target.matches && e.target.matches('#del-pass')) { e.preventDefault(); A['acc-delete-go'](); }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('span[role="button"][data-act]')) { e.preventDefault(); e.target.click(); }
   });
@@ -11366,6 +11461,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     if (t.dataset.h24 && UI.adminDraft) { UI.adminDraft.h24 = Object.assign({}, UI.adminDraft.h24 || {}, { [t.dataset.h24]: t.value }); return; }
     if (t.dataset.dd && UI.adminDraft) { UI.adminDraft.days = Object.assign({}, UI.adminDraft.days || {}, { [t.dataset.dd]: parseInt(t.value, 10) }); return; }
     if (t.dataset.gift && UI.giftForm) { UI.giftForm[t.dataset.gift] = t.value; return; }
+    if (t.id === 'mem-q') { UI.memQ = t.value; UI.memAll = false; const box = $('#mem-list'); if (box) box.innerHTML = String(memberList()); return; } // üye arama (0.39)
     if (t.dataset.ex && UI.examDraft) { UI.examDraft[t.dataset.ex] = t.value; UI.examDraft.err = ''; return; }
     if (t.dataset.prow && UI.adminDraft && UI.adminDraft.premium) { const [i, k] = t.dataset.prow.split('.'); const r = UI.adminDraft.premium.rows[+i]; if (r && ['label', 'free', 'premium'].indexOf(k) >= 0) r[k] = t.value; return; }
     if (t.dataset.admin && UI.adminDraft) { const path = t.dataset.admin.split('.'); let o = UI.adminDraft; for (let i = 0; i < path.length - 1; i++) { o[path[i]] = o[path[i]] || {}; o = o[path[i]]; } o[path[path.length - 1]] = t.value; if (/^premium\.(monthly|yearly|currency)$/.test(t.dataset.admin)) { const el = $('#ap-deal b'); if (el) el.textContent = dealText(UI.adminDraft.premium); }
@@ -11395,6 +11491,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     if (document.visibilityState !== 'visible' || !S.ready) return;
     widgetStatus(); // "Ana ekrana ekle" penceresinden dönünce ya da kutucuk silinince
     clSync(); // sınıf desteleri ve durum (en sık 5 dakikada bir)
+    memberSync(); // üye listesinde son açılış günü (günde bir kez)
     if (today() !== lastDay) { lastDay = today(); examTick(); refresh(); setTimeout(() => autoBackup(false), 3000); }
     if (BILLING) { BILL.tried = false; subRefresh(); } // abonelik Google Play'de iptal edilmiş ya da yenilenmiş olabilir
   });
@@ -11624,7 +11721,35 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     } catch (e) { U.pending = true; } // internet ya da kural yoksa sonra yeniden dener
     finally { U.syncing = false; }
   }
-  window.addEventListener('online', () => { if (U.pending) syncStats(true); });
+  /* Üye listesi (0.39): her hesap yöneticinin "Üyeler" listesinde görünür: adı, e-postası, adını değiştirdiyse eski adları
+     (en çok 5), hesabı açtığı gün ve uygulamayı son açtığı gün. users/{uid} belgesine günde en çok bir kez yazılır (ad
+     değişince ve giriş yapınca hemen). Üye No belgeye yazılmaz; yönetici uid'den hesaplar. Kurallar yayınlanmadıysa ya da
+     internet yoksa yazılamaz: yarım saat sonra (açılışta, uygulamaya dönünce) yeniden denenir. */
+  const MEMBER_RETRY = 30 * 60 * 1000;
+  async function memberSync(force) {
+    const s = ACC && ACC.session; if (!s || !s.uid || !s.email || !ACC.fs || !ACC.fs.ok()) return;
+    const d = today();
+    if (navigator.onLine === false) return; // bağlanınca ('online') yeniden
+    if (U.memberBusy) { if (force) U.memberAgain = true; return; }
+    if (!force && (S.settings.memberDay === d + '|' + s.uid || Date.now() - (U.memberTry || 0) < MEMBER_RETRY)) return;
+    U.memberBusy = true; U.memberTry = Date.now(); U.memberAgain = false;
+    try {
+      const path = 'users/' + s.uid;
+      const cur = await ACC.fs.get(path);
+      const name = String(s.name || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+      const was = cur && typeof cur.name === 'string' ? cur.name.trim() : '';
+      let names = cur && Array.isArray(cur.names) ? cur.names.filter((x) => typeof x === 'string' && x.trim()) : [];
+      if (was && was !== name) names = [was].concat(names); // ad değişmiş (bu telefonda ya da başka yerde): eskisi en başa
+      names = names.filter((x, i, a) => x !== name && a.indexOf(x) === i).slice(0, 5).map((x) => x.slice(0, 40));
+      const since = s.created ? E.toKey(new Date(s.created)) : (cur && typeof cur.since === 'string' && cur.since) || d;
+      await ACC.fs.commit([{ set: path, data: { name, email: s.email, names, since, last: d }, now: ['updatedAt'] }]);
+      S.settings.memberDay = d + '|' + s.uid; saveSettings();
+    } catch (e) { /* kurallar yayınlanmamış ya da internet yok: sonra yine denenir */ }
+    finally { U.memberBusy = false; }
+    if (U.memberAgain) { U.memberAgain = false; setTimeout(() => memberSync(true), 6000); } // yazılırken ad değiştiyse (sunucu belgeyi 5 sn'den sık yazdırmaz)
+  }
+  if (window.__BO_TEST) window.__boMemberSync = () => memberSync(true);
+  window.addEventListener('online', () => { if (U.pending) syncStats(true); memberSync(); });
   setInterval(() => { if (document.visibilityState === 'visible') syncStats(); }, SYNC_EVERY + 30000);
   if (window.__BO_TEST) window.__boSync = () => syncStats(true); // denemeler için
   if (window.__BO_TEST) { window.__boClSync = () => { CL.lastSync = 0; return clSync(true); }; window.__boSettings = () => S.settings; window.__boSubSync = () => subSync(true); window.__boSubLoad = () => subLoad(true); } // sınıf ve dükkân önerisi denemeleri (0.35)
@@ -11658,7 +11783,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     NATIVE.App.addListener('resume', () => {
       camResume();
       if (!S.ready) return;
-      touchDay(); syncStats();
+      touchDay(); syncStats(); memberSync();
       if (today() !== lastDay) { lastDay = today(); if (!UI.session) { examTick(); refresh(); } } else h24Tick();
       refreshSharedConfig(); sendWant(true); checkExact();
     });
@@ -11758,7 +11883,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     if (BILLING) { try { BILLING.addListener('purchase', onPurchase); } catch (e) { /* yok say */ } subRefresh(); }
     if (ACC) {
       refreshSharedConfig();
-      if (ACC.session) ACC.check().then(() => { checkGift(); sendWant(true); if (!UI.session && !UI.draft) refresh(); setTimeout(() => { clSync(true); subSync(true); subLoad(true); }, DEV || window.__BO_NOW ? 300 : 4000); });
+      if (ACC.session) ACC.check().then(() => { checkGift(); sendWant(true); memberSync(); if (!UI.session && !UI.draft) refresh(); setTimeout(() => { clSync(true); subSync(true); subLoad(true); }, DEV || window.__BO_NOW ? 300 : 4000); });
     }
   }
   init();
