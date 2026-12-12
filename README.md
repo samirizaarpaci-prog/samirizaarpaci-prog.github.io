@@ -4,5 +4,8 @@ SRA Atölye'nin uygulamaları için web sayfaları (GitHub Pages): https://samir
 
 - `bilgi-odasi/gizlilik.html` — Bilgi Odası gizlilik politikası
 - `bilgi-odasi/hesap-silme.html` — Bilgi Odası hesap silme
+- `nefes/gizlilik.html` — Nefes gizlilik politikası
+- `nefes/hesap-silme.html` — Nefes hesap silme
 
-Sayfaların asıl kaynağı Bilgi-Odasi deposundaki `site/` klasörüdür; değişiklikler orada yapılıp buraya kopyalanır.
+Bilgi Odası sayfalarının asıl kaynağı Bilgi-Odasi deposundaki `site/` klasörüdür; Nefes sayfalarınınki Nefes deposundaki
+`site/` klasörü. Değişiklikler orada yapılıp buraya kopyalanır.
