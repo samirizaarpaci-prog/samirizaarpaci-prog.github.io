@@ -1694,6 +1694,12 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
 .mm-au { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px 0 4px; border-radius: 17px; background: var(--mm-card); border: 1px solid var(--mm-rule); white-space: nowrap; font: 700 13px/1 var(--font-ui); color: var(--mm-ink2); }
 .mm-au__i { width: 26px; height: 26px; flex: none; border-radius: 50%; background: var(--c); color: var(--mm-bg); display: grid; place-items: center; }
 .mm-au__i .ico { width: 14px; height: 14px; }
+/* uzun yazı: ilk satırları ve Devamı / Kısalt (dalın düğmesinin altında, ayrı düğme) */
+.mm-f.has-more { padding-bottom: 30px; }
+.mm-mrow { position: absolute; left: 0; bottom: 3px; display: flex; gap: 10px; height: 26px; align-items: center; }
+.mm-n--l .mm-mrow { left: auto; right: 0; }
+.mm-mb { margin: 0; padding: 2px 0; min-height: 26px; border: 0; background: none; color: var(--c); font: 800 13px/1.2 var(--font-ui); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; white-space: nowrap; }
+.mm-arow { display: flex; gap: 12px; flex-wrap: wrap; }
 .mm-miss { display: grid; place-items: center; width: 100%; height: 100%; font: 700 11.5px/1.2 var(--font-ui); color: var(--mm-ink2); text-align: center; }
 /* büyüt / dinle: dalın köşesinde, yazıya dokunmaktan ayrı */
 .mm-z { position: absolute; top: -9px; right: -9px; width: 36px; height: 36px; margin: 0; padding: 0; border: 0; background: none; display: grid; place-items: center; cursor: pointer; z-index: 2; }
@@ -6642,7 +6648,10 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
   };
   const MM_W = [0, 136, 128, 120, 114, 108, 104];
   const MM_LH = [0, 20, 18.5, 18.5, 18.5, 18.5, 18.5];
-  const MM_R0 = 58; const MM_GAP = 12; const MM_CGAP = 26; const MM_TXT = 6; const MM_TOOLS = 58;
+  const MM_R0 = 58; const MM_GAP = 12; const MM_CGAP = 26; const MM_TOOLS = 58;
+  /* uzun yazı (0.43): dalda en çok 5 satır; daha uzunsa ilk 4 satırı ve "Devamı" (dokununca dal uzar, "Kısalt" ile kısalır;
+     60 satırdan uzunsa "Tamamını oku" görüntüleyicide açar). Cevapta da 260 harften uzun yazıda "Devamı". */
+  const MM_TXT = 5; const MM_CUT = 4; const MM_LONG = 60; const MM_ANS = 260; const MM_ANSMAX = 3000; const MM_MORE = 26;
   const MM_KMIN = 0.18; const MM_KMAX = 2.4;
   let MM_DRAG = null; // gezdirip bırakınca parmağın altındaki dal dokunuş saymasın ({ at, x, y })
   let MM_SEQ = 0; // haritanın her açılışı ayrı (aynı açılışta yeniden işaretlemek bir kez sayılır)
@@ -6739,13 +6748,17 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     MMW.set(key, out); return out;
   }
   /* dalın boyu: üstte küçük numara (20), altında yazı satırları ya da küçük resim (76) ya da ses (34) */
-  function mmMeasure(n) {
-    if (n.h) return;
-    const d = mmD(n.d); n.w = MM_W[d];
+  function mmMeasure(n, st) {
+    const d = mmD(n.d); n.w = MM_W[d]; n.long = false; n.open = false;
     if (n.kind === 'card' || n.kind === 'text' || n.kind === 'bos' || n.ad) {
       const txt = n.kind === 'bos' ? 'Soru yok' : n.ad || n.text || (n.kind === 'text' ? 'Yazı' : ' ');
-      const r = mmWrap(txt, mmFont(d), n.w, n.kind === 'card' ? 4 : MM_TXT, n.ad ? 20 : 0);
-      n.lines = r.lines; n.cut = r.cut; n.ch = r.lines.length * MM_LH[d];
+      const font = mmFont(d); const ind = n.ad ? 20 : 0;
+      let r = mmWrap(txt, font, n.w, n.kind === 'card' ? 4 : MM_LONG, ind);
+      if (n.kind !== 'card' && r.lines.length > MM_TXT) { // uzun yazı: kısası ve Devamı
+        n.long = true; n.open = !!(st && st.more && st.more[n.k]);
+        if (!n.open) r = mmWrap(txt, font, n.w, MM_CUT, ind);
+      }
+      n.lines = r.lines; n.cut = r.cut; n.ch = r.lines.length * MM_LH[d] + (n.long && !(st && st.print) ? MM_MORE : 0);
     } else n.ch = n.kind === 'audio' ? 34 : 76;
     n.h = 20 + n.ch + 4;
   }
@@ -6753,7 +6766,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
   function mmLayout(st, M) {
     const DX = mmStyle() === 'yumusak' ? 70 : 46; const edit = st.mode === 'edit';
     const vkids = (n) => (edit ? n.kids : n.kids.slice(0, st.open[n.k] || 0));
-    const meas = (n) => { mmMeasure(n); n.vk = vkids(n); n.vk.forEach(meas); n.kh = n.vk.length ? n.vk.reduce((s, k) => s + k.bh, 0) + MM_GAP * (n.vk.length - 1) : 0; n.bh = Math.max(n.h + 14, n.kh); };
+    const meas = (n) => { mmMeasure(n, st); n.vk = vkids(n); n.vk.forEach(meas); n.kh = n.vk.length ? n.vk.reduce((s, k) => s + k.bh, 0) + MM_GAP * (n.vk.length - 1) : 0; n.bh = Math.max(n.h + 14, n.kh); };
     const place = (n, top) => {
       if (n.vk.length) {
         let y = top + (n.bh - n.kh) / 2; n.vk.forEach((k) => { place(k, y); y += k.bh + MM_GAP; });
@@ -6798,7 +6811,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
   }
   /* ---------- haritanın durumu ---------- */
   function mmInit(mode, o) {
-    return Object.assign({ mode, cards: 0, base: 0, open: {}, flip: {}, k: 1, tx: 0, ty: 0, cam0: true, seen: {}, sid: 'm' + Date.now().toString(36) + (++MM_SEQ) + Math.random().toString(36).slice(2, 7), errs: {} }, o || {});
+    return Object.assign({ mode, cards: 0, base: 0, open: {}, flip: {}, more: {}, k: 1, tx: 0, ty: 0, cam0: true, seen: {}, sid: 'm' + Date.now().toString(36) + (++MM_SEQ) + Math.random().toString(36).slice(2, 7), errs: {} }, o || {});
   }
   function mmSt() {
     const top = UI.layers[UI.layers.length - 1]; if (!top) return null;
@@ -6843,16 +6856,21 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     const what = n.kind === 'card' ? n.text : n.ad ? mmKindText(n) + ', ' + n.ad : n.kind === 'text' ? n.text.slice(0, 160) : mmKindText(n);
     const mkT = n.mk && n.mk.r ? (n.mk.r === 'no' ? ', son seferde bilemedin' : n.mk.s >= 2 ? ', üst üste ' + n.mk.s + ' kez bildin' : ', bildin') : '';
     const aria = n.num.t + ': ' + what + mkT + (edit ? '. Cevabını eklemek ya da düzenlemek için dokun.' : '. Cevabı görmek için dokun.');
-    const viewable = f && !f.bos && (!isText(f) || n.cut);
+    const viewable = f && !f.bos && !isText(f); // yazının devamı "Devamı" ile
     const zoom = viewable && !edit ? '<button class="mm-z" type="button"' + mmViewAttrs(n, f, n.slot) + ' aria-label="' + ESC(n.num.t + ': ' + (f.type === 'audio' ? 'sesi dinle' : isText(f) ? 'yazının tamamını oku' : f.type === 'pdf' ? 'PDF\'i aç' : f.type === 'video' ? 'videoyu oynat' : 'fotoğrafı büyüt')) + '"><span>' + icon(f.type === 'audio' || f.type === 'video' ? 'play' : 'expand') + '</span></button>' : '';
-    return '<button class="mm-f" type="button" data-act="' + (edit ? 'mm-edit' : 'mm-flip') + '" data-k="' + ESC(n.k) + '" aria-label="' + ESC(aria) + '">' + num + body + '</button>' + zoom;
+    const more = n.long ? '<span class="mm-mrow"><button class="mm-mb" type="button" data-act="mm-more" data-k="' + ESC(n.k) + '" aria-expanded="' + (n.open ? 'true' : 'false') + '" aria-label="' + ESC(n.num.t + ': ' + (n.open ? 'yazıyı kısalt' : 'yazının devamını göster')) + '">' + (n.open ? 'Kısalt' : 'Devamı') + '</button>'
+      + (n.open && n.cut && f ? '<button class="mm-mb" type="button"' + mmViewAttrs(n, f, n.slot) + ' aria-label="' + ESC(n.num.t + ': yazının tamamını oku') + '">Tamamını oku</button>' : '') + '</span>' : '';
+    return '<button class="mm-f' + (n.long ? ' has-more' : '') + '" type="button" data-act="' + (edit ? 'mm-edit' : 'mm-flip') + '" data-k="' + ESC(n.k) + '" aria-label="' + ESC(aria) + '">' + num + body + '</button>' + zoom + more;
   }
   function mmAnsHtml(n, y) {
     const f = y.f; const k = mmKind(f); const ad = fileAd(f);
     if (k === 'bos') return '';
     if (k === 'text') {
-      const t = String(f.text || ''); const long = t.length > 700;
-      return '<p class="mm-at">' + ESC(long ? t.slice(0, 680).replace(/\s+\S*$/, '') + '…' : t) + '</p>' + (long ? '<button class="mm-more" type="button"' + mmViewAttrs(n, f, y.slot) + '>Tamamını oku</button>' : '');
+      const t = String(f.text || ''); const long = t.length > MM_ANS + 40; const key = n.k + '|' + fid(f); const st = mmSt(); const open = long && !!(st && st.more && st.more[key]);
+      const cut = (m) => t.slice(0, m).replace(/\s+\S*$/, '') + '…';
+      const shown = !long ? t : open ? (t.length > MM_ANSMAX ? cut(MM_ANSMAX) : t) : cut(MM_ANS);
+      return '<p class="mm-at">' + ESC(shown) + '</p>' + (long ? '<span class="mm-arow"><button class="mm-more" type="button" data-act="mm-more" data-k="' + ESC(n.k) + '" data-a="' + ESC(fid(f)) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' + (open ? 'Kısalt' : 'Devamı') + '</button>'
+        + (open && t.length > MM_ANSMAX ? '<button class="mm-more" type="button"' + mmViewAttrs(n, f, y.slot) + '>Tamamını oku</button>' : '') + '</span>' : '');
     }
     if (k === 'audio') return '<button class="mm-aa" type="button"' + mmViewAttrs(n, f, y.slot) + ' aria-label="' + ESC('Cevabı dinle' + (ad ? ': ' + ad : '')) + '"><span class="mm-au__i">' + icon('play') + '</span><span>' + ESC(ad || 'Ses kaydı') + (f.dur && durTxt(f.dur) ? ' · ' + ESC(durTxt(f.dur)) : '') + '</span></button>';
     const src = k === 'image' ? f : f.thumb;
@@ -6866,7 +6884,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     const btns = st.mode === 'edit' ? '' : '<div class="mm-bk__b"><button class="mm-ok" type="button" data-act="mm-mark" data-k="' + ESC(n.k) + '" data-v="ok">' + MM_OK + 'Bildim</button><button class="mm-no" type="button" data-act="mm-mark" data-k="' + ESC(n.k) + '" data-v="no">' + MM_NO + 'Bilemedim</button></div>';
     return '<button class="mm-bk__h" type="button" data-act="mm-flip" data-k="' + ESC(n.k) + '" aria-label="Soruya dön"><span>Cevap · ' + n.num.h + '</span>' + icon('flip') + '</button><div class="mm-bk__a">' + items + '</div>' + btns;
   }
-  const mmSig = (n, st, cur) => [n.s, n.kind, n.lines ? n.lines.join('\n') : '', n.ad, n.f ? phAttr(n.f) : '', n.w, n.h, cur ? 1 : 0, st.mode, n.num.h, n.cut ? 1 : 0, n.ans.length].join('|');
+  const mmSig = (n, st, cur) => [n.s, n.open ? 'o' : n.long ? 'l' : '', n.kind, n.lines ? n.lines.join('\n') : '', n.ad, n.f ? phAttr(n.f) : '', n.w, n.h, cur ? 1 : 0, st.mode, n.num.h, n.cut ? 1 : 0, n.ans.length].join('|');
   function mmNodeHtml(n, st, cur, isNew) {
     const fl = !!st.flip[n.k];
     return '<div class="mm-n' + (n.s < 0 ? ' mm-n--l' : '') + (fl ? ' is-flip' : '') + (isNew ? ' mm-new' : '') + '" data-k="' + ESC(n.k) + '" data-sig="' + ESC(mmSig(n, st, cur)) + '" data-m="' + mmMarkSig(n.mk) + '" style="--c:' + mmColor(n.ci) + ';--bw:' + Math.max(n.w + 16, 236) + 'px;--dx:' + (n.s < 0 ? 12 : -12) + 'px;width:' + n.w + 'px;height:' + n.h + 'px;transform:translate(' + Math.round(n.lx * 10) / 10 + 'px,' + Math.round((n.ly - n.h) * 10) / 10 + 'px)">'
@@ -6962,7 +6980,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
       if (e && e.dataset.sig === mmSig(n, st, cur)) {
         delete oldN[n.k];
         e.style.transform = 'translate(' + Math.round(n.lx * 10) / 10 + 'px,' + Math.round((n.ly - n.h) * 10) / 10 + 'px)';
-        const ms = mmMarkSig(n.mk); if (e.dataset.m !== ms) { e.dataset.m = ms; const mk = e.querySelector('.mm-mks'); if (mk) mk.innerHTML = mmMarkHtml(n.mk); const fb = e.querySelector('.mm-f'); if (fb) fb.outerHTML = mmFrontHtml(n, st, cur).replace(/<button class="mm-z"[\s\S]*$/, ''); }
+        const ms = mmMarkSig(n.mk); if (e.dataset.m !== ms) { e.dataset.m = ms; const mk = e.querySelector('.mm-mks'); if (mk) mk.innerHTML = mmMarkHtml(n.mk); const fb = e.querySelector('.mm-f'); if (fb) fb.outerHTML = mmFrontHtml(n, st, cur).replace(/<button class="mm-z"[\s\S]*$/, '').replace(/<span class="mm-mrow"[\s\S]*$/, ''); }
         const fl = !!st.flip[n.k];
         if (fl !== e.classList.contains('is-flip')) { const bk = e.querySelector('.mm-bk'); if (fl && bk) bk.innerHTML = mmBackHtml(n, st); e.classList.toggle('is-flip', fl); }
         return;
@@ -7211,12 +7229,24 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
       const note = $('#mm-errs'); const ss = UI.session; if (note && ss && ss.phase === 'task') { const c = S.cards[taskOf(ss).cardId]; if (c) note.outerHTML = String(mmErrNote(c)); }
       const f = $('#layers .mm-n[data-k="' + n.k + '"] .mm-f'); if (f) try { f.focus({ preventScroll: true }); } catch (e) { /* */ }
     },
+    'mm-more'(el) { // uzun yazının devamı: dalda (dal uzar, ötekiler kayar) ya da cevapta (arka yüz uzar)
+      const { st, n } = mmNodeOf(el); if (!st || !n) return; st.more = st.more || {};
+      if (el.dataset.a) {
+        const key = n.k + '|' + el.dataset.a; if (st.more[key]) delete st.more[key]; else { st.more[key] = 1; track('haritaDevami'); }
+        const bk = $('#layers .layer:not(.is-leaving) .mm-n[data-k="' + n.k + '"] .mm-bk'); if (bk && st.flip[n.k]) { bk.innerHTML = mmBackHtml(n, st); mmLoadImgs(bk); mmFocus(n.k); }
+        const b = $('#layers .layer:not(.is-leaving) .mm-n[data-k="' + n.k + '"] .mm-more[data-a="' + el.dataset.a + '"]'); if (b) try { b.focus({ preventScroll: true }); } catch (e) { /* */ }
+        return;
+      }
+      if (st.more[n.k]) delete st.more[n.k]; else { st.more[n.k] = 1; track('haritaDevami'); }
+      mmPaint({ anim: true, show: n.k });
+      const b = $('#layers .layer:not(.is-leaving) .mm-n[data-k="' + n.k + '"] .mm-mb[data-act="mm-more"]'); if (b) try { b.focus({ preventScroll: true }); } catch (e) { /* */ }
+    },
     'mm-all'() {
       const st = mmSt(); if (!st) return; const M = mmModel(st);
       st.cards = M.tops.length; Object.keys(M.map).forEach((k) => { const n = M.map[k]; if (n.kids.length) st.open[k] = n.kids.length; });
       track('haritaHepsi'); mmPaint({ anim: true, fit: true });
     },
-    'mm-close'() { const st = mmSt(); if (!st) return; st.cards = st.base || 0; st.open = {}; st.flip = {}; st.errs = st.errs || {}; mmHome(st); mmPaint({ anim: true }); },
+    'mm-close'() { const st = mmSt(); if (!st) return; st.cards = st.base || 0; st.open = {}; st.flip = {}; st.more = {}; st.errs = st.errs || {}; mmHome(st); mmPaint({ anim: true }); },
     'mm-fit'() { const st = mmSt(); if (st) mmPaint({ anim: true, fit: true }); },
     'mm-zin'() { const st = mmSt(); const sz = mmSize(mmVp()); if (!st) return; mmZoomAt(st, 1.25, sz.w / 2, sz.h / 2); mmPaint({ anim: true }); },
     'mm-zout'() { const st = mmSt(); const sz = mmSize(mmVp()); if (!st) return; mmZoomAt(st, 0.8, sz.w / 2, sz.h / 2); mmPaint({ anim: true }); },
@@ -7389,7 +7419,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
   }
   async function pdfMap(deckId, progress) {
     const dk = S.decks[deckId]; if (!dk) throw new Error('deste');
-    const st = mmInit('deck', { deckId }); MM_CACHE.key = ''; const M = mmModel(st);
+    const st = mmInit('deck', { deckId, print: true }); MM_CACHE.key = ''; const M = mmModel(st);
     st.cards = M.tops.length; Object.keys(M.map).forEach((k) => { if (M.map[k].kids.length) st.open[k] = M.map[k].kids.length; });
     const vis = mmLayout(st, M); const sty = mmStyle();
     let b = { x0: -64, x1: 64, y0: -64, y1: 64 };
@@ -11734,7 +11764,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
      St.setLocal('newsSeen')): başka hesaba geçince yeniden çıkmaz. Yeni kurulumda gösterilmez. Ayarlar'da sürüm yazısının
      yanında "Yenilikler" ile yeniden açılır. */
   const NEWS = [
-    { v: '0.43', items: ['Zihin Haritası Modu: deste sayfasında "Bu desteyi tekrar et"in altında. Ortada destenin adı; her dokunuşta sıradaki kartın dalı açılır. Dalın ucuna dokununca alt dalı açılır (dosya1 → dosya1.1 → dosya1.1.1); dalın yazısına dokununca kart çevrilir gibi cevabı çıkar. Her kart ayrı renkte.', 'Her dalda Bildim / Bilemedim: bilemediğin dalda kırmızı çarpı, bildiğinde tik; ikinci kez üst üste bildiğinden sonra tikin yanında kaç kez üst üste bildiğin yazar. Seri bozulursa sıfırlanır.', 'Tekrar ekranında da "Nasıl yapılır?"ın altında Zihin Haritası Modu: o anki karta kadarki kartlar açık; merkeze dokununca o anki kart açılır. Altta Hatırladım / Hatırlamadım; çarpı koyduğun dallar hata adresi olur, ayrıca yazmana gerek yok.', 'Yeni kart (zihin haritası modu): kartı haritada hazırla. Dalın ucundaki + alt dal ekler; dala dokununca cevabını eklersin. Fotoğraf, yazı, ses, video ve PDF her zamanki gibi.', 'Haritanın görünümü: Klasik ya da Yumuşak çizgiler; Açık ya da Gece. Kendiliğinden uygulamanın temasında açılır.', 'Fotoğraf, video, ses ve PDF\'e kısa ad: dosyanın adına dokun, "Kısa adı"nı yaz. Ad kartta da haritada da görünür.', 'PDF: deste sayfasında "Zihin haritası PDF" ve "Kartlar PDF" düğmeleri. Haritada bütün dallar açık; kartlarda sorular ve cevapları.'] },
+    { v: '0.43', items: ['Zihin Haritası Modu: deste sayfasında "Bu desteyi tekrar et"in altında. Ortada destenin adı; her dokunuşta sıradaki kartın dalı açılır. Dalın ucuna dokununca alt dalı açılır (dosya1 → dosya1.1 → dosya1.1.1); dalın yazısına dokununca kart çevrilir gibi cevabı çıkar. Her kart ayrı renkte.', 'Her dalda Bildim / Bilemedim: bilemediğin dalda kırmızı çarpı, bildiğinde tik; ikinci kez üst üste bildiğinden sonra tikin yanında kaç kez üst üste bildiğin yazar. Seri bozulursa sıfırlanır.', 'Tekrar ekranında da "Nasıl yapılır?"ın altında Zihin Haritası Modu: o anki karta kadarki kartlar açık; merkeze dokununca o anki kart açılır. Altta Hatırladım / Hatırlamadım; çarpı koyduğun dallar hata adresi olur, ayrıca yazmana gerek yok.', 'Yeni kart (zihin haritası modu): kartı haritada hazırla. Dalın ucundaki + alt dal ekler; dala dokununca cevabını eklersin. Fotoğraf, yazı, ses, video ve PDF her zamanki gibi.', 'Uzun yazı dalda upuzun durmaz: ilk satırları görünür, "Devamı"na dokununca tamamı açılır, "Kısalt" ile kapanır. Cevaptaki uzun yazıda da böyle.', 'Haritanın görünümü: Klasik ya da Yumuşak çizgiler; Açık ya da Gece. Kendiliğinden uygulamanın temasında açılır.', 'Fotoğraf, video, ses ve PDF\'e kısa ad: dosyanın adına dokun, "Kısa adı"nı yaz. Ad kartta da haritada da görünür.', 'PDF: deste sayfasında "Zihin haritası PDF" ve "Kartlar PDF" düğmeleri. Haritada bütün dallar açık; kartlarda sorular ve cevapları.'] },
     { v: '0.42', items: ['Görüntüleyicide sağa kaydırınca sonraki dosya, aşağı kaydırınca dosyanın uzantıları gelir (dosya1 → dosya1.1, dosya1.2…); yukarı kaydırınca üst dosyaya dönersin. Altta "↑ dosya1" ve "Uzantıları" düğmeleri de var.', 'Fotoğraflar ve videolar iki parmakla yakınlaştırılır; büyük fotoğraf tek parmakla gezilir. Fotoğrafa dokununca da büyür; "Küçült" ile eski haline döner.', 'İp uçları artık Öğrendiğim Detaylar\'da: eklerken "Hangi kazanımın detayı?" seçersen detay o kazanıma bağlanır (dosya1.1.1), seçmezsen serbest kalır. Yanındaki "İp uçları" yazısı yalnızca bu bölümün ip ucu olduğunu gösterir.', 'Anlatımını klavyeyle de yazabilirsin: tekrarda "Anlatımını kaydet" kutusunda "Yazı".'] },
     { v: '0.41', items: ['Uzantı ekle: bir dosyayı açınca altındaki "Uzantı ekle"ye dokun; uzantısının (dosya1 için dosya1.1, dosya1.2…) ekleme penceresi o dosya seçili açılır. Ses kaydında ve yazıda "Kaydet + uzantı ekle", kamerada "Uzantısını çek" de var.', 'Fotoğraflar daha kaliteli: kamera, telefon destekliyorsa kendi fotoğraf çekimiyle tam çözünürlükte çeker; fotoğraflar daha büyük ve daha net kaydedilir. Çekerken deklanşör bir an dolu görünür, telefonu kıpırdatma.', 'Dalın adı istediğin kadar uzun olabilir; uzun ad kesilmez, alt satıra geçer.'] },
     { v: '0.40', items: ['Yazı: fotoğraf ve ses kaydı gibi yazı da ekleyebilirsin. Bölümün ekleme düğmelerinde ve kamerada "Yazı yaz"a dokun; "Kaydet + cevabını yaz" ile cevabına geç. Yazının tamamı dokununca açılır, oradan düzenlenir. Kart araması yazıların içinde de arar.', 'Dala sürükleyerek ekle: dosyaya basılı tut, bir dalın çerçevesine bırak. Daldan çıkarmak için "Daldan çıkar"a bırak.', 'Dalın adına dokun: adını değiştir (Göller, Akarsular…), dosyalarını değiştir ya da içinde yeni dal oluştur (Dal1.1, Dal1.2…).', 'Sorularda kurduğun dallar, o soruların cevaplarında da aynı ad ve renkte çerçeve olarak görünür.'] },
