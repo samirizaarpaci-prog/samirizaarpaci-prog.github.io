@@ -746,6 +746,14 @@ body.dragging .movezone__to { border-color: var(--accent); color: var(--accent);
 .thumb--row .fname .hn { color: var(--hint-green, #1d6a36); }
 .thumb--row .pdfbadge { grid-area: d; justify-self: start; align-self: start; position: static; max-width: none; padding: 0; border-radius: 0; background: none; color: var(--ink-2); font-size: var(--fs-xs); line-height: 1.3; font-variant-numeric: tabular-nums; }
 .thumb--row .pdfbadge__t, .thumb--row .no { display: none; }
+/* kısa ad (0.43): küçük resimde dosyanın adının üstünde; ses satırında adın altında */
+.thumb .fad { position: absolute; left: 4px; right: 4px; bottom: 28px; padding: 2px 6px; border-radius: 4px; background: rgba(255, 253, 248, .95); color: #22252d; font-size: 11.5px; font-weight: 800; line-height: 1.25; text-align: left; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; box-shadow: 0 1px 2px rgba(0, 0, 0, .25); pointer-events: none; }
+.photo-strip .thumb .fad { font-size: 13px; padding: 3px 7px; }
+.thumbs:not(.thumbs--lg) .thumb .fad, .cam__strip .thumb .fad { display: none; }
+.thumb--row.thumb--named { grid-template-areas: "m n" "m a" "m d"; }
+.thumb--row .fad { grid-area: a; position: static; padding: 0; border-radius: 0; background: none; box-shadow: none; color: var(--ink); font-size: var(--fs-xs); -webkit-line-clamp: 1; }
+.vad { font-weight: 800; }
+.fad-field label small { font-weight: 500; color: var(--ink-2); }
 /* dal (0.36): aynı daldaki dosyalar bir çerçevede; çerçevenin sol üstünde Dal1 (dosyaların üstüne binmez) */
 .dalbox, .dalmini, .vdal, .dalchip, .dalnow { --dal-l: #22508c; --dal-d: #8fb5e8; --dal: var(--dal-l); }
 [data-dk="2"] { --dal-l: #1d6545; --dal-d: #6cc394; }
@@ -1591,6 +1599,184 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
 .item.is-soon { cursor: default; }
 .item.is-soon .item__main b { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .item.is-soon .item__main span, .item.is-soon .item__no { color: var(--ink-3); }
+
+/* ---------- zihin haritası (0.43) ----------
+   Haritanın sayfası haritanın renginde (Açık / Gece; kendiliğinden uygulamanın temasıyla). Dallar kimliğiyle güncellenir:
+   açılan dal belirir, ötekiler yerine kayar; çizgilerin "d" değeri de aynı sürede değişir. */
+.layer--mm[data-mt="light"] {
+  --paper: #efe5cf; --paper-2: #e5d9bf; --paper-3: #d8caab; --ink: #2a2318; --ink-2-0: #584b38; --ink-3-0: #6c5d46;
+  --rule-red: var(--rule-l); --accent: var(--acc-l); --danger: #ac2e27; --accent-ink: #fffaf3; --lapis-0: #22508c; --gold: #7f5c14;
+  --ok: #236b46; --warn: #8a500e; --line: rgba(42, 35, 24, .16); --veil: rgba(20, 16, 10, .45);
+  --shadow-sm: 0 1px 0 rgba(0, 0, 0, .05), 0 3px 8px rgba(54, 34, 14, .16); --shadow: 0 1px 0 rgba(0, 0, 0, .05), 0 8px 22px rgba(54, 34, 14, .24);
+  color-scheme: light;
+}
+.layer--mm[data-mt="dark"] {
+  --paper: #25221e; --paper-2: #2e2a25; --paper-3: #3a352e; --ink: #f0e9db; --ink-2-0: #bfb5a3; --ink-3-0: #9b9281;
+  --rule-red: var(--rule-d); --accent: var(--acc-d); --danger: #e07a6c; --accent-ink: #1c1915; --lapis-0: #8fb5e8; --gold: #d4ad5e;
+  --ok: #6cc394; --warn: #e3a557; --line: rgba(240, 233, 219, .14); --veil: rgba(0, 0, 0, .6);
+  --shadow-sm: 0 1px 0 rgba(0, 0, 0, .3), 0 3px 8px rgba(0, 0, 0, .45); --shadow: 0 1px 0 rgba(0, 0, 0, .3), 0 8px 22px rgba(0, 0, 0, .55);
+  --hint-green: #79cf94; color-scheme: dark;
+}
+.layer--mm { color: var(--ink); background: var(--paper); }
+.layer--mm .layer__bar h2, .layer--mm .mm-title h2 { color: var(--ink); }
+.layer--mm .btn--ok { color: var(--accent-ink); }
+.layer--mm[data-mt="light"] .btn--ok { color: #fff; }
+.mm-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.mm-title h2 { margin: 0; font-size: var(--fs-lg); line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mm-title span { font-size: var(--fs-sm); font-weight: 800; color: var(--gold); line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mm-hint { flex: none; display: flex; flex-direction: column; gap: 1px; padding: 8px max(16px, var(--sar)) 8px max(16px, var(--sal)); background: var(--paper); box-shadow: 0 1px 0 var(--line); font-size: var(--fs-sm); line-height: 1.3; }
+.mm-hint b { font-weight: 800; }
+.mm-hint span { color: var(--ink-2); }
+.mm-hint--r { flex-direction: row; align-items: center; gap: 10px; }
+.mm-hint__t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; color: var(--ink); }
+.mm-hint--r .btn { flex: none; }
+.layer--mm .progress { flex: none; margin: 0; border-radius: 0; }
+.mm-body { overflow: hidden !important; display: flex; flex-direction: column; }
+.mm-body > .mm { flex: 1; }
+.mm-rbtn { justify-self: start; }
+.mm-viewbtn { display: inline-flex; align-items: center; gap: 6px; }
+.mm-viewbtn .ico { width: 18px; height: 18px; }
+
+.mm {
+  --mm-bg: #efe5cf; --mm-card: #fbf6ea; --mm-ink: #2a2318; --mm-ink2: #584b38; --mm-rule: rgba(42, 35, 24, .2); --mm-gold: #7f5c14;
+  --mm-back: #fffaf0; --mm-ok: #236b46; --mm-no: #ac2e27; --mm-okbg: #e3eddc; --mm-nobg: #f5e0da; --mm-hn: #1d6a36; --mm-sh: 0 10px 24px rgba(60, 40, 10, .22);
+  position: relative; display: flex; flex-direction: column; min-height: 0; color: var(--mm-ink);
+}
+.mm[data-mt="dark"] {
+  --mm-bg: #1b1916; --mm-card: #2a2621; --mm-ink: #f0e9db; --mm-ink2: #bfb5a3; --mm-rule: rgba(240, 233, 219, .18); --mm-gold: #dcb866;
+  --mm-back: #2b2722; --mm-ok: #6cc394; --mm-no: #ec8a7e; --mm-okbg: #1e3427; --mm-nobg: #3d2420; --mm-hn: #79cf94; --mm-sh: 0 12px 30px rgba(0, 0, 0, .6);
+}
+.mm-vp { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: none; background: var(--mm-bg); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.mm-world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
+.mm-svg { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+.mm-nodes { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.mm.is-anim .mm-world, .mm.is-anim .mm-n, .mm.is-anim .mm-k { transition: transform .45s cubic-bezier(.2, .75, .25, 1); }
+.mm.is-anim .mm-svg path { transition: d .45s cubic-bezier(.2, .75, .25, 1); }
+.mm-new { animation: mm-fade .45s ease-out both; }
+.mm-n.mm-new .mm-nin { animation: mm-slide .45s cubic-bezier(.2, .75, .25, 1) both; }
+@keyframes mm-fade { from { opacity: 0; } }
+@keyframes mm-slide { from { transform: translateX(var(--dx, -12px)); } }
+
+/* dal: üstte küçük numara, altında yazı (ya da küçük resim, ses); altındaki çizgi SVG'de */
+.mm-n { position: absolute; left: 0; top: 0; z-index: 2; perspective: 900px; }
+.mm-n.is-flip { z-index: 20; }
+.mm-nin, .mm-fl { position: relative; width: 100%; height: 100%; }
+.mm-fl { transform-style: preserve-3d; transition: transform .55s cubic-bezier(.2, .75, .25, 1); }
+.mm-n.is-flip .mm-fl { transform: rotateY(180deg); }
+.mm-fr { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.mm-n.is-flip .mm-fr { pointer-events: none; }
+.mm-f { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; width: 100%; height: 100%; margin: 0; padding: 0 0 4px; border: 0; border-radius: 8px; background: none; color: var(--mm-ink); text-align: left; cursor: pointer; font: inherit; -webkit-tap-highlight-color: transparent; }
+.mm-f:active { background: color-mix(in srgb, var(--c) 10%, transparent); }
+.mm-n--l .mm-f { align-items: flex-end; text-align: right; }
+.mm-num { display: flex; align-items: center; gap: 5px; height: 18px; margin-bottom: 2px; font: 700 17px/1 var(--font-hand); color: var(--c); white-space: nowrap; }
+.mm-num .hn { color: var(--mm-hn); font-weight: 700; }
+.mm-mks:empty { display: none; }
+.mm-mk { display: inline-flex; align-items: center; gap: 1px; font: 800 12.5px/1 var(--font-ui); }
+.mm-mk svg { width: 15px; height: 15px; flex: none; }
+.mm-mk--ok { color: var(--mm-ok); }
+.mm-mk--no { color: var(--mm-no); }
+.mm-now { padding: 2px 7px; border-radius: 9px; background: var(--c); color: var(--mm-bg); font: 800 11px/1.2 var(--font-ui); font-style: normal; }
+.mm-tx { display: block; max-width: 100%; color: var(--mm-ink); }
+.mm-tx--d1 { font: 700 16.5px/20px var(--font-display); }
+.mm-tx--d2 { font: 700 14.5px/18.5px var(--font-ui); }
+.mm-tx--d3 { font: 500 14.5px/18.5px var(--font-ui); }
+.mm-tx--bos { font-style: italic; color: var(--mm-ink2); }
+.mm-ln { display: block; white-space: nowrap; }
+.mm-ln .ico { width: 15px; height: 15px; margin-right: 5px; vertical-align: -2px; color: var(--c); stroke-width: 2.2; }
+.mm-th { position: relative; display: block; width: 112px; height: 76px; border-radius: 8px; overflow: hidden; background: var(--mm-card); border: 1px solid var(--mm-rule); }
+.mm-th img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.mm-th--pdf img { object-position: top; background: #fff; }
+.mm-th__ph { position: absolute; inset: 0; display: grid; place-items: center; color: var(--c); }
+.mm-th__ph .ico { width: 30px; height: 30px; }
+.mm-th__b { position: absolute; left: 5px; bottom: 5px; padding: 1px 6px; border-radius: 6px; background: var(--mm-bg); color: var(--mm-ink2); font: 800 11.5px/1.4 var(--font-ui); white-space: nowrap; }
+.mm-th__p { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: rgba(17, 17, 17, .6); color: #fff; display: grid; place-items: center; }
+.mm-th__p .ico { width: 15px; height: 15px; fill: currentColor; margin-left: 2px; }
+.mm-au { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px 0 4px; border-radius: 17px; background: var(--mm-card); border: 1px solid var(--mm-rule); white-space: nowrap; font: 700 13px/1 var(--font-ui); color: var(--mm-ink2); }
+.mm-au__i { width: 26px; height: 26px; flex: none; border-radius: 50%; background: var(--c); color: var(--mm-bg); display: grid; place-items: center; }
+.mm-au__i .ico { width: 14px; height: 14px; }
+.mm-miss { display: grid; place-items: center; width: 100%; height: 100%; font: 700 11.5px/1.2 var(--font-ui); color: var(--mm-ink2); text-align: center; }
+/* büyüt / dinle: dalın köşesinde, yazıya dokunmaktan ayrı */
+.mm-z { position: absolute; top: -9px; right: -9px; width: 36px; height: 36px; margin: 0; padding: 0; border: 0; background: none; display: grid; place-items: center; cursor: pointer; z-index: 2; }
+.mm-n--l .mm-z { right: auto; left: -9px; }
+.mm-z span { width: 24px; height: 24px; border-radius: 50%; background: var(--mm-card); border: 1.5px solid var(--c); color: var(--c); display: grid; place-items: center; box-shadow: 0 1px 3px rgba(0, 0, 0, .18); }
+.mm-z .ico { width: 13px; height: 13px; stroke-width: 2.4; }
+
+/* arka yüz: cevap, Bildim / Bilemedim (dalın üstünde açılır) */
+.mm-bk { position: absolute; top: -6px; right: -8px; width: var(--bw, 236px); box-sizing: border-box; transform: rotateY(180deg); backface-visibility: hidden; -webkit-backface-visibility: hidden; pointer-events: none; background: var(--mm-back); border: 1.5px solid var(--c); border-radius: 12px; box-shadow: var(--mm-sh); color: var(--mm-ink); text-align: left; }
+.mm-n--l .mm-bk { right: auto; left: -8px; }
+.mm-n.is-flip .mm-bk { pointer-events: auto; }
+.mm-bk:empty { display: none; }
+.mm-bk__h { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 36px; margin: 0; padding: 8px 12px 4px; border: 0; background: none; color: var(--c); font: 800 12.5px/1.2 var(--font-ui); cursor: pointer; text-align: left; }
+.mm-bk__h .hn { color: var(--mm-hn); }
+.mm-bk__h .ico { width: 16px; height: 16px; flex: none; }
+.mm-bk__a { display: grid; gap: 8px; padding: 0 12px 10px; }
+.mm-at { margin: 0; font: 500 14.5px/19.5px var(--font-ui); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--mm-ink); }
+.mm-none { margin: 0; font: 500 13.5px/1.35 var(--font-ui); color: var(--mm-ink2); font-style: italic; }
+.mm-more { justify-self: start; margin: -2px 0 0; padding: 4px 0; border: 0; background: none; color: var(--c); font: 800 13px/1.2 var(--font-ui); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.mm-ai { position: relative; display: block; width: 100%; margin: 0; padding: 0; border: 1px solid var(--mm-rule); border-radius: 8px; overflow: hidden; background: var(--mm-card); cursor: zoom-in; text-align: left; }
+.mm-ai img { display: block; width: 100%; height: auto; max-height: 260px; object-fit: contain; background: #fff; }
+.mm-ai--video img, .mm-ai--pdf img { max-height: 180px; object-fit: cover; object-position: top; }
+.mm-ai__ph { display: grid; place-items: center; height: 90px; color: var(--c); }
+.mm-ai__ph .ico { width: 30px; height: 30px; }
+.mm-acap { display: block; padding: 5px 8px; font: 800 12.5px/1.3 var(--font-ui); color: var(--mm-ink); border-bottom: 1px solid var(--mm-rule); }
+.mm-aa { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; margin: 0; padding: 4px 10px 4px 4px; border-radius: 20px; border: 1px solid var(--mm-rule); background: var(--mm-card); color: var(--mm-ink); font: 700 13.5px/1.2 var(--font-ui); text-align: left; cursor: pointer; }
+.mm-bk__b { display: flex; gap: 6px; padding: 0 8px 8px; }
+.mm-ok, .mm-no { flex: 1; min-height: 44px; border-radius: 10px; font: 800 14px/1 var(--font-ui); display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; }
+.mm-ok svg, .mm-no svg { width: 15px; height: 15px; }
+.mm-ok { border: 1px solid color-mix(in srgb, var(--mm-ok) 45%, transparent); background: var(--mm-okbg); color: var(--mm-ok); }
+.mm-no { border: 1px solid color-mix(in srgb, var(--mm-no) 42%, transparent); background: var(--mm-nobg); color: var(--mm-no); }
+
+/* dalın ucu: sıradaki alt dal (+2), hepsi açıksa kapat (−); kart formunda alt dal ekle (+) */
+.mm-k { position: absolute; left: 0; top: 0; width: 40px; height: 40px; margin: -20px 0 0 -20px; padding: 0; border: 0; background: none; display: grid; place-items: center; z-index: 3; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mm-k span { width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; background: var(--mm-card); border: 2px solid var(--c); color: var(--c); font: 800 12.5px/1 var(--font-ui); display: grid; place-items: center; }
+.mm-k:active span { transform: scale(.9); }
+.mm[data-ms="yumusak"] .mm-k span { background: var(--c); color: var(--mm-bg); border-color: var(--c); box-shadow: 0 0 0 3px var(--mm-bg); }
+.mm[data-mode="edit"] .mm-k span { background: var(--c); color: var(--mm-bg); border-color: var(--c); font-size: 18px; font-weight: 700; }
+
+/* merkez: destenin adı (kart formunda kartın konusu) */
+.mm-c { position: absolute; left: 0; top: 0; width: 116px; height: 116px; transform: translate(-58px, -58px); box-sizing: border-box; margin: 0; padding: 8px; border-radius: 50%; background: var(--mm-card); border: 2.5px solid var(--mm-gold); box-shadow: inset 0 0 0 5px var(--mm-card), inset 0 0 0 6.5px color-mix(in srgb, var(--mm-gold) 45%, transparent); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--mm-ink); cursor: pointer; z-index: 4; text-align: center; -webkit-tap-highlight-color: transparent; }
+.mm-c--card { border-color: var(--c); box-shadow: inset 0 0 0 5px var(--mm-card), inset 0 0 0 6.5px color-mix(in srgb, var(--c) 45%, transparent); }
+.mm-c:active { filter: brightness(.96); }
+.mm-c__t { font: 700 15.5px/1.08 var(--font-display); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
+.mm-c__s { font: 500 12px/1.2 var(--font-ui); color: var(--mm-ink2); }
+.mm-c__n { font: 700 16px/1 var(--font-hand); color: var(--c); }
+.mm-c__m { display: flex; gap: 8px; }
+.mm-c.is-pulse::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--mm-gold); animation: mm-pulse 2.2s ease-out infinite; pointer-events: none; }
+@keyframes mm-pulse { 0% { transform: scale(1); opacity: .5; } 100% { transform: scale(1.32); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .mm-c.is-pulse::after, .mm-new, .mm-n.mm-new .mm-nin { animation: none; } .mm-fl { transition: none; } }
+
+/* alttaki düğmeler (haritanın üstünde) */
+.mm-tools { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 30; display: flex; align-items: center; gap: 6px; pointer-events: none; }
+.mm--full .mm-tools { bottom: calc(8px + var(--sab)); left: max(8px, var(--sal)); right: max(8px, var(--sar)); }
+.mm-tools > * { pointer-events: auto; }
+.mm-tools__sp { flex: 1; pointer-events: none; }
+.mm-tb { min-height: 42px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--mm-rule); background: var(--mm-card); color: var(--mm-ink); font: 800 14px/1 var(--font-ui); display: inline-flex; align-items: center; justify-content: center; gap: 5px; box-shadow: 0 2px 8px rgba(0, 0, 0, .16); cursor: pointer; white-space: nowrap; }
+.mm-tb--i { width: 42px; padding: 0; }
+.mm-tb .ico { width: 18px; height: 18px; stroke-width: 2.2; }
+.mm-errs { display: flex; align-items: flex-start; gap: 6px; margin: 0; font-size: var(--fs-sm); line-height: 1.35; color: var(--ink-2); }
+.mm-errs svg { width: 16px; height: 16px; flex: none; margin-top: 1px; color: var(--danger); }
+.mm-errs b { color: var(--ink); }
+
+/* kart formunda harita */
+.mmed { display: grid; gap: 10px; }
+.mmed__bar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.mmed__t { flex: 1; display: inline-flex; align-items: center; gap: 6px; font-weight: 800; }
+.mmed__t .ico { width: 20px; height: 20px; color: var(--gold); }
+.mmed__stage { display: flex; height: min(62vh, 560px); min-height: 330px; border-radius: 12px; overflow: hidden; box-shadow: var(--shadow-sm), 0 0 0 1px var(--line); }
+.mmed__stage > .mm { flex: 1; }
+.mm-menu { display: grid; gap: 8px; }
+.mm-shnum { font: 700 22px/1 var(--font-hand); color: var(--c); }
+.mm-shnum .hn { color: var(--hint-green, #1d6a36); }
+.mm-shwhat { color: var(--ink-2); overflow-wrap: anywhere; }
+
+/* PDF düğmeleri (0.43): deste sayfasında Sınıfa gönder / Dükkân kutusunda, yan yana */
+.pdfbox { justify-self: stretch; display: grid; gap: 8px; }
+.pdfsec { padding: 14px 16px; display: grid; gap: 8px; }
+.clbox > .pdfbox:not(:first-child) { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 2px; }
+.pdfbox p { display: flex; align-items: center; gap: 6px; }
+.pdfbox p .ico { color: var(--lapis); flex: none; }
+.pdfrow .btn { white-space: normal; text-align: center; line-height: 1.2; padding-left: 8px; padding-right: 8px; }
+.pdfbox .field-note { color: var(--ink-2); font-size: var(--fs-xs); line-height: 1.4; }
 
 </style>
 </head>
@@ -3134,7 +3320,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
   const ACC = window.BO_ACCOUNT && window.BO_ACCOUNT.enabled ? window.BO_ACCOUNT : null; // üyelik (telefon uygulaması)
   const DEV = !!window.__BO_DEV; // yalnızca geliştirme/test sayfaları
   const CLOUD_READY = false; // bulut paketi hazır olunca açılacak; şimdilik her şey cihazda
-  const APP_VERSION = '0.42';
+  const APP_VERSION = '0.43';
 
   /* ---------- güvenli şablon ---------- */
   function Raw(s) { this.s = s; }
@@ -3218,6 +3404,11 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/>',
     sub: '<path d="M6 4v9a4 4 0 0 0 4 4h9"/><path d="m15 13 4 4-4 4"/>',
     copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+    mmap: '<circle cx="12" cy="12" r="2.6"/><path d="M14.4 11c2-2.6 3-4 5.2-4.6M14.4 13c2 2.6 3 4 5.2 4.6M9.6 11c-2-2.6-3-4-5.2-4.6M9.6 13c-2 2.6-3 4-5.2 4.6"/><circle cx="20" cy="6.3" r="1.2"/><circle cx="20" cy="17.7" r="1.2"/><circle cx="4" cy="6.3" r="1.2"/><circle cx="4" cy="17.7" r="1.2"/>',
+    minus: '<path d="M5 12h14"/>',
+    fit: '<path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/>',
+    expand: '<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>',
+    palette: '<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.4-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/>',
   };
   const icon = (n) => raw('<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[n] + '</svg>');
 
@@ -4149,6 +4340,10 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
   const phAttr = (ph) => (ph.type === 'text' ? 'text|' + fid(ph) : ph.src + '|' + ph.ref);
   const TX_MAX = 5000; // bir yazının en çok harf sayısı
   const isText = (ph) => !!ph && ph.type === 'text';
+  /* kısa ad (0.43): yazı dışındaki dosyalara (fotoğraf, video, ses, PDF) verilen ad; kartta, görüntüleyicide ve zihin haritasında görünür */
+  const AD_MAX = 120;
+  const canAd = (f) => !!f && !isText(f) && !f.bos;
+  const fileAd = (f) => (canAd(f) && f.ad ? String(f.ad).trim().slice(0, AD_MAX) : '');
   /* küçük resmin türe göre sınıfları (PDF, ses, video, yazı) */
   const thumbCls = (f) => (f.type === 'pdf' ? ' thumb--pdf' : '') + (isMedia(f) ? ' thumb--media thumb--' + f.type : '') + (isText(f) ? ' thumb--text' : '') + (f.bos ? ' thumb--bos' : '');
   const TYPE_ICON = { audio: 'mic', video: 'video', pdf: 'pdf', text: 'text' };
@@ -4423,7 +4618,8 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     const row = ph.type === 'audio' && ctx && ctx.row; // kartın yüzünde ses: küçük satır
     // "Soruyu değiştir" (0.38): yerine yenisi konacak dosya pencerede işaretli
     const sw = !!(ctx && ctx.draft && ctx.vslot && UI.draft && UI.draft.fill && UI.draft.fill.slot === ctx.vslot && UI.draft.fill.id === fid(ph));
-    return html`<button class="thumb${thumbCls(ph)}${row ? ' thumb--row' : ''}${nx && ctx.rename ? ' thumb--ed' : ''}${sw ? ' is-swap' : ''}" type="button" data-act="view-photo" data-ph="${phAttr(ph)}" data-type="${ph.type || 'image'}" data-pages="${ph.pages || ''}" data-dur="${ph.dur || ''}"${ph.thumb && ph.type === 'video' ? raw(' data-thumb="' + ESC(phAttr(ph.thumb)) + '"') : ''} data-no="${no}"${cx}${dg}${nm ? raw(' data-name="' + ESC(nm) + '"') : ''} aria-label="${nm ? nm + (dl ? ' (' + dalMini(dIn) + ')' : '') + (sw ? ' (değişecek)' : '') + ': ' : ''}${lbl}">${phInner(ph)}${sw ? html`<span class="swapmark" aria-hidden="true">${icon('sync')}Değişecek</span>` : ''}${fn}${dl}<span class="no">${no}</span>${del ? html`<span class="del" role="button" tabindex="0" data-act="${del}" data-ref="${ph.ref || ''}" data-fid="${fid(ph)}" data-target="${target || ''}" aria-label="${nm ? nm + ' dosyasını kaldır' : 'Dosyayı kaldır'}">×</span>` : ''}</button>`;
+    const ad = fileAd(ph); // kısa ad (0.43): fotoğrafın, videonun, sesin ya da PDF'in üstünde yazar
+    return html`<button class="thumb${thumbCls(ph)}${row ? ' thumb--row' : ''}${nx && ctx.rename ? ' thumb--ed' : ''}${sw ? ' is-swap' : ''}${ad ? ' thumb--named' : ''}" type="button" data-act="view-photo" data-ph="${phAttr(ph)}" data-type="${ph.type || 'image'}" data-pages="${ph.pages || ''}" data-dur="${ph.dur || ''}"${ph.thumb && ph.type === 'video' ? raw(' data-thumb="' + ESC(phAttr(ph.thumb)) + '"') : ''} data-no="${no}"${cx}${dg}${nm ? raw(' data-name="' + ESC(nm) + '"') : ''} aria-label="${nm ? nm + (dl ? ' (' + dalMini(dIn) + ')' : '') + (sw ? ' (değişecek)' : '') + ': ' : ''}${ad ? ad + ', ' : ''}${lbl}">${phInner(ph)}${sw ? html`<span class="swapmark" aria-hidden="true">${icon('sync')}Değişecek</span>` : ''}${ad ? html`<span class="fad">${ad}</span>` : ''}${fn}${dl}<span class="no">${no}</span>${del ? html`<span class="del" role="button" tabindex="0" data-act="${del}" data-ref="${ph.ref || ''}" data-fid="${fid(ph)}" data-target="${target || ''}" aria-label="${nm ? nm + ' dosyasını kaldır' : 'Dosyayı kaldır'}">×</span>` : ''}</button>`;
   }
   function loadImage(file) {
     return new Promise((res, rej) => { const u = URL.createObjectURL(file); const im = new Image(); im.onload = () => res({ im, u }); im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('img')); }; im.src = u; });
@@ -5448,6 +5644,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
       <section class="paper" style="padding:14px 16px;display:grid;gap:12px;box-shadow:inset 7px 0 0 ${dk.color}, var(--shadow)">
         <div class="kv"><span>Zernûcî'de</span><b>${c.z}</b><span>${BOX.ilk.name} · ${BOX.yh.name} · ${BOX.hf.name} · ${BOX.ya.name}</span><b>${c.kisa}</b><span>Aylık ve sonrası</span><b>${c.uzun}</b><span>Kitaplık</span><b>${c.kit}</b>${c.wait ? html`<span>Başlamadı</span><b>${c.wait}</b>` : ''}</div>
         <div class="row-actions">${due.length ? html`<button class="btn btn--primary btn--sm" type="button" data-act="start-deck" data-id="${dk.id}">${icon('play')} Bu desteyi tekrar et (${due.length})</button>` : ''}${ro ? '' : html`<button class="btn btn--secondary btn--sm" type="button" data-act="new-card" data-id="${dk.id}">${icon('plus')} Yeni kart</button>`}</div>
+        ${cards.length || !ro ? html`<div class="row-actions">${cards.length ? html`<button class="btn btn--secondary btn--sm" type="button" data-act="mm-open" data-id="${dk.id}">${icon('mmap')} Zihin Haritası Modu</button>` : ''}${ro ? '' : html`<button class="btn btn--secondary btn--sm" type="button" data-act="new-card-mm" data-id="${dk.id}">${icon('plus')} Yeni kart (zihin haritası modu)</button>`}</div>` : ''}
       </section>
       <section class="paper list list--long">${cards.length ? cards.map((x) => html`<button class="item" type="button" data-act="open-card" data-id="${x.id}"><span class="item__no">${x.no}</span><span class="item__main"><b>${x.konu || 'Kart ' + x.no}</b><span>${fmtDate(x.createdAt, true)} · ${boxLabel(x)}${nextDate(x) ? ' · ' + relDay(nextDate(x)) : ''}</span></span>${icon('chev')}</button>`) : html`<div class="item"><span class="item__main"><b>Henüz kart yok</b><span>Bir konuyu bitirince "Yeni kart" ile ekle.</span></span></div>`}</section>
       ${clDeckSection(dk)}
@@ -5457,8 +5654,9 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
 
   /* destenin sınıf, öğretmen kontrolü ve dükkân bölümü (0.35) */
   function clDeckSection(dk) {
-    if (dk.sample || !ACC) return '';
-    const reg = clReg(); const out = [];
+    const out = [];
+    if (dk.sample || !ACC) { const pb = pdfBox(dk); return pb ? html`<section class="paper clbox pdfsec">${pb}</section>` : ''; } // hesapsız ya da örnek destede yalnızca PDF
+    const reg = clReg();
     if (isReceived(dk)) {
       const lk = dk.link; const r = lk && reg[lk.c];
       if (lk && lk.pending) out.push(html`<p>${icon('eye')} Öğretmen kontrolüne izin verdin. Hesabınla giriş yapınca durumun gitmeye başlar.</p><button class="btn btn--secondary btn--sm" type="button" data-act="open-account">${icon('user')} Giriş yap</button>`);
@@ -5475,6 +5673,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
       if (ACC.isOwner() && deckCards(dk.id).length) out.push(html`<p>${icon('bag')} Yönetici: ${dk.inShop ? 'bu deste Hazır Desteler Dükkânı\'nda.' : 'desteyi Hazır Desteler Dükkânı\'na koy.'}</p><button class="btn btn--secondary btn--sm" type="button" data-act="shop-put-open" data-id="${dk.id}">${icon('bag')} ${dk.inShop ? 'Dükkânda güncelle' : 'Dükkâna koy'}</button>`);
       else if (deckCards(dk.id).length) out.push(offerBox(dk)); // dükkân önerisi (yönetici onayı)
     }
+    const pb = pdfBox(dk); if (pb) out.push(pb); // PDF (0.43): zihin haritası ve kartlar, yan yana
     return out.length ? html`<section class="paper sharebox clbox">${out}</section>` : '';
   }
   /* dükkân önerisi: gönderenin destesinde durum ve düğmeler */
@@ -5614,9 +5813,10 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
         <div class="field"><label for="konu">Konu</label><input class="input" id="konu" data-field="konu" maxlength="80" placeholder="Örneğin: Türkiye'nin dağları" value="${dr.konu}"></div>
       </div>
       <small class="field-note" id="kartno-not">Kart numarasını defterindeki sıraya göre değiştirebilirsin.</small>
+      ${dr.mapView ? mmEditBlock() : html`<button class="linkbtn mm-viewbtn" type="button" data-act="mm-view">${icon('mmap')} Zihin haritası görünümü</button>
       ${cardFace(view, 'edit', { side: dr.side })}
       <button class="btn btn--secondary" type="button" data-act="flip-draft">${icon('flip')} ${dr.side === 'back' ? 'Ön yüze dön' : 'Kartı çevir · Cevap'}</button>
-      ${dr.side !== 'back' && FRONT_ORDER.some((k) => (dr.photos[k] || []).length) ? html`<button class="btn btn--secondary" type="button" data-act="q-swap">${icon('edit')} Soruyu değiştir</button>` : ''}
+      ${dr.side !== 'back' && FRONT_ORDER.some((k) => (dr.photos[k] || []).length) ? html`<button class="btn btn--secondary" type="button" data-act="q-swap">${icon('edit')} Soruyu değiştir</button>` : ''}`}
       ${dr.id ? '' : html`<section class="paper" style="padding:4px 14px">${sw('zcard', 'Zernûcî yöntemi', 'Yarından itibaren 5 gün: 5, 4, 3, 2, 1 kez anlatım', dr.zernuci, 'toggle-draft-z')}</section>`}
       <p class="tip">${icon('info')}<span>Kâğıttaki maddeleri numaralandır (1, 2, 3…). Hata adresini bu numaralarla yazacaksın: 13. maddenin 3. ip ucu için 13.3.</span></p>`,
       dr.id
@@ -6191,11 +6391,12 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     const label = t.kind === 'lag' ? BOX['z' + t.step].name + ' · tek bilgi' : t.kind === 'h24' ? BOX.h24.name + ' · ' + (((c.h24 && c.h24.n) || 0) + 1) + '. tekrar' : (BOX[g] ? BOX[g].name : g) + (isZ && ss.mode === 'normal' ? ' · ' + tg.title : '');
     const kumeL = t.session ? kumeName(t.session.kume) : '';
     const hardLink = ss.mode === 'normal' && t.kind !== 'lag' && !E.STEPS[c.box] && c.box !== 'kitaplik' ? html`<button class="linkbtn hardlink" type="button" data-act="hard-open" data-id="${c.id}">Bu kartta zorlanıyorum</button>` : '';
+    if (ss.map) return mmReviewLayer(ss, t, c, dk, { label, pos, total, footTop, repHint, actions, hardLink }); // Zihin Haritası Modu (0.43)
     return layerShell(dk ? dk.name : 'Tekrar', html`
       <div class="progress" aria-hidden="true"><i style="width:${Math.round((pos - 1) / total * 100)}%"></i></div>
       ${ss.mode === 'early' ? html`<div class="banner">Erken açtın. Hatırladıysan kart kutusunda kalır, tekrar günü değişmez. Hata bulursan kart yarın ${dative(BOX.gunluk.name)} gelir.</div>` : ''}
       <div class="ctx"><b>Kart ${c.no}</b><span class="pill">${label}</span>${kumeL ? html`<span class="pill pill--lapis">${kumeL}</span>` : ''}${late ? html`<span class="pill pill--warn">${lateLabel(t.since)}</span>` : ''}${ss.resumed ? html`<span class="pill pill--ok">Kaldığın yerden</span>` : ''}</div>
-      <section class="instr">${instr}${focus ? html`<span class="how">Takılırsan Öğrendiğim Detaylar'daki ip uçlarına bak${(c.hints || []).some((h) => String(h.item) === String(focus).split('.')[0]) ? '; bu madde "Yazılı ip uçları"nda işaretli' : ''}.</span>` : ''}${howBody ? html`<button class="linkbtn" type="button" data-act="toggle-how" aria-expanded="${howOpen ? 'true' : 'false'}">${howOpen ? 'Gizle' : 'Nasıl yapılır?'}</button>${howOpen ? html`<div class="how howbox">${howBody}</div>` : ''}` : ''}</section>
+      <section class="instr">${instr}${focus ? html`<span class="how">Takılırsan Öğrendiğim Detaylar'daki ip uçlarına bak${(c.hints || []).some((h) => String(h.item) === String(focus).split('.')[0]) ? '; bu madde "Yazılı ip uçları"nda işaretli' : ''}.</span>` : ''}${howBody ? html`<button class="linkbtn" type="button" data-act="toggle-how" aria-expanded="${howOpen ? 'true' : 'false'}">${howOpen ? 'Gizle' : 'Nasıl yapılır?'}</button>${howOpen ? html`<div class="how howbox">${howBody}</div>` : ''}` : ''}<button class="btn btn--secondary btn--sm mm-rbtn" type="button" data-act="mm-review-on">${icon('mmap')} Zihin Haritası Modu</button></section>
       ${cardFace(c, 'view', { side: ss.side, focus })}
       <button class="btn btn--secondary" type="button" data-act="flip-review">${icon('flip')} ${ss.side === 'back' ? 'Ön yüze dön' : 'Kartı çevir · Cevap'}</button>
       ${takesBox(c, true)}`,
@@ -6420,7 +6621,951 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
       </div>`);
   }
 
-  const LAYERS = { exam: examLayer, deck: deckLayer, 'card-form': cardFormLayer, card: cardLayer, review: reviewLayer, box: boxLayer, method: methodLayer, admin: adminLayer, progress: progressLayer, account: accountLayer, teach: teachLayer, class: classLayer };
+  /* =========================================================
+     ZİHİN HARİTASI (0.43)
+     Destenin kartları merkezin (destenin adı) çevresinde dal olur: sağda ilk yarısı yukarıdan aşağı, solda kalanı aşağıdan
+     yukarı (saat yönünde). Merkeze her dokunuşta sıradaki kartın dalı açılır; dalda konu adı yazar. Dalın ucundaki düğme
+     sıradaki alt dalı açar: kartta Ana Başlıklar (dosya1, dosya2…), ana başlıkta kazanımları (dosya1.1…), kazanımda
+     detayları (dosya1.1.1), detayda detaylarının detayı (dosya1.1.1.1); hepsi açılınca aynı düğme kapatır. Ana başlığa bağlı
+     olmayan kazanımlar ve serbest detaylar kartın dalına bağlanır. Dalın yazısına dokununca dal, kartın arka yüzü gibi döner:
+     cevabı (aynı numaralı cevap dosyaları; kartın dalında genel cevap) ve Bildim / Bilemedim.
+     İşaret kartta saklanır: c.mm[dosyanın kimliği | '_' (kartın dalı)] = { s: üst üste doğru sayısı, r: 'ok' | 'no',
+     t: haritanın açılış kimliği, p: o açılıştan önceki sayı }. Aynı açılışta yeniden işaretlemek bir kez sayılır.
+     Yerleşim yalnızca açık dallara göre kurulur: dal açılınca alttakiler yumuşakça kayar. Bir kart ve dalları aynı renkte.
+     Tekrar ekranında: o anki karta kadarki kartlar açık; merkeze dokununca o anki kart da açılır. Altta Hatırladım /
+     Hatırlamadım; o anki kartta ✕ işaretlenen dallar hata adresi olur ("Hata adresi yaz" yerine).
+     Kart formunda (Yeni kart · zihin haritası modu): kartın dalları; uçtaki + alt dal ekler, dala dokununca cevabı, kısa adı,
+     numarası, silme. Görünüm: Klasik ya da Yumuşak çizgi; Açık ya da Gece (kendiliğinden uygulamanın temasıyla). */
+  const MM_PAL = {
+    light: ['#ac2e27', '#22508c', '#236b46', '#6b4596', '#9a4b10', '#136870', '#9c3b66', '#7f5c14'],
+    dark: ['#ec8a7e', '#8fb5e8', '#6cc394', '#bb9de3', '#f09a5c', '#5cc4cc', '#ec8fb3', '#dcb866'],
+  };
+  const MM_W = [0, 136, 128, 120, 114, 108, 104];
+  const MM_LH = [0, 20, 18.5, 18.5, 18.5, 18.5, 18.5];
+  const MM_R0 = 58; const MM_GAP = 12; const MM_CGAP = 26; const MM_TXT = 6; const MM_TOOLS = 58;
+  const MM_KMIN = 0.18; const MM_KMAX = 2.4;
+  let MM_DRAG = null; // gezdirip bırakınca parmağın altındaki dal dokunuş saymasın ({ at, x, y })
+  let MM_SEQ = 0; // haritanın her açılışı ayrı (aynı açılışta yeniden işaretlemek bir kez sayılır)
+  const mmD = (d) => Math.max(1, Math.min(6, d));
+  function mmTheme() {
+    const t = S.settings.mmTheme; if (t === 'light' || t === 'dark') return t;
+    const a = S.settings.theme; if (a === 'light' || a === 'dark') return a;
+    const h = document.documentElement.dataset.theme; if (h === 'light' || h === 'dark') return h;
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  const mmStyle = () => (S.settings.mmStyle === 'yumusak' ? 'yumusak' : 'klasik');
+  const mmColor = (ci, th) => MM_PAL[th || mmTheme()][((ci % 8) + 8) % 8];
+  function mmKind(f) { if (!f) return 'card'; if (f.bos) return 'bos'; if (isText(f)) return 'text'; return ['audio', 'video', 'pdf'].indexOf(f.type) >= 0 ? f.type : 'image'; }
+  /* dalın küçük numarası: 1, 1.2, 1.2.1 (ip ucu kısmı yeşil); bağsız kazanımda ve serbest detayda bölümün adıyla */
+  function mmNum(x) {
+    const pa = x.path || [1]; const b = x.base != null ? x.base : pa.length;
+    const pre = x.slot === 'baslik' && x.top ? 'Kazanım ' : x.slot === 'ogren' || (isDet(x.slot) && x.top) ? 'Detay ' : '';
+    const t = pre + pa.join('.');
+    if (b >= pa.length) return { t, h: ESC(t), a: t, b: '' };
+    const a = pre + pa.slice(0, b).join('.') + (b ? '.' : ''); const g = pa.slice(b).join('.');
+    return { t, h: ESC(a) + '<b class="hn">' + ESC(g) + '</b>', a, b: g };
+  }
+  /* bir kartın dalları (ağacı) */
+  function mmCardTree(c, ci) {
+    const ph = Object.assign(emptyPhotos(), c.photos || {}); const P = filePaths(ph); const mk = c.mm || {};
+    const L = {}; ['ana', 'baslik', 'ipucu', 'ekipucu', 'ogren'].forEach((k) => { L[k] = namedFiles(ph, k, P); });
+    const ans = (slot, f) => { const ak = ANS[slot]; return ak ? namedFiles(ph, ak, P).filter((y) => y.f.of === fid(f)) : []; };
+    const card = { k: 'c-' + c.id, cid: c.id, no: c.no, ci, d: 1, slot: '', f: null, x: null, kind: 'card', num: { t: 'Kart ' + c.no, h: ESC('Kart ' + c.no) }, text: c.konu || 'Kart ' + c.no, ad: '', ans: namedFiles(ph, 'cevap', P), kids: [], mk: mk._ || null, mkey: '_' };
+    const node = (x, d) => {
+      const n = { k: c.id + '-' + fid(x.f), cid: c.id, no: c.no, ci, d, slot: x.slot, f: x.f, x, kind: mmKind(x.f), num: mmNum(x), text: isText(x.f) ? String(x.f.text || '') : '', ad: fileAd(x.f), ans: ans(x.slot, x.f), kids: [], mk: mk[fid(x.f)] || null, mkey: fid(x.f) };
+      const ch = CHILD[x.slot]; if (ch) L[ch].filter((y) => !y.top && y.f.of === fid(x.f)).forEach((y) => n.kids.push(node(y, d + 1)));
+      return n;
+    };
+    L.ana.forEach((x) => card.kids.push(node(x, 2)));
+    ['baslik', 'ipucu', 'ekipucu'].forEach((k) => L[k].filter((x) => x.top).forEach((x) => card.kids.push(node(x, 2))));
+    L.ogren.forEach((x) => card.kids.push(node(x, 2)));
+    return card;
+  }
+  function mmIndex(M) { M.map = {}; const walk = (n, par) => { n.par = par; M.map[n.k] = n; n.kids.forEach((k) => walk(k, n)); }; M.cards.forEach((c) => walk(c, null)); return M; }
+  function mmDraftCard() {
+    const dr = UI.draft; if (!dr) return null;
+    const list = deckCards(dr.deckId); const i = dr.id ? list.findIndex((c) => c.id === dr.id) : -1;
+    const v = { id: 'draft', no: draftNo(), konu: dr.konu || '', photos: dr.photos, mm: (dr.id && S.cards[dr.id] && S.cards[dr.id].mm) || {} };
+    return mmCardTree(v, i >= 0 ? i : list.length);
+  }
+  const MM_CACHE = { key: '', M: null };
+  function mmModel(st) {
+    if (st.mode === 'edit') {
+      const card = mmDraftCard(); if (!card) return mmIndex({ tops: [], cards: [], center: { title: '', sub: '' } });
+      const dr = UI.draft;
+      return mmIndex({ tops: card.kids, cards: [card], edit: true, card, center: { title: (dr.konu || '').trim() || 'Konu adı', sub: 'Kart ' + card.no, ci: card.ci } });
+    }
+    const key = st.deckId + '|' + S.ver;
+    if (MM_CACHE.key === key && MM_CACHE.M) return MM_CACHE.M;
+    const dk = S.decks[st.deckId];
+    const cards = deckCards(st.deckId).map((c, i) => mmCardTree(c, i));
+    const M = mmIndex({ tops: cards, cards, center: { title: dk ? dk.name : 'Deste' } });
+    MM_CACHE.key = key; MM_CACHE.M = M; return M;
+  }
+  /* ---------- yazının ölçüsü: satırlar ekranda da PDF'te de aynı yerden kırılır ---------- */
+  let MMX = null; const MMF = {}; const MMW = new Map();
+  function mmFam() {
+    if (!MMF.ok) {
+      const cs = getComputedStyle(document.documentElement);
+      MMF.d = cs.getPropertyValue('--font-display').trim() || 'Georgia, serif'; MMF.u = cs.getPropertyValue('--font-ui').trim() || 'system-ui, sans-serif';
+      MMF.h = cs.getPropertyValue('--font-hand').trim() || 'cursive'; MMF.ok = 1;
+    }
+    return MMF;
+  }
+  const mmFont = (d) => { const F = mmFam(); return d <= 1 ? '700 16.5px ' + F.d : (d === 2 ? '700' : '500') + ' 14.5px ' + F.u; };
+  function mmWrap(text, font, width, max, indent) {
+    const key = font + '|' + width + '|' + max + '|' + (indent || 0) + '|' + text;
+    const hit = MMW.get(key); if (hit) return hit;
+    if (!MMX) MMX = document.createElement('canvas').getContext('2d');
+    const ctx = MMX; ctx.font = font; const M = (s) => ctx.measureText(s).width;
+    const lim = (i) => width - (i ? 0 : indent || 0);
+    const words = String(text || '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+    const lines = []; let cur = '';
+    words.forEach((w0) => {
+      let w = w0;
+      if (cur && M(cur + ' ' + w) <= lim(lines.length)) { cur += ' ' + w; return; }
+      if (cur) { lines.push(cur); cur = ''; }
+      while (w.length > 1 && M(w) > lim(lines.length)) { let j = w.length - 1; while (j > 1 && M(w.slice(0, j)) > lim(lines.length)) j--; lines.push(w.slice(0, j)); w = w.slice(j); }
+      cur = w;
+    });
+    if (cur || !lines.length) lines.push(cur);
+    let out = { lines, cut: false };
+    if (lines.length > max) {
+      const keep = lines.slice(0, max); let last = keep[max - 1]; const L = lim(max - 1);
+      while (last.length && M(last + '…') > L) last = last.slice(0, -1);
+      keep[max - 1] = last.replace(/\s+$/, '') + '…'; out = { lines: keep, cut: true };
+    }
+    if (MMW.size > 4000) MMW.clear();
+    MMW.set(key, out); return out;
+  }
+  /* dalın boyu: üstte küçük numara (20), altında yazı satırları ya da küçük resim (76) ya da ses (34) */
+  function mmMeasure(n) {
+    if (n.h) return;
+    const d = mmD(n.d); n.w = MM_W[d];
+    if (n.kind === 'card' || n.kind === 'text' || n.kind === 'bos' || n.ad) {
+      const txt = n.kind === 'bos' ? 'Soru yok' : n.ad || n.text || (n.kind === 'text' ? 'Yazı' : ' ');
+      const r = mmWrap(txt, mmFont(d), n.w, n.kind === 'card' ? 4 : MM_TXT, n.ad ? 20 : 0);
+      n.lines = r.lines; n.cut = r.cut; n.ch = r.lines.length * MM_LH[d];
+    } else n.ch = n.kind === 'audio' ? 34 : 76;
+    n.h = 20 + n.ch + 4;
+  }
+  /* ---------- yerleşim (yalnızca açık dallar) ---------- */
+  function mmLayout(st, M) {
+    const DX = mmStyle() === 'yumusak' ? 70 : 46; const edit = st.mode === 'edit';
+    const vkids = (n) => (edit ? n.kids : n.kids.slice(0, st.open[n.k] || 0));
+    const meas = (n) => { mmMeasure(n); n.vk = vkids(n); n.vk.forEach(meas); n.kh = n.vk.length ? n.vk.reduce((s, k) => s + k.bh, 0) + MM_GAP * (n.vk.length - 1) : 0; n.bh = Math.max(n.h + 14, n.kh); };
+    const place = (n, top) => {
+      if (n.vk.length) {
+        let y = top + (n.bh - n.kh) / 2; n.vk.forEach((k) => { place(k, y); y += k.bh + MM_GAP; });
+        n.ly = (n.vk[0].ly + n.vk[n.vk.length - 1].ly) / 2; n.ly = Math.min(Math.max(n.ly, top + n.h + 6), top + n.bh - 6);
+      } else n.ly = top + n.h + 6;
+    };
+    const tops = M.tops; const half = Math.ceil(tops.length / 2); const R = []; const Lf = [];
+    tops.forEach((n, i) => { if (!edit && i >= st.cards) return; meas(n); (i < half ? R : Lf).push(n); });
+    const stack = (list) => { const tot = list.reduce((s, c) => s + c.bh, 0) + MM_CGAP * Math.max(0, list.length - 1); let y = -tot / 2; list.forEach((c) => { place(c, y); y += c.bh + MM_CGAP; }); };
+    stack(R); stack(Lf.slice().reverse());
+    const vis = [];
+    const setX = (n, s, par) => {
+      n.s = s; n.vpar = par; n.ax = par ? par.kx + s * DX : s * (MM_R0 + 30);
+      n.tip = n.ax + s * n.w; n.kx = n.tip + s * 13; n.lx = s > 0 ? n.ax + 2 : n.ax - 2 - n.w;
+      vis.push(n); n.vk.forEach((k) => setX(k, s, n));
+    };
+    R.forEach((n) => setX(n, 1, null)); Lf.forEach((n) => setX(n, -1, null));
+    return vis;
+  }
+  /* dalın çizgileri: üst daldan gelen kurdele (incelerek) ve yazının altındaki çizgi */
+  const MM_UW = [0, 4.8, 3.4, 2.6, 2.1, 1.8, 1.6]; const MM_RA = [0, 7, 2.3, 1.7, 1.3, 1.1, 1];
+  const MM_SW = [0, 6.6, 4.8, 3.8, 3.1, 2.6, 2.2];
+  function mmGeo(n, sty) {
+    const s = n.s; const d = mmD(n.d); const r1 = (v) => Math.round(v * 10) / 10; const P = (x, y) => r1(x) + ',' + r1(y);
+    const ribbon = (p, t0, c1, c2, q, t1, a, b) => {
+      const n0 = [-t0[1], t0[0]]; const n1 = [-t1[1], t1[0]];
+      const m = (pt, nn, k) => P(pt[0] + nn[0] * k, pt[1] + nn[1] * k);
+      return 'M' + m(p, n0, a) + 'C' + m(c1, n0, a) + ' ' + m(c2, n1, b) + ' ' + m(q, n1, b) + 'L' + m(q, n1, -b) + 'C' + m(c2, n1, -b) + ' ' + m(c1, n0, -a) + ' ' + m(p, n0, -a) + 'Z';
+    };
+    const soft = sty === 'yumusak'; const hk = soft ? 0.7 : 0.55;
+    let sx; let sy; let t0; let c1;
+    if (!n.vpar) {
+      const th = Math.atan2(n.ly, n.ax); sx = MM_R0 * 0.92 * Math.cos(th); sy = MM_R0 * 0.92 * Math.sin(th); t0 = [Math.cos(th), Math.sin(th)];
+      c1 = [sx + t0[0] * (soft ? 46 : 38), sy + t0[1] * (soft ? 46 : 38)];
+    } else { sx = n.vpar.kx + s * 10; sy = n.vpar.ly; t0 = [s, 0]; c1 = [sx + s * Math.abs(n.ax - sx) * hk, sy]; }
+    const c2 = [n.ax - s * Math.abs(n.ax - sx) * hk, n.ly];
+    if (soft) {
+      const w0 = MM_SW[d]; const w1 = w0 * 0.55; const pw = n.vpar ? MM_SW[mmD(n.vpar.d)] * 0.55 : 14;
+      return { rib: ribbon([sx, sy], t0, c1, c2, [n.ax, n.ly], [s, 0], pw / 2, w0 / 2), ul: 'M' + P(n.ax, n.ly - w0 / 2) + 'L' + P(n.tip, n.ly - w1 / 2) + 'L' + P(n.tip, n.ly + w1 / 2) + 'L' + P(n.ax, n.ly + w0 / 2) + 'Z', fill: true };
+    }
+    return { rib: ribbon([sx, sy], t0, c1, c2, [n.ax, n.ly], [s, 0], MM_RA[d], MM_UW[d] / 2), ul: 'M' + P(n.ax, n.ly) + 'L' + P(n.tip, n.ly), uw: MM_UW[d], fill: false };
+  }
+  /* ---------- haritanın durumu ---------- */
+  function mmInit(mode, o) {
+    return Object.assign({ mode, cards: 0, base: 0, open: {}, flip: {}, k: 1, tx: 0, ty: 0, cam0: true, seen: {}, sid: 'm' + Date.now().toString(36) + (++MM_SEQ) + Math.random().toString(36).slice(2, 7), errs: {} }, o || {});
+  }
+  function mmSt() {
+    const top = UI.layers[UI.layers.length - 1]; if (!top) return null;
+    if (top.type === 'mm') return top.mm || null;
+    if (top.type === 'review') { const ss = UI.session; return ss && ss.map && ss.phase === 'task' ? ss.mm || null : null; }
+    if (top.type === 'card-form') { const dr = UI.draft; if (!dr || !dr.mapView) return null; if (!dr.mm) dr.mm = mmInit('edit'); return dr.mm; }
+    return null;
+  }
+  const mmCardNo = (n) => (n.cid === 'draft' ? draftNo() : S.cards[n.cid] ? S.cards[n.cid].no : n.no);
+  /* görüntüleyiciyi açan düğmenin işaretleri (kartın sayfaları arasında gezilir) */
+  function mmViewAttrs(n, f, slot) {
+    const ctx = n.cid === 'draft' ? ' data-draft="1"' : ' data-card="' + ESC(n.cid) + '"';
+    return ' data-act="view-photo" data-ph="' + ESC(phAttr(f)) + '" data-type="' + ESC(f.type || 'image') + '" data-pages="' + ESC(String(f.pages || '')) + '" data-dur="' + ESC(String(f.dur || '')) + '"'
+      + (f.thumb && f.type === 'video' ? ' data-thumb="' + ESC(phAttr(f.thumb)) + '"' : '') + ' data-no="' + ESC(String(mmCardNo(n))) + '"' + ctx + ' data-vslot="' + ESC(slot) + '"';
+  }
+  const MM_OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const MM_NO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>';
+  function mmMarkHtml(m) {
+    if (!m || !m.r) return '';
+    if (m.r === 'no') return '<span class="mm-mk mm-mk--no" role="img" aria-label="Bilemedim">' + MM_NO + '</span>';
+    return '<span class="mm-mk mm-mk--ok" role="img" aria-label="' + (m.s >= 2 ? 'Üst üste ' + m.s + ' kez bildin' : 'Bildim') + '">' + MM_OK + (m.s >= 2 ? '<b>' + m.s + '</b>' : '') + '</span>';
+  }
+  const mmMarkSig = (m) => (m && m.r ? m.r + (m.r === 'ok' && m.s >= 2 ? m.s : '') : '');
+  function mmKindText(n) {
+    const k = n.kind;
+    return k === 'card' ? 'konu' : k === 'text' ? 'yazı' : k === 'image' ? 'fotoğraf' : k === 'video' ? 'video' : k === 'audio' ? 'ses kaydı' : k === 'pdf' ? 'PDF' : 'soru yok';
+  }
+  function mmFrontHtml(n, st, cur) {
+    const edit = st.mode === 'edit'; const d = mmD(n.d); const f = n.f;
+    const num = '<span class="mm-num"><span class="mm-nm">' + n.num.h + '</span><span class="mm-mks">' + mmMarkHtml(n.mk) + '</span>' + (cur ? '<em class="mm-now">şimdi</em>' : '') + '</span>';
+    let body = '';
+    if (n.lines) {
+      const ic = n.ad && f ? String(icon(typeIcon(f.type || 'image'))) : '';
+      body = '<span class="mm-tx mm-tx--d' + Math.min(d, 3) + (n.kind === 'bos' ? ' mm-tx--bos' : '') + '">' + n.lines.map((l, i) => '<span class="mm-ln">' + (i ? '' : ic) + ESC(l) + '</span>').join('') + '</span>';
+    } else if (n.kind === 'audio') {
+      body = '<span class="mm-au"><span class="mm-au__i">' + icon('mic') + '</span><span class="mm-au__t">Ses' + (f.dur && durTxt(f.dur) ? ' · ' + ESC(durTxt(f.dur)) : '') + '</span></span>';
+    } else {
+      const src = n.kind === 'image' ? f : f.thumb;
+      body = '<span class="mm-th mm-th--' + n.kind + '">' + (src ? '<img class="mm-im" data-mmt="' + ESC(phAttr(src)) + '" data-w="240" alt="">' : '<span class="mm-th__ph">' + icon(typeIcon(f.type || 'image')) + '</span>')
+        + (n.kind === 'video' ? '<span class="mm-th__p">' + icon('play') + '</span>' : '') + (n.kind !== 'image' ? '<span class="mm-th__b">' + (n.kind === 'pdf' ? 'PDF' + (f.pages ? ' · ' + f.pages + ' s.' : '') : 'Video' + (f.dur && durTxt(f.dur) ? ' · ' + ESC(durTxt(f.dur)) : '')) + '</span>' : '') + '</span>';
+    }
+    const what = n.kind === 'card' ? n.text : n.ad ? mmKindText(n) + ', ' + n.ad : n.kind === 'text' ? n.text.slice(0, 160) : mmKindText(n);
+    const mkT = n.mk && n.mk.r ? (n.mk.r === 'no' ? ', son seferde bilemedin' : n.mk.s >= 2 ? ', üst üste ' + n.mk.s + ' kez bildin' : ', bildin') : '';
+    const aria = n.num.t + ': ' + what + mkT + (edit ? '. Cevabını eklemek ya da düzenlemek için dokun.' : '. Cevabı görmek için dokun.');
+    const viewable = f && !f.bos && (!isText(f) || n.cut);
+    const zoom = viewable && !edit ? '<button class="mm-z" type="button"' + mmViewAttrs(n, f, n.slot) + ' aria-label="' + ESC(n.num.t + ': ' + (f.type === 'audio' ? 'sesi dinle' : isText(f) ? 'yazının tamamını oku' : f.type === 'pdf' ? 'PDF\'i aç' : f.type === 'video' ? 'videoyu oynat' : 'fotoğrafı büyüt')) + '"><span>' + icon(f.type === 'audio' || f.type === 'video' ? 'play' : 'expand') + '</span></button>' : '';
+    return '<button class="mm-f" type="button" data-act="' + (edit ? 'mm-edit' : 'mm-flip') + '" data-k="' + ESC(n.k) + '" aria-label="' + ESC(aria) + '">' + num + body + '</button>' + zoom;
+  }
+  function mmAnsHtml(n, y) {
+    const f = y.f; const k = mmKind(f); const ad = fileAd(f);
+    if (k === 'bos') return '';
+    if (k === 'text') {
+      const t = String(f.text || ''); const long = t.length > 700;
+      return '<p class="mm-at">' + ESC(long ? t.slice(0, 680).replace(/\s+\S*$/, '') + '…' : t) + '</p>' + (long ? '<button class="mm-more" type="button"' + mmViewAttrs(n, f, y.slot) + '>Tamamını oku</button>' : '');
+    }
+    if (k === 'audio') return '<button class="mm-aa" type="button"' + mmViewAttrs(n, f, y.slot) + ' aria-label="' + ESC('Cevabı dinle' + (ad ? ': ' + ad : '')) + '"><span class="mm-au__i">' + icon('play') + '</span><span>' + ESC(ad || 'Ses kaydı') + (f.dur && durTxt(f.dur) ? ' · ' + ESC(durTxt(f.dur)) : '') + '</span></button>';
+    const src = k === 'image' ? f : f.thumb;
+    const lbl = k === 'pdf' ? 'PDF\'i aç' : k === 'video' ? 'Videoyu oynat' : 'Fotoğrafı büyüt';
+    return '<button class="mm-ai mm-ai--' + k + '" type="button"' + mmViewAttrs(n, f, y.slot) + ' aria-label="' + ESC(lbl + (ad ? ': ' + ad : '')) + '">' + (ad ? '<span class="mm-acap">' + ESC(ad) + '</span>' : '')
+      + (src ? '<img class="mm-im" data-mmt="' + ESC(phAttr(src)) + '" data-w="520" alt="">' : '<span class="mm-ai__ph">' + icon(typeIcon(f.type || 'image')) + '</span>')
+      + (k === 'video' ? '<span class="mm-th__p">' + icon('play') + '</span>' : '') + (k === 'pdf' ? '<span class="mm-th__b">PDF' + (f.pages ? ' · ' + f.pages + ' s.' : '') + '</span>' : '') + '</button>';
+  }
+  function mmBackHtml(n, st) {
+    const items = n.ans.map((y) => mmAnsHtml(n, y)).join('') || '<p class="mm-none">' + (n.kind === 'card' ? 'Bu kartta genel cevap yok. Alt dallarının cevaplarına bak.' : 'Bu dalın cevabı yok.') + '</p>';
+    const btns = st.mode === 'edit' ? '' : '<div class="mm-bk__b"><button class="mm-ok" type="button" data-act="mm-mark" data-k="' + ESC(n.k) + '" data-v="ok">' + MM_OK + 'Bildim</button><button class="mm-no" type="button" data-act="mm-mark" data-k="' + ESC(n.k) + '" data-v="no">' + MM_NO + 'Bilemedim</button></div>';
+    return '<button class="mm-bk__h" type="button" data-act="mm-flip" data-k="' + ESC(n.k) + '" aria-label="Soruya dön"><span>Cevap · ' + n.num.h + '</span>' + icon('flip') + '</button><div class="mm-bk__a">' + items + '</div>' + btns;
+  }
+  const mmSig = (n, st, cur) => [n.s, n.kind, n.lines ? n.lines.join('\n') : '', n.ad, n.f ? phAttr(n.f) : '', n.w, n.h, cur ? 1 : 0, st.mode, n.num.h, n.cut ? 1 : 0, n.ans.length].join('|');
+  function mmNodeHtml(n, st, cur, isNew) {
+    const fl = !!st.flip[n.k];
+    return '<div class="mm-n' + (n.s < 0 ? ' mm-n--l' : '') + (fl ? ' is-flip' : '') + (isNew ? ' mm-new' : '') + '" data-k="' + ESC(n.k) + '" data-sig="' + ESC(mmSig(n, st, cur)) + '" data-m="' + mmMarkSig(n.mk) + '" style="--c:' + mmColor(n.ci) + ';--bw:' + Math.max(n.w + 16, 236) + 'px;--dx:' + (n.s < 0 ? 12 : -12) + 'px;width:' + n.w + 'px;height:' + n.h + 'px;transform:translate(' + Math.round(n.lx * 10) / 10 + 'px,' + Math.round((n.ly - n.h) * 10) / 10 + 'px)">'
+      + '<div class="mm-nin"><div class="mm-fl"><div class="mm-fr">' + mmFrontHtml(n, st, cur) + '</div><div class="mm-bk">' + (fl ? mmBackHtml(n, st) : '') + '</div></div></div></div>';
+  }
+  function mmKnob(n, st) {
+    if (st.mode === 'edit') return CHILD[n.slot] ? { t: '+', act: 'mm-add', aria: n.num.t + ': alt dal ekle' } : null;
+    if (!n.kids.length) return null;
+    const o = st.open[n.k] || 0; const left = n.kids.length - o;
+    return { t: left ? '+' + left : '−', act: 'mm-tip', aria: n.num.t + (left ? ': sıradaki alt dalı aç (' + left + ' kapalı)' : ': alt dallarını kapat') };
+  }
+  function mmCenterHtml(st, M) {
+    const c = M.center; const tot = M.tops.length; const edit = st.mode === 'edit';
+    let ok = 0; let no = 0; Object.keys(M.map).forEach((k) => { const m = M.map[k].mk; if (m && m.r === 'ok') ok++; else if (m && m.r === 'no') no++; });
+    const open = Math.min(st.cards, tot);
+    const sub = edit ? c.sub + ' · + Ana başlık' : !tot ? 'Henüz kart yok' : open === 0 ? tot + ' kart · dokun' : open < tot ? open + ' / ' + tot + ' kart' : 'Hepsi açık';
+    const nx = !edit && open < tot ? M.tops[open] : null;
+    const aria = edit ? (c.title + ', ' + c.sub + '. Ana başlık eklemek için dokun.') : nx ? c.title + '. Sıradaki kartı aç: ' + nx.num.t + (st.mode === 'review' && nx.cid === st.cur ? ' (şimdiki kart)' : '') : c.title + '. Bütün kartlar açık.';
+    const marks = !edit && ok + no ? '<span class="mm-c__m"><span class="mm-mk mm-mk--ok">' + MM_OK + ok + '</span><span class="mm-mk mm-mk--no">' + MM_NO + no + '</span></span>' : '';
+    const col = edit ? ' style="--c:' + mmColor(c.ci || 0) + '"' : '';
+    const sig = [c.title, sub, ok, no, edit ? 1 : 0, mmTheme()].join('|');
+    return '<button class="mm-c' + (edit ? ' mm-c--card' : '') + (!edit && open === 0 && tot ? ' is-pulse' : '') + '" type="button" data-act="mm-center" data-sig="' + ESC(sig) + '" aria-label="' + ESC(aria) + '"' + col + '>' + (edit ? '<span class="mm-c__n">' + ESC(c.sub) + '</span>' : '') + '<span class="mm-c__t">' + ESC(c.title) + '</span><span class="mm-c__s">' + ESC(edit ? 'Ana başlık ekle' : sub) + '</span>' + marks + '</button>';
+  }
+  /* görünüm alanının kullanılan kısmı (alttaki düğmelerin üstü) */
+  function mmVp() { return $('#layers .layer:not(.is-leaving) .mm-vp'); }
+  function mmSize(vp) { const r = vp ? vp.getBoundingClientRect() : { width: 360, height: 520 }; return { w: Math.max(200, r.width || 360), h: Math.max(140, (r.height || 520) - MM_TOOLS) }; }
+  const mmTf = (st) => 'translate(' + Math.round(st.tx * 10) / 10 + 'px,' + Math.round(st.ty * 10) / 10 + 'px) scale(' + Math.round(st.k * 1000) / 1000 + ')';
+  function mmBox(n, st, back) {
+    let b = { x0: n.lx - 6, x1: n.lx + n.w + 6, y0: n.ly - n.h - 10, y1: n.ly + 12 };
+    const add = (q) => { b = { x0: Math.min(b.x0, q.x0), x1: Math.max(b.x1, q.x1), y0: Math.min(b.y0, q.y0), y1: Math.max(b.y1, q.y1) }; };
+    if (mmKnob(n, st)) add({ x0: n.kx - 22, x1: n.kx + 22, y0: n.ly - 22, y1: n.ly + 22 });
+    if (back) { const bw = back.offsetWidth || 236; const bh = back.offsetHeight || 160; const bx = n.s > 0 ? n.lx - 8 : n.lx + n.w + 8 - bw; add({ x0: bx - 4, x1: bx + bw + 4, y0: n.ly - n.h - 10, y1: n.ly - n.h - 6 + bh + 8 }); }
+    return b;
+  }
+  function mmShow(st, n, back) { // kamerayı yeni açılan dala götür (bağlamıyla; sığmazsa yalnızca kendisi)
+    const sz = mmSize(mmVp()); const core = mmBox(n, st, back); let ctx = core;
+    const add = (q) => { ctx = { x0: Math.min(ctx.x0, q.x0), x1: Math.max(ctx.x1, q.x1), y0: Math.min(ctx.y0, q.y0), y1: Math.max(ctx.y1, q.y1) }; };
+    if (!n.vpar) add({ x0: -64, x1: 64, y0: -64, y1: 64 }); else add(mmBox(n.vpar, st));
+    const m = 12; const k = st.k;
+    const fits = (q) => (q.x1 - q.x0) * k <= sz.w - 2 * m && (q.y1 - q.y0) * k <= sz.h - 2 * m;
+    const b = fits(ctx) ? ctx : core;
+    const fit = (lo, hi, t, V, side) => { const a = lo * k + t; const z = hi * k + t; if (z - a > V - 2 * m) return side >= 0 ? m - lo * k : V - m - hi * k; if (a < m) return t + (m - a); if (z > V - m) return t - (z - (V - m)); return t; };
+    st.tx = fit(b.x0, b.x1, st.tx, sz.w, n.s); st.ty = fit(b.y0, b.y1, st.ty, sz.h, 1);
+  }
+  function mmFitAll(st, vis, kmax) {
+    const sz = mmSize(mmVp()); let b = { x0: -64, x1: 64, y0: -64, y1: 64 };
+    vis.forEach((n) => { const q = mmBox(n, st); b = { x0: Math.min(b.x0, q.x0), x1: Math.max(b.x1, q.x1), y0: Math.min(b.y0, q.y0), y1: Math.max(b.y1, q.y1) }; });
+    const k = Math.max(MM_KMIN, Math.min(kmax || 1, (sz.w - 24) / (b.x1 - b.x0), (sz.h - 24) / (b.y1 - b.y0)));
+    st.k = k; st.tx = (sz.w - (b.x1 - b.x0) * k) / 2 - b.x0 * k; st.ty = (sz.h - (b.y1 - b.y0) * k) / 2 - b.y0 * k;
+  }
+  function mmHome(st) { const sz = mmSize(mmVp()); st.k = 1; st.tx = sz.w / 2; st.ty = sz.h / 2; }
+  function mmZoomAt(st, f, px, py) { const k = Math.max(MM_KMIN, Math.min(MM_KMAX, st.k * f)); const r = k / st.k; st.tx = px - (px - st.tx) * r; st.ty = py - (py - st.ty) * r; st.k = k; }
+  /* ---------- çizim: dallar kimliğiyle güncellenir (açılan dal belirir, ötekiler yerine kayar) ---------- */
+  function mmPaint(o) {
+    o = o || {};
+    const st = mmSt(); const vp = mmVp(); if (!st || !vp) return null;
+    const root = vp.closest('.mm'); const world = vp.querySelector('.mm-world'); const svg = world.querySelector('.mm-svg'); const box = world.querySelector('.mm-nodes');
+    const th = mmTheme(); const sty = mmStyle();
+    if (root.dataset.mt !== th || root.dataset.ms !== sty) { root.dataset.mt = th; root.dataset.ms = sty; svg.innerHTML = ''; box.innerHTML = ''; const ly = root.closest('.layer--mm'); if (ly) ly.dataset.mt = th; }
+    const M = mmModel(st); const vis = mmLayout(st, M);
+    const anim = !!o.anim && !reduced() && !st.cam0;
+    root.classList.toggle('is-anim', anim);
+    const want = {}; vis.forEach((n) => { want[n.k] = n; });
+    /* çizgiler */
+    const oldP = {}; $$('path[data-k]', svg).forEach((p) => { (oldP[p.dataset.k] = oldP[p.dataset.k] || []).push(p); });
+    let ph = '';
+    vis.forEach((n) => {
+      const g = mmGeo(n, sty); const col = mmColor(n.ci, th); const ex = oldP[n.k];
+      if (ex && ex.length === 2) { ex[0].setAttribute('d', g.rib); ex[1].setAttribute('d', g.ul); delete oldP[n.k]; return; }
+      const nw = !st.seen[n.k] && anim ? ' mm-new' : '';
+      ph += '<path class="mm-rib' + nw + '" data-k="' + ESC(n.k) + '" d="' + g.rib + '" fill="' + col + '"/>'
+        + (g.fill ? '<path class="mm-ul' + nw + '" data-k="' + ESC(n.k) + '" d="' + g.ul + '" fill="' + col + '"/>' : '<path class="mm-ul' + nw + '" data-k="' + ESC(n.k) + '" d="' + g.ul + '" stroke="' + col + '" stroke-width="' + g.uw + '" stroke-linecap="round" fill="none"/>');
+    });
+    Object.keys(oldP).forEach((k) => oldP[k].forEach((p) => p.remove()));
+    if (ph) svg.insertAdjacentHTML('beforeend', ph);
+    /* uç düğmeleri */
+    const oldK = {}; $$('.mm-k', box).forEach((e) => { oldK[e.dataset.k] = e; });
+    let kh = '';
+    vis.forEach((n) => {
+      const kb = mmKnob(n, st); const e = oldK[n.k]; if (e) delete oldK[n.k];
+      if (!kb) { if (e) e.remove(); return; }
+      const tf = 'translate(' + Math.round(n.kx * 10) / 10 + 'px,' + Math.round(n.ly * 10) / 10 + 'px)';
+      if (e) { e.style.transform = tf; e.dataset.act = kb.act; e.setAttribute('aria-label', kb.aria); const sp = e.firstElementChild; if (sp && sp.textContent !== kb.t) sp.textContent = kb.t; return; }
+      kh += '<button class="mm-k' + (!st.seen[n.k] && anim ? ' mm-new' : '') + '" type="button" data-act="' + kb.act + '" data-k="' + ESC(n.k) + '" aria-label="' + ESC(kb.aria) + '" style="--c:' + mmColor(n.ci, th) + ';transform:' + tf + '"><span>' + ESC(kb.t) + '</span></button>';
+    });
+    Object.keys(oldK).forEach((k) => oldK[k].remove());
+    if (kh) box.insertAdjacentHTML('beforeend', kh);
+    /* dallar */
+    const oldN = {}; $$('.mm-n', box).forEach((e) => { oldN[e.dataset.k] = e; });
+    let nh = '';
+    vis.forEach((n) => {
+      const cur = st.mode === 'review' && n.d === 1 && n.cid === st.cur; const e = oldN[n.k];
+      if (e && e.dataset.sig === mmSig(n, st, cur)) {
+        delete oldN[n.k];
+        e.style.transform = 'translate(' + Math.round(n.lx * 10) / 10 + 'px,' + Math.round((n.ly - n.h) * 10) / 10 + 'px)';
+        const ms = mmMarkSig(n.mk); if (e.dataset.m !== ms) { e.dataset.m = ms; const mk = e.querySelector('.mm-mks'); if (mk) mk.innerHTML = mmMarkHtml(n.mk); const fb = e.querySelector('.mm-f'); if (fb) fb.outerHTML = mmFrontHtml(n, st, cur).replace(/<button class="mm-z"[\s\S]*$/, ''); }
+        const fl = !!st.flip[n.k];
+        if (fl !== e.classList.contains('is-flip')) { const bk = e.querySelector('.mm-bk'); if (fl && bk) bk.innerHTML = mmBackHtml(n, st); e.classList.toggle('is-flip', fl); }
+        return;
+      }
+      if (e) { e.remove(); delete oldN[n.k]; }
+      nh += mmNodeHtml(n, st, cur, !st.seen[n.k] && anim);
+    });
+    Object.keys(oldN).forEach((k) => oldN[k].remove());
+    if (nh) box.insertAdjacentHTML('beforeend', nh);
+    /* merkez */
+    const ch = mmCenterHtml(st, M); const ce = box.querySelector('.mm-c');
+    if (!ce) box.insertAdjacentHTML('beforeend', ch); else if (ce.dataset.sig !== (ch.match(/data-sig="([^"]*)"/) || [])[1]) ce.outerHTML = ch;
+    const fresh = vis.some((n) => !st.seen[n.k]);
+    vis.forEach((n) => { st.seen[n.k] = 1; });
+    /* kamera */
+    if (st.cam0) {
+      st.cam0 = false;
+      if (st.mode === 'edit' || (st.mode === 'review' && vis.length)) { mmFitAll(st, vis, 1); if (st.mode === 'review' && st.k < 0.5) { const sz = mmSize(vp); st.k = 0.5; st.tx = sz.w / 2; st.ty = sz.h / 2; } } else mmHome(st);
+    } else if (o.show) { const n = want[o.show]; if (n) mmShow(st, n, o.back ? box.querySelector('.mm-n[data-k="' + o.show + '"] .mm-bk') : null); }
+    else if (o.fit || (st.mode === 'edit' && fresh)) mmFitAll(st, vis, 1); // kart formunda yeni dal eklenince hepsi görünsün
+    world.style.transform = mmTf(st);
+    mmLoadImgs(world);
+    return { M, vis };
+  }
+  function mmRefresh() { if (mmVp() && mmSt()) mmPaint({ anim: false }); }
+  /* küçük resimler: haritada büyük fotoğraf belleği doldurmasın diye küçültülmüş kopyası (bir kez yapılır, saklanır) */
+  const MMT = new Map();
+  function mmThumb(src, ref, w) {
+    const key = src + '|' + ref + '|' + w; if (MMT.has(key)) return MMT.get(key);
+    const pr = (async () => {
+      const url = await St.fileUrl({ src, ref }); if (!url) return '';
+      const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+      const k = Math.min(1, w / (im.naturalWidth || w)); if (k > 0.85) return url;
+      const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(im.naturalWidth * k)); cv.height = Math.max(1, Math.round(im.naturalHeight * k));
+      cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+      const b = await new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.86));
+      return b ? URL.createObjectURL(b) : url;
+    })().catch(() => '');
+    MMT.set(key, pr); return pr;
+  }
+  function mmLoadImgs(root) {
+    const imgs = $$('img.mm-im', root).filter((i) => !i.getAttribute('src') && !i.dataset.busy); let i = 0;
+    const one = async () => {
+      while (i < imgs.length) {
+        const img = imgs[i++]; img.dataset.busy = '1';
+        const p = String(img.dataset.mmt || '').split('|'); const u = await mmThumb(p[0], p.slice(1).join('|'), +img.dataset.w || 240);
+        if (!img.isConnected) continue;
+        if (u) { const nd = img.closest('.mm-n.is-flip'); if (nd) img.addEventListener('load', () => mmFocus(nd.dataset.k), { once: true }); img.src = u; }
+        else { const s = document.createElement('span'); s.className = 'mm-miss'; s.textContent = p[0] === 'local' || p[0] === 'mem' ? 'Bu cihazda yok' : 'Bulunamadı'; img.replaceWith(s); }
+      }
+    };
+    one(); one();
+  }
+  /* arka yüzdeki resim yüklenince boyu değişir: kamera cevabın tamamını (Bildim / Bilemedim dahil) gösterecek kadar kayar */
+  function mmFocus(k) {
+    const st = mmSt(); const vp = mmVp(); if (!st || !vp || !st.flip[k]) return;
+    const n = mmModel(st).map[k]; const bk = vp.querySelector('.mm-n[data-k="' + k + '"] .mm-bk'); if (!n || n.lx == null || !bk) return;
+    mmShow(st, n, bk); vp.closest('.mm').classList.toggle('is-anim', !reduced()); vp.querySelector('.mm-world').style.transform = mmTf(st);
+  }
+  /* ---------- dokunuşlar: tek parmakla gezdir, iki parmakla büyüt; bilgisayarda tekerlekle ---------- */
+  function mmBind(vp) {
+    if (!vp || vp._mmb) return; vp._mmb = 1;
+    const pts = new Map(); let g = null;
+    const apply = () => { const st = mmSt(); const w = vp.querySelector('.mm-world'); if (!st || !w) return; vp.closest('.mm').classList.remove('is-anim'); w.style.transform = mmTf(st); };
+    const two = () => { const q = Array.from(pts.values()); return { d: Math.hypot(q[0].x - q[1].x, q[0].y - q[1].y) || 1, x: (q[0].x + q[1].x) / 2, y: (q[0].y + q[1].y) / 2 }; };
+    vp.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      const st = mmSt(); if (!st) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 1) g = { x: e.clientX, y: e.clientY, tx: st.tx, ty: st.ty, moved: false };
+      else if (pts.size === 2) { const r = vp.getBoundingClientRect(); const t = two(); g = { pinch: true, d: t.d, k: st.k, mx: t.x - r.left, my: t.y - r.top, tx: st.tx, ty: st.ty, moved: true }; }
+    });
+    vp.addEventListener('pointermove', (e) => {
+      if (!pts.has(e.pointerId) || !g) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); const st = mmSt(); if (!st) return;
+      if (g.pinch && pts.size >= 2) {
+        const r = vp.getBoundingClientRect(); const t = two(); const k = Math.max(MM_KMIN, Math.min(MM_KMAX, g.k * t.d / g.d));
+        const cx = (g.mx - g.tx) / g.k; const cy = (g.my - g.ty) / g.k; st.k = k; st.tx = t.x - r.left - cx * k; st.ty = t.y - r.top - cy * k; apply(); return;
+      }
+      if (!g.pinch) {
+        const dx = e.clientX - g.x; const dy = e.clientY - g.y;
+        if (!g.moved && Math.hypot(dx, dy) < 8) return;
+        if (!g.moved) { g.moved = true; try { vp.setPointerCapture(e.pointerId); } catch (x) { /* */ } }
+        st.tx = g.tx + dx; st.ty = g.ty + dy; apply();
+      }
+    });
+    const up = (e) => {
+      if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId);
+      if (g && g.moved) MM_DRAG = { at: Date.now(), x: e.clientX, y: e.clientY };
+      if (pts.size === 1 && g && g.pinch) { const q = Array.from(pts.values())[0]; const st = mmSt(); g = st ? { x: q.x, y: q.y, tx: st.tx, ty: st.ty, moved: true } : null; }
+      else if (!pts.size) g = null;
+    };
+    vp.addEventListener('pointerup', up); vp.addEventListener('pointercancel', up);
+    vp.addEventListener('wheel', (e) => {
+      const st = mmSt(); if (!st) return; e.preventDefault();
+      const r = vp.getBoundingClientRect(); mmZoomAt(st, Math.exp(-e.deltaY / (e.ctrlKey ? 120 : 360)), e.clientX - r.left, e.clientY - r.top); apply();
+    }, { passive: false });
+  }
+  function mmMount(ly) {
+    const vp = ly.querySelector('.mm-vp'); if (!vp) return;
+    mmBind(vp); mmPaint({ anim: false });
+    if (!MMF.fonts && document.fonts && document.fonts.ready) { MMF.fonts = 1; document.fonts.ready.then(() => { MMW.clear(); MMF.ok = 0; MM_CACHE.key = ''; const st = mmSt(); if (st) { mmRelayout(st); mmRefresh(); } }); }
+  }
+  function mmRelayout(st) { const M = st && mmModel(st); if (M) Object.keys(M.map).forEach((k) => { M.map[k].h = 0; }); }
+  /* ---------- sahne (deste, tekrar ve kart formu ortak) ---------- */
+  function mmStage(st, extra) {
+    const edit = st.mode === 'edit';
+    const tools = '<div class="mm-tools">' + (edit ? '' : '<button class="mm-tb" type="button" data-act="mm-all">Hepsini aç</button><button class="mm-tb" type="button" data-act="mm-close">Kapat</button>')
+      + '<button class="mm-tb" type="button" data-act="mm-fit" aria-label="Haritayı ekrana sığdır">' + icon('fit') + 'Sığdır</button><span class="mm-tools__sp"></span>'
+      + '<button class="mm-tb mm-tb--i" type="button" data-act="mm-zout" aria-label="Uzaklaştır">' + icon('minus') + '</button><button class="mm-tb mm-tb--i" type="button" data-act="mm-zin" aria-label="Yakınlaştır">' + icon('plus') + '</button></div>';
+    return raw('<div class="mm' + (extra ? ' ' + extra : '') + '" data-mt="' + mmTheme() + '" data-ms="' + mmStyle() + '" data-mode="' + st.mode + '"><div class="mm-vp" role="group" aria-label="Zihin haritası. Parmağınla gezdir, iki parmakla büyüt."><div class="mm-world"><svg class="mm-svg" aria-hidden="true"></svg><div class="mm-nodes"></div></div>' + tools + '</div></div>');
+  }
+  const MM_HINT = '<b>Önce hatırla, sonra dokun.</b><span>Dalın ucu: alt dal · Yazısı: cevap</span>';
+  /* destenin haritası (deste sayfasından) */
+  function mmLayer(ly) {
+    const dk = S.decks[ly.deckId]; if (!dk) return '';
+    if (!ly.mm) ly.mm = mmInit('deck', { deckId: dk.id });
+    return html`<section class="layer layer--mm" data-mt="${mmTheme()}" role="dialog" aria-modal="true" aria-label="${dk.name + ' · Zihin haritası'}">
+      <div class="layer__bar"><button class="iconbtn" type="button" data-act="pop" aria-label="Geri">${icon('back')}</button><div class="mm-title"><h2>${dk.name}</h2><span>Zihin haritası</span></div><button class="iconbtn" type="button" data-act="mm-look" aria-label="Haritanın görünümü">${icon('palette')}</button></div>
+      <div class="mm-hint">${raw(MM_HINT)}</div>
+      <div class="layer__body mm-body">${mmStage(ly.mm, 'mm--full')}</div></section>`;
+  }
+  /* tekrar ekranında Zihin Haritası Modu: o anki karta kadarki kartlar açık; altta Hatırladım / Hatırlamadım */
+  const mmRep = (t, ss) => t.kind === 'card' && !!E.STEPS[t.group] && ss.mode === 'normal'; // Zernûcî: günde birkaç anlatım
+  const mmGrade = (t, ss) => (t.kind === 'h24' || t.kind === 'whole' || (t.kind === 'card' && ss.mode !== 'free' && !mmRep(t, ss)));
+  function mmErrAddrs() {
+    const ss = UI.session; const st = ss && ss.mm; if (!st || ss.phase !== 'task') return [];
+    const e = st.errs[taskOf(ss).cardId] || {}; const out = [];
+    Object.keys(e).forEach((k) => { const a = e[k]; if (a && out.indexOf(a) < 0) out.push(a); });
+    return out.sort((a, b) => cmpPath(a.split('.').map(Number), b.split('.').map(Number)));
+  }
+  function mmErrNote(c) {
+    const a = mmErrAddrs();
+    return a.length ? html`<p class="mm-errs" id="mm-errs">${raw(MM_NO)}<span>${a.length === 1 ? 'Çarpı koyduğun dal' : 'Çarpı koyduğun ' + a.length + ' dal'} hata adresi olur: <b>${a.map((x) => c.no + '.' + x).join(', ')}</b></span></p>` : html`<p class="mm-errs" id="mm-errs" hidden></p>`;
+  }
+  function mmReviewLayer(ss, t, c, dk, o) {
+    const key = ss.i + ':' + ss.reps.length + ':' + c.id;
+    if (!ss.mm || ss.mm.key !== key) {
+      const list = deckCards(c.deckId); const idx = Math.max(0, list.findIndex((x) => x.id === c.id));
+      ss.mm = mmInit('review', { deckId: c.deckId, cards: idx, base: idx, cur: c.id, key });
+    }
+    let acts = o.actions;
+    if (mmGrade(t, ss)) acts = html`${mmErrNote(c)}<div class="actions actions--2"><button class="btn btn--ok" type="button" data-act="mm-r-ok">${icon('check')} Hatırladım</button><button class="btn btn--secondary" type="button" data-act="mm-r-fail">Hatırlamadım</button></div>`;
+    else if (mmRep(t, ss)) acts = html`${mmErrNote(c)}<div class="actions actions--2"><button class="btn btn--ok" type="button" data-act="mm-r-ok">${icon('check')} Hatasız</button><button class="btn btn--secondary" type="button" data-act="mm-r-fail">Hata var</button></div>`;
+    return html`<section class="layer layer--mm layer--mmr" data-mt="${mmTheme()}" role="dialog" aria-modal="true" aria-label="${(dk ? dk.name : 'Tekrar') + ' · Zihin haritası'}">
+      <div class="layer__bar"><button class="iconbtn" type="button" data-act="end-session" aria-label="Kapat">${icon('close')}</button><div class="mm-title"><h2>${dk ? dk.name : 'Tekrar'}</h2><span>Kart ${c.no} · ${o.label}</span></div><span class="pill tnum">${o.pos} / ${o.total}</span></div>
+      <div class="progress" aria-hidden="true"><i style="width:${Math.round((o.pos - 1) / o.total * 100)}%"></i></div>
+      <div class="mm-hint mm-hint--r"><span class="mm-hint__t">${raw(MM_HINT)}</span><button class="btn btn--secondary btn--sm" type="button" data-act="mm-review-off">${icon('flip')} Kart modu</button></div>
+      <div class="layer__body mm-body">${mmStage(ss.mm)}</div>
+      <div class="layer__foot"><div>${o.footTop}${o.repHint}${acts}${o.hardLink}</div></div></section>`;
+  }
+  /* kart formunda: haritayla kart oluşturma (veri normal kartla aynı) */
+  function mmEditBlock() {
+    const st = mmSt(); if (!st) return '';
+    return html`<section class="mmed" aria-label="Kartın zihin haritası">
+      <div class="mmed__bar"><span class="mmed__t">${icon('mmap')} Zihin haritasıyla</span><button class="linkbtn" type="button" data-act="mm-look">Görünüm</button><button class="linkbtn" type="button" data-act="mm-view">Kart görünümü</button></div>
+      <div class="mmed__stage">${mmStage(st)}</div>
+      <div class="row-actions mmed__acts"><button class="btn btn--secondary btn--sm" type="button" data-act="mm-add-ana">${icon('plus')} Ana başlık</button><button class="btn btn--secondary btn--sm" type="button" data-act="mm-add-det">${icon('plus')} Detay</button><button class="btn btn--secondary btn--sm" type="button" data-act="mm-add-cevap">${icon('plus')} Genel cevap</button></div>
+      <p class="tip">${icon('info')}<span>Dalın ucundaki <b>+</b> alt dal ekler: dosya1 → dosya1.1 → dosya1.1.1. Dalın yazısına dokun: cevabını ekle, kısa ad ver, numarasını değiştir ya da sil.</span></p></section>`;
+  }
+  /* işaret: Bildim / Bilemedim (kartın kaydında; tekrar ekranında o anki kartın hataları adres olur) */
+  function mmMark(st, n, v) {
+    if (!n || n.cid === 'draft') return;
+    const c0 = S.cards[n.cid]; if (!c0) return;
+    const c = clone(c0); const mm = c.mm = c.mm || {}; const r = Object.assign({ s: 0 }, mm[n.mkey] || {});
+    if (r.t !== st.sid) r.p = r.s || 0;
+    const base = r.p || 0;
+    if (v === 'ok') { r.s = base + 1; r.r = 'ok'; } else { r.s = 0; r.r = 'no'; }
+    r.t = st.sid; r.d = today(); mm[n.mkey] = r;
+    saveCard(c);
+    if (st.mode === 'review' && n.cid === st.cur && n.x) {
+      const e = st.errs[n.cid] = st.errs[n.cid] || {};
+      if (v === 'no') e[n.k] = n.x.path.slice(0, 3).join('.'); else delete e[n.k];
+    }
+    track(v === 'ok' ? 'haritaBildim' : 'haritaBilemedim');
+  }
+  function mmNodeOf(el) { const st = mmSt(); const M = st && mmModel(st); return { st, M, n: M && el && el.dataset ? M.map[el.dataset.k] : null }; }
+  /* kart formunda dala alt dal, cevap ekleme: normal kart oluşturmadaki pencereler (bağlanacağı dosya seçili gelir) */
+  function mmAddKid(n) {
+    const dr = UI.draft; if (!dr || !n || !n.f) return;
+    const ch = CHILD[n.slot]; if (!ch) return; dr.hof = dr.hof || {}; const id = fid(n.f);
+    if (ch === 'baslik') { dr.hof.baslik = id; openSheet({ type: 'photos', slot: 'baslik', autofocus: false }); return; }
+    if (ch === 'ipucu') { detSetOf(id); openSheet({ type: 'photos', slot: 'ogren', autofocus: false }); return; }
+    dr.hof.ekipucu = id; openSheet({ type: 'photos', slot: 'ekipucu', autofocus: false });
+    setTimeout(() => { const s = $('#sheet .hint-sec[data-slot="ekipucu"]'); if (s) s.scrollIntoView({ block: 'start' }); }, 120);
+  }
+  function mmAddAns(n) {
+    const dr = UI.draft; if (!dr || !n) return; dr.hof = dr.hof || {};
+    if (!n.f) { openSheet({ type: 'photos', slot: 'cevap', autofocus: false }); return; }
+    if (isDet(n.slot)) { dr.hof.cdet = fid(n.f); openSheet({ type: 'photos', slot: 'cogren', autofocus: false }); return; }
+    const ak = ANS[n.slot]; if (!ak) return; dr.hof[ak] = fid(n.f); openSheet({ type: 'photos', slot: ak, autofocus: false });
+  }
+  function mmNodeSheet(sh) {
+    const st = mmSt(); const M = st && mmModel(st); const n = M && M.map[sh.k];
+    if (!n || !n.f) return html`<h2>Dal bulunamadı</h2><button class="btn btn--secondary" type="button" data-act="close-sheet">Kapat</button>`;
+    const ch = CHILD[n.slot]; const nA = n.ans.length;
+    const kidName = ch ? nextFileName({ file: 'photo', slot: ch, of: fid(n.f) }, true) : '';
+    const what = n.kind === 'text' ? n.text.slice(0, 90) + (n.text.length > 90 ? '…' : '') : n.ad || mmKindText(n);
+    return html`<h2 class="hstack">${raw('<span class="mm-shnum" style="--c:' + mmColor(n.ci) + '">' + n.num.h + '</span>')}<span>${SLOT_NAMES[n.slot]}</span></h2><p class="mm-shwhat">${what}</p>
+      <div class="mm-menu">
+        <button class="btn btn--primary" type="button" data-act="mm-ans" data-k="${n.k}">${icon('flip')} ${nA ? 'Cevapları (' + nA + ')' : 'Cevabını ekle'}</button>
+        ${ch ? html`<button class="btn btn--secondary" type="button" data-act="mm-add" data-k="${n.k}">${icon('plus')} Alt dal ekle · ${kidName}</button>` : ''}
+        ${canAd(n.f) ? html`<button class="btn btn--secondary" type="button" data-act="mm-ad" data-k="${n.k}">${icon('edit')} ${n.ad ? 'Kısa adını değiştir' : 'Kısa ad ver'}</button>` : ''}
+        <button class="btn btn--secondary" type="button" data-act="mm-num" data-k="${n.k}">${icon('edit')} Numarasını değiştir</button>
+        ${n.f.bos ? '' : html`<button class="btn btn--secondary" type="button"${raw(mmViewAttrs(n, n.f, n.slot))}>${icon('eye')} Görüntüle</button>`}
+        <button class="btn btn--quiet" type="button" data-act="mm-del" data-k="${n.k}">${icon('trash')} Sil</button>
+      </div>
+      <button class="btn btn--ghost" type="button" data-act="close-sheet">Kapat</button>`;
+  }
+  function mmLookSheet() {
+    const sty = mmStyle(); const t = S.settings.mmTheme === 'light' || S.settings.mmTheme === 'dark' ? S.settings.mmTheme : 'auto';
+    const seg = (k, v, l, cur) => html`<button type="button" data-act="mm-set" data-k="${k}" data-v="${v}" aria-pressed="${cur === v ? 'true' : 'false'}">${l}</button>`;
+    return html`<h2 class="hstack">${icon('palette')} Haritanın görünümü</h2>
+      <div class="field"><span class="lbl">Çizim</span><div class="seg" role="group" aria-label="Çizim">${seg('mmStyle', 'klasik', 'Klasik', sty)}${seg('mmStyle', 'yumusak', 'Yumuşak', sty)}</div>
+        <small class="field-note">${sty === 'yumusak' ? 'Yumuşak: dallar belirgin, geçişler uzun ve incelerek akar.' : 'Klasik: her dal kendi çizgisinde, kısa geçişler.'}</small></div>
+      <div class="field"><span class="lbl">Renk</span><div class="seg" role="group" aria-label="Renk">${seg('mmTheme', 'auto', 'Uygulamaya göre', t)}${seg('mmTheme', 'light', 'Açık', t)}${seg('mmTheme', 'dark', 'Gece', t)}</div>
+        <small class="field-note">${t === 'auto' ? 'Uygulamanın teması ' + (mmTheme() === 'dark' ? 'koyu: harita gece renginde.' : 'açık: harita açık renkte.') : t === 'dark' ? 'Gece: koyu zemin, parlak dallar; göz yormaz.' : 'Açık: kâğıt rengi zemin.'}</small></div>
+      <button class="btn btn--primary btn--wide" type="button" data-act="close-sheet">Tamam</button>`;
+  }
+  /* haritanın düğmeleri */
+  const MM_ACTS = {
+    'mm-open'(el) { const dk = S.decks[el.dataset.id]; if (!dk) return; if (!deckCards(dk.id).length) { toast('Destede kart yok. Önce kart ekle.'); return; } track('harita'); pushLayer({ type: 'mm', deckId: dk.id, mm: mmInit('deck', { deckId: dk.id }) }); },
+    'mm-center'() {
+      const st = mmSt(); if (!st) return;
+      if (st.mode === 'edit') { MM_ACTS['mm-add-ana'](); return; }
+      const M = mmModel(st); if (st.cards >= M.tops.length) { toast('Bütün kartlar açık.'); return; }
+      const n = M.tops[st.cards]; st.cards++; mmPaint({ anim: true, show: n.k });
+    },
+    'mm-tip'(el) {
+      const { st, n } = mmNodeOf(el); if (!st || !n) return;
+      const o = st.open[n.k] || 0;
+      if (o < n.kids.length) { const kid = n.kids[o]; st.open[n.k] = o + 1; mmPaint({ anim: true, show: kid.k }); return; }
+      const gone = (m) => m.kids.forEach((k) => { delete st.open[k.k]; delete st.flip[k.k]; gone(k); });
+      gone(n); st.open[n.k] = 0; mmPaint({ anim: true, show: n.k });
+    },
+    'mm-flip'(el) {
+      const { st, n } = mmNodeOf(el); if (!st || !n) return;
+      const on = !st.flip[n.k]; if (on) st.flip[n.k] = 1; else delete st.flip[n.k];
+      mmPaint({ anim: true, show: n.k, back: on });
+      if (on) { track('haritaCevap'); setTimeout(() => { const b = $('#layers .mm-n[data-k="' + n.k + '"] .mm-bk__h'); if (b) try { b.focus({ preventScroll: true }); } catch (e) { /* */ } }, 80); }
+    },
+    'mm-mark'(el) {
+      const { st, n } = mmNodeOf(el); if (!st || !n) return;
+      mmMark(st, n, el.dataset.v); delete st.flip[n.k];
+      mmPaint({ anim: true, show: n.k });
+      const note = $('#mm-errs'); const ss = UI.session; if (note && ss && ss.phase === 'task') { const c = S.cards[taskOf(ss).cardId]; if (c) note.outerHTML = String(mmErrNote(c)); }
+      const f = $('#layers .mm-n[data-k="' + n.k + '"] .mm-f'); if (f) try { f.focus({ preventScroll: true }); } catch (e) { /* */ }
+    },
+    'mm-all'() {
+      const st = mmSt(); if (!st) return; const M = mmModel(st);
+      st.cards = M.tops.length; Object.keys(M.map).forEach((k) => { const n = M.map[k]; if (n.kids.length) st.open[k] = n.kids.length; });
+      track('haritaHepsi'); mmPaint({ anim: true, fit: true });
+    },
+    'mm-close'() { const st = mmSt(); if (!st) return; st.cards = st.base || 0; st.open = {}; st.flip = {}; st.errs = st.errs || {}; mmHome(st); mmPaint({ anim: true }); },
+    'mm-fit'() { const st = mmSt(); if (st) mmPaint({ anim: true, fit: true }); },
+    'mm-zin'() { const st = mmSt(); const sz = mmSize(mmVp()); if (!st) return; mmZoomAt(st, 1.25, sz.w / 2, sz.h / 2); mmPaint({ anim: true }); },
+    'mm-zout'() { const st = mmSt(); const sz = mmSize(mmVp()); if (!st) return; mmZoomAt(st, 0.8, sz.w / 2, sz.h / 2); mmPaint({ anim: true }); },
+    'mm-look'() { openSheet({ type: 'mm-look', autofocus: false }); },
+    'mm-set'(el) {
+      const k = el.dataset.k; const v = el.dataset.v; if (k !== 'mmStyle' && k !== 'mmTheme') return;
+      if (k === 'mmTheme' && v === 'auto') delete S.settings.mmTheme; else S.settings[k] = v;
+      saveSettings(); MMW.clear(); const st = mmSt(); if (st) mmRelayout(st); renderLayers();
+    },
+    'mm-review-on'() { const ss = UI.session; if (!ss || ss.phase !== 'task') return; ss.map = true; track('haritaTekrar'); renderLayers(); }, // aynı işte haritaya dönünce işaretler ve açık dallar durur
+    'mm-review-off'() { const ss = UI.session; if (!ss) return; ss.map = false; renderLayers(); },
+    'mm-r-ok'() {
+      const ss = UI.session; if (!ss || ss.phase !== 'task') return; const t = taskOf(ss); const a = mmErrAddrs();
+      if (t.kind === 'h24') { if (a.length) h24Result(false, a); else h24Result(true, []); return; }
+      if (t.kind === 'whole') { if (a.length) wholeAgain(a); else recover(); return; }
+      if (mmRep(t, ss)) { addRep(!a.length, a); return; }
+      if (a.length) cardResult('err', a); else cardResult('ok', []);
+    },
+    'mm-r-fail'() {
+      const ss = UI.session; if (!ss || ss.phase !== 'task') return; const t = taskOf(ss);
+      if (mmRep(t, ss)) { const a = mmErrAddrs(); if (a.length) addRep(false, a); else toast('Hatalı dalı işaretle: dalın yazısına dokun, sonra Bilemedim.'); return; }
+      if (t.kind === 'h24') { h24Result(false, []); return; }
+      if (t.kind === 'whole') { wholeAgain([]); return; }
+      cardResult('fail', []);
+    },
+    'mm-view'() {
+      const dr = UI.draft; if (!dr) return; dr.mapView = !dr.mapView; if (dr.mapView) { dr.mm = mmInit('edit'); track('haritaForm'); }
+      renderLayers();
+    },
+    'mm-edit'(el) { const { n } = mmNodeOf(el); if (!n || !n.f) return; openSheet({ type: 'mm-node', k: n.k, autofocus: false }); },
+    'mm-add'(el) { const { n } = mmNodeOf(el); if (n) mmAddKid(n); },
+    'mm-ans'(el) { const { n } = mmNodeOf(el); if (n) mmAddAns(n); },
+    'mm-ad'(el) {
+      const { n } = mmNodeOf(el); if (!n || !n.f) return;
+      A['file-rename']({ dataset: { slot: n.slot, fid: fid(n.f), focus: 'ad' } });
+      setTimeout(() => { const i = $('#fad-in'); if (i) try { i.focus(); } catch (e) { /* */ } }, 90);
+    },
+    'mm-num'(el) { const { n } = mmNodeOf(el); if (n && n.f) A['file-rename']({ dataset: { slot: n.slot, fid: fid(n.f) } }); },
+    'mm-del'(el) { const { n } = mmNodeOf(el); const dr = UI.draft; if (!n || !n.f || !dr) return; const f = (dr.photos[n.slot] || []).find((x) => fid(x) === fid(n.f)); closeSheet(); if (f) draftDelete(n.slot, f); },
+    'mm-add-ana'() { openSheet({ type: 'photos', slot: 'ana', autofocus: false }); },
+    'mm-add-det'() { const dr = UI.draft; if (!dr) return; detSetOf(''); openSheet({ type: 'photos', slot: 'ogren', autofocus: false }); },
+    'mm-add-cevap'() { openSheet({ type: 'photos', slot: 'cevap', autofocus: false }); },
+  };
+
+  /* =========================================================
+     PDF (0.43): deste sayfasında "Zihin haritası PDF" ve "Kartlar PDF" (ayrı ayrı hazırlanır)
+     Sayfalar tuvale çizilir, PDF'e resim olarak konur: Türkçe harfler, fotoğraflar ve çizgiler ekrandaki gibi. Yazılı sayfalar
+     kayıpsız sıkıştırılır (FlateDecode), fotoğraflı sayfalar JPEG. Harita tek büyük sayfa: bütün dallar açık, sorular dallarda
+     (cevaplar Kartlar PDF'inde); telefonun belleği yetsin diye parça parça çizilir. Kartlar A4: solda soru, sağda cevabı.
+     Ses kaydı kâğıtta çalınamaz: adı ve süresi yazar; videonun ve PDF'in ilk karesi görünür.
+     ========================================================= */
+  const PDF_ENC = new TextEncoder();
+  const PDF_INK = '#2a2318'; const PDF_INK2 = '#5d503c'; const PDF_RULE = '#d9ceb6'; const PDF_GOLD = '#7f5c14'; const PDF_HN = '#1d6a36';
+  async function pdfDeflate(u8) {
+    if (!window.CompressionStream) return null;
+    try { const st = new Blob([u8]).stream().pipeThrough(new CompressionStream('deflate')); return new Uint8Array(await new Response(st).arrayBuffer()); } catch (e) { return null; }
+  }
+  /* tuvalin görüntüsü: fotoğraf yoksa kayıpsız, varsa JPEG */
+  async function pdfImage(cv, photo) {
+    if (!photo) {
+      const g = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; const rgb = new Uint8Array(cv.width * cv.height * 3);
+      for (let i = 0, j = 0; i < g.length; i += 4, j += 3) { rgb[j] = g[i]; rgb[j + 1] = g[i + 1]; rgb[j + 2] = g[i + 2]; }
+      const z = await pdfDeflate(rgb); if (z) return { data: z, pw: cv.width, ph: cv.height, filter: 'FlateDecode' };
+    }
+    const b = await new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.9)); if (!b) throw new Error('jpeg');
+    return { data: new Uint8Array(await b.arrayBuffer()), pw: cv.width, ph: cv.height, filter: 'DCTDecode' };
+  }
+  const pdfHex16 = (s) => { let h = 'FEFF'; const t = String(s || ''); for (let i = 0; i < t.length; i++) h += t.charCodeAt(i).toString(16).padStart(4, '0'); return '<' + h.toUpperCase() + '>'; };
+  /* pages: [{ w, h (pt), imgs: [{ x, y, w, h (pt; sol alttan), data, pw, ph (piksel), filter }] }] */
+  function pdfBuild(pages, title) {
+    const parts = []; let pos = 0; const offs = [];
+    const add = (x) => { const b = typeof x === 'string' ? PDF_ENC.encode(x) : x; parts.push(b); pos += b.length; };
+    const obj = (n, body, stream) => { offs[n] = pos; add(n + ' 0 obj\n' + body); if (stream) { add('\nstream\n'); add(stream); add('\nendstream'); } add('\nendobj\n'); };
+    let next = 4; const plan = pages.map((pg) => ({ im: pg.imgs.map(() => next++), ct: next++, po: next++ }));
+    add(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34, 0x0a, 0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]));
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2, '<< /Type /Pages /Kids [' + plan.map((p) => p.po + ' 0 R').join(' ') + '] /Count ' + pages.length + ' >>');
+    const d = new Date(nowMs()); const z2 = (v) => String(v).padStart(2, '0');
+    obj(3, '<< /Title ' + pdfHex16(title) + ' /Creator (Bilgi Odasi) /Producer (SRA Atolye) /CreationDate (D:' + d.getFullYear() + z2(d.getMonth() + 1) + z2(d.getDate()) + z2(d.getHours()) + z2(d.getMinutes()) + z2(d.getSeconds()) + ') >>');
+    const f = (v) => String(Math.round(v * 100) / 100);
+    pages.forEach((pg, i) => {
+      const pl = plan[i]; let cs = '';
+      pg.imgs.forEach((im, j) => {
+        obj(pl.im[j], '<< /Type /XObject /Subtype /Image /Width ' + im.pw + ' /Height ' + im.ph + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /' + im.filter + ' /Length ' + im.data.length + ' >>', im.data);
+        cs += 'q ' + f(im.w) + ' 0 0 ' + f(im.h) + ' ' + f(im.x) + ' ' + f(im.y) + ' cm /Im' + j + ' Do Q\n';
+      });
+      const cb = PDF_ENC.encode(cs);
+      obj(pl.ct, '<< /Length ' + cb.length + ' >>', cb);
+      obj(pl.po, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + f(pg.w) + ' ' + f(pg.h) + '] /Resources << /XObject << ' + pg.imgs.map((im, j) => '/Im' + j + ' ' + pl.im[j] + ' 0 R').join(' ') + ' >> >> /Contents ' + pl.ct + ' 0 R >>');
+    });
+    const xref = pos; let x = 'xref\n0 ' + next + '\n0000000000 65535 f \n';
+    for (let k = 1; k < next; k++) x += String(offs[k]).padStart(10, '0') + ' 00000 n \n';
+    add(x + 'trailer\n<< /Size ' + next + ' /Root 1 0 R /Info 3 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+  async function pdfFonts() {
+    const F = mmFam(); const list = ['700 30px ' + F.d, '500 26px ' + F.u, '700 26px ' + F.u, '700 30px ' + F.h];
+    if (document.fonts && document.fonts.load) await Promise.all(list.map((f) => document.fonts.load(f).catch(() => null)));
+  }
+  /* dosyanın tuvale çizilecek resmi (videoda ve PDF'te ilk karesi); en çok w piksel genişlikte */
+  async function pdfImg(f, w) {
+    const src = !f ? null : f.type === 'video' || f.type === 'pdf' ? f.thumb : isText(f) || f.type === 'audio' || f.bos ? null : f;
+    if (!src || (!src.ref && src.src !== 'sample')) return null;
+    const u = await mmThumb(src.src, src.ref, w); if (!u) return null;
+    return new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = u; });
+  }
+  const pdfTick = () => new Promise((r) => setTimeout(r, 0)); // uzun işte ekran donmasın
+  function pdfRound(ctx, x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
+  function pdfCover(ctx, img, x, y, w, h, top) { // resmi kutuyu dolduracak gibi kırp (object-fit: cover)
+    const iw = img.naturalWidth || img.width; const ih = img.naturalHeight || img.height; if (!iw || !ih) return;
+    const k = Math.max(w / iw, h / ih); const sw = w / k; const sh = h / k;
+    ctx.drawImage(img, (iw - sw) / 2, top ? 0 : (ih - sh) / 2, sw, sh, x, y, w, h);
+  }
+  function pdfMark(ctx, m, x, y, right) { // ✓ (seriyle) ya da ✕; genişliğini döndürür
+    if (!m || !m.r) return 0;
+    const ok = m.r === 'ok'; ctx.save(); ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = ok ? '#236b46' : '#ac2e27';
+    const t = ok && m.s >= 2 ? String(m.s) : ''; ctx.font = '800 12.5px ' + mmFam().u; const tw = t ? ctx.measureText(t).width + 2 : 0; const W = 14 + tw;
+    const x0 = right ? x - W : x;
+    ctx.beginPath(); if (ok) { ctx.moveTo(x0 + 2, y + 0.5); ctx.lineTo(x0 + 5.5, y + 4); ctx.lineTo(x0 + 12, y - 4); } else { ctx.moveTo(x0 + 3, y - 4); ctx.lineTo(x0 + 11, y + 4); ctx.moveTo(x0 + 11, y - 4); ctx.lineTo(x0 + 3, y + 4); }
+    ctx.stroke(); if (t) { ctx.fillStyle = ctx.strokeStyle; ctx.textAlign = 'left'; ctx.fillText(t, x0 + 15, y); }
+    ctx.restore(); return W + 4;
+  }
+  /* ---------- Zihin haritası PDF: bütün dallar açık ---------- */
+  function pdfMapDraw(ctx, o) {
+    const F = mmFam(); const sty = o.sty;
+    o.vis.forEach((n) => {
+      const g = mmGeo(n, sty); const col = mmColor(n.ci, 'light');
+      ctx.fillStyle = col; ctx.fill(new Path2D(g.rib));
+      if (g.fill) ctx.fill(new Path2D(g.ul)); else { ctx.strokeStyle = col; ctx.lineWidth = g.uw; ctx.lineCap = 'round'; ctx.stroke(new Path2D(g.ul)); }
+      if (n.vk && n.vk.length) { // dalın ucu: alt dalların çıktığı yer
+        ctx.strokeStyle = col; ctx.lineWidth = g.uw || 2; ctx.beginPath(); ctx.moveTo(n.tip, n.ly); ctx.lineTo(n.kx, n.ly); ctx.stroke();
+        ctx.beginPath(); ctx.arc(n.kx, n.ly, 5.5, 0, Math.PI * 2); ctx.fill();
+      }
+    });
+    o.vis.forEach((n) => {
+      const col = mmColor(n.ci, 'light'); const d = mmD(n.d); const top = n.ly - n.h; const right = n.s < 0; const ax = right ? n.lx + n.w : n.lx;
+      ctx.textBaseline = 'middle'; ctx.textAlign = right ? 'right' : 'left';
+      ctx.font = '700 17px ' + F.h;
+      const parts = n.num.b ? [[n.num.a, col], [n.num.b, PDF_HN]] : [[n.num.t, col]];
+      let x = ax; const ordered = right ? parts.slice().reverse() : parts;
+      ordered.forEach(([t, c]) => { ctx.fillStyle = c; ctx.fillText(t, x, top + 10); const w = ctx.measureText(t).width; x += right ? -w : w; });
+      x += right ? -4 : 4; pdfMark(ctx, n.mk, x, top + 10, right);
+      if (n.lines) {
+        ctx.font = mmFont(d); ctx.fillStyle = n.kind === 'bos' ? PDF_INK2 : PDF_INK; const LH = MM_LH[d];
+        n.lines.forEach((l, i) => {
+          const y = top + 20 + i * LH + LH / 2; let lx = ax;
+          if (i === 0 && n.ad) { const bx = right ? ax - ctx.measureText(l).width - 19 : ax; ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 1.6; pdfRound(ctx, bx + 1, y - 6.5, 13, 13, 3); ctx.stroke(); ctx.beginPath(); ctx.arc(bx + 7.5, y, 2.2, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill(); ctx.restore(); if (!right) lx += 20; ctx.fillStyle = PDF_INK; }
+          ctx.fillText(l, lx, y);
+        });
+      } else if (n.kind === 'audio') {
+        ctx.font = '700 13px ' + F.u; const t = 'Ses' + (n.f.dur && durTxt(n.f.dur) ? ' · ' + durTxt(n.f.dur) : ''); const w = ctx.measureText(t).width + 46; const bx = right ? ax - w : ax; const y = top + 20;
+        ctx.fillStyle = '#fbf6ea'; pdfRound(ctx, bx, y, w, 34, 17); ctx.fill(); ctx.strokeStyle = PDF_RULE; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(bx + 17, y + 17, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(bx + 13, y + 11); ctx.lineTo(bx + 23, y + 17); ctx.lineTo(bx + 13, y + 23); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = PDF_INK2; ctx.textAlign = 'left'; ctx.fillText(t, bx + 36, y + 17);
+      } else {
+        const bx = right ? ax - 112 : ax; const y = top + 20; const im = o.imgs[n.k];
+        ctx.save(); pdfRound(ctx, bx, y, 112, 76, 8); ctx.fillStyle = '#fbf6ea'; ctx.fill(); ctx.clip();
+        if (im) pdfCover(ctx, im, bx, y, 112, 76, n.kind === 'pdf'); ctx.restore();
+        ctx.strokeStyle = PDF_RULE; ctx.lineWidth = 1; pdfRound(ctx, bx, y, 112, 76, 8); ctx.stroke();
+        if (n.kind !== 'image') { ctx.font = '800 11.5px ' + F.u; const t = n.kind === 'pdf' ? 'PDF' + (n.f.pages ? ' · ' + n.f.pages + ' s.' : '') : 'Video'; const w = ctx.measureText(t).width + 12; ctx.fillStyle = '#efe5cf'; pdfRound(ctx, bx + 5, y + 76 - 22, w, 17, 6); ctx.fill(); ctx.fillStyle = PDF_INK2; ctx.textAlign = 'left'; ctx.fillText(t, bx + 11, y + 76 - 13.5); }
+      }
+    });
+    // merkez
+    ctx.fillStyle = '#fbf6ea'; ctx.beginPath(); ctx.arc(0, 0, 58, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = PDF_GOLD; ctx.lineWidth = 2.5; ctx.stroke(); ctx.globalAlpha = 0.45; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, 50.5, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
+    const tl = mmWrap(o.title, '700 15.5px ' + F.d, 92, 3, 0).lines; ctx.font = '700 15.5px ' + F.d; ctx.fillStyle = PDF_INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const y0 = -((tl.length - 1) * 17) / 2 - 8; tl.forEach((l, i) => ctx.fillText(l, 0, y0 + i * 17));
+    ctx.font = '500 12px ' + F.u; ctx.fillStyle = PDF_INK2; ctx.fillText(o.sub, 0, y0 + tl.length * 17 + 4);
+  }
+  async function pdfMap(deckId, progress) {
+    const dk = S.decks[deckId]; if (!dk) throw new Error('deste');
+    const st = mmInit('deck', { deckId }); MM_CACHE.key = ''; const M = mmModel(st);
+    st.cards = M.tops.length; Object.keys(M.map).forEach((k) => { if (M.map[k].kids.length) st.open[k] = M.map[k].kids.length; });
+    const vis = mmLayout(st, M); const sty = mmStyle();
+    let b = { x0: -64, x1: 64, y0: -64, y1: 64 };
+    vis.forEach((n) => { const q = { x0: n.lx - 8, x1: n.lx + n.w + 8, y0: n.ly - n.h - 10, y1: n.ly + 12 }; if (n.vk && n.vk.length) { q.x0 = Math.min(q.x0, n.kx - 10); q.x1 = Math.max(q.x1, n.kx + 10); } b = { x0: Math.min(b.x0, q.x0), x1: Math.max(b.x1, q.x1), y0: Math.min(b.y0, q.y0), y1: Math.max(b.y1, q.y1) }; });
+    const PAD = 48; const HEAD = 64; const W = Math.max(560, b.x1 - b.x0 + 2 * PAD); const H = b.y1 - b.y0 + 2 * PAD + HEAD;
+    const ox = (W - (b.x1 - b.x0)) / 2 - b.x0; const oy = PAD + HEAD - b.y0;
+    let R = 2; while (W * H * R * R > 64e6 && R > 0.75) R -= 0.25; // telefonun belleği: en çok ~64 milyon nokta
+    const ptPer = Math.min(0.75, 14000 / Math.max(W, H));
+    const imgs = {}; const want = vis.filter((n) => !n.lines && n.kind !== 'audio' && n.f);
+    for (let i = 0; i < want.length; i++) { imgs[want[i].k] = await pdfImg(want[i].f, 240); if (progress) progress(0.3 * (i + 1) / want.length); }
+    const F = mmFam(); const total = mmTotal(M); const title = dk.name;
+    const pw = Math.ceil(W * R); const ph = Math.ceil(H * R); const TILE = 2048; const out = [];
+    const nT = Math.ceil(pw / TILE) * Math.ceil(ph / TILE); let done = 0;
+    for (let ty = 0; ty < ph; ty += TILE) {
+      for (let tx = 0; tx < pw; tx += TILE) {
+        const tw = Math.min(TILE, pw - tx); const th = Math.min(TILE, ph - ty);
+        const cv = document.createElement('canvas'); cv.width = tw; cv.height = th; const ctx = cv.getContext('2d');
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, tw, th);
+        ctx.setTransform(R, 0, 0, R, -tx, -ty);
+        ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillStyle = PDF_INK; ctx.font = '700 22px ' + F.d; ctx.fillText(title, PAD, 34);
+        ctx.font = '500 14px ' + F.u; ctx.fillStyle = PDF_INK2; ctx.fillText('Zihin haritası · ' + total + ' kart · ' + fmtDate(today(), true) + ' · Bilgi Odası', PAD, 58);
+        ctx.translate(ox, oy);
+        pdfMapDraw(ctx, { vis, sty, imgs, title, sub: total + ' kart' });
+        const im = await pdfImage(cv, false);
+        out.push(Object.assign(im, { x: tx / R * ptPer, y: (ph - ty - th) / R * ptPer, w: tw / R * ptPer, h: th / R * ptPer }));
+        done++; if (progress) progress(0.3 + 0.7 * done / nT); await pdfTick();
+      }
+    }
+    return pdfBuild([{ w: pw / R * ptPer, h: ph / R * ptPer, imgs: out }], dk.name + ' · Zihin haritası');
+  }
+  const mmTotal = (M) => M.tops.length;
+  /* ---------- Kartlar PDF: A4, solda soru, sağda cevabı ---------- */
+  const PDF_PW = 1400; const PDF_PH = 1980; const PDF_MX = 96; const PDF_MT = 128; const PDF_MB = 120;
+  function pdfCardAtoms(c, ci) { // kartın satırları: [{ d, q: [parça], a: [parça] }]; parça: yazı satırları, resim ya da etiket
+    const card = mmCardTree(c, ci); const rows = [];
+    const walk = (n) => { rows.push({ n, d: n.d }); n.kids.forEach(walk); };
+    card.kids.forEach(walk);
+    if (card.ans.length) rows.push({ n: card, d: 2, gen: true });
+    return { card, rows };
+  }
+  async function pdfCards(deckId, progress) {
+    const dk = S.decks[deckId]; if (!dk) throw new Error('deste');
+    const list = deckCards(deckId); const F = mmFam();
+    const FN = { kno: '700 40px ' + F.h, konu: '700 44px ' + F.d, num: '700 32px ' + F.h, q2: '700 27px ' + F.u, q: '500 27px ' + F.u, a: '500 26px ' + F.u, cap: '800 22px ' + F.u, lab: '800 20px ' + F.u, meta: '500 21px ' + F.u };
+    const LH = { q: 38, a: 36, konu: 54, cap: 30 };
+    const CW = PDF_PW - 2 * PDF_MX; const GAP = 40; const QW = 560; const AX = PDF_MX + QW + GAP; const AW = CW - QW - GAP;
+    const IMAX = 700; // tek bir resmin en çok boyu (sayfanın üçte biri kadar)
+    const pages = [[]]; let pg = 0; let y = PDF_MT;
+    const room = () => PDF_PH - PDF_MB - y;
+    const newPage = () => { pages.push([]); pg = pages.length - 1; y = PDF_MT; };
+    const imgCache = {}; // yalnızca küçültülmüş kopyanın adresi ve boyu: resimler sayfa çizilirken açılır, sonra bırakılır (telefonun belleği)
+    const ensureImg = async (f, w) => { const k = phAttr(f) + '|' + w; if (!(k in imgCache)) { const im = await pdfImg(f, w); imgCache[k] = im ? { u: im.src, iw: im.naturalWidth || 1, ih: im.naturalHeight || 1 } : null; } return imgCache[k]; };
+    /* sütunun parçaları (yükseklikleriyle) */
+    const textAtoms = (t, font, w, lh, color) => mmWrap(t, font, w, 100000, 0).lines.map((l) => ({ t: 'tx', s: l, font, h: lh, color }));
+    const fileAtoms = async (f, w, asAns, ad) => {
+      const out = []; const k = mmKind(f);
+      if (ad) out.push(...textAtoms(ad, FN.cap, w, LH.cap, PDF_INK));
+      if (k === 'text') return out.concat(textAtoms(String(f.text || ''), asAns ? FN.a : FN.q, w, asAns ? LH.a : LH.q, PDF_INK));
+      if (k === 'bos') return out.concat(textAtoms('Soru yok', FN.q, w, LH.q, PDF_INK2));
+      if (k === 'audio') return out.concat(textAtoms('Ses kaydı' + (f.dur && durTxt(f.dur) ? ' · ' + durTxt(f.dur) : '') + ' (uygulamada dinlenir)', FN.meta, w, 32, PDF_INK2));
+      const im = await ensureImg(f, Math.round(w * 1.3));
+      if (im) { let dw = w; let dh = dw * im.ih / im.iw; if (dh > IMAX) { dh = IMAX; dw = dh * im.iw / im.ih; } out.push({ t: 'im', u: im.u, w: dw, h: dh, kind: k }); }
+      if (k === 'video') out.push(...textAtoms('Video' + (f.dur && durTxt(f.dur) ? ' · ' + durTxt(f.dur) : '') + ' (uygulamada oynatılır)', FN.meta, w, 32, PDF_INK2));
+      else if (k === 'pdf') out.push(...textAtoms('PDF' + (f.pages ? ' · ' + f.pages + ' sayfa' : '') + (im ? ' (ilk sayfası)' : ''), FN.meta, w, 32, PDF_INK2));
+      else if (!im) out.push(...textAtoms('Fotoğraf bu cihazda yok', FN.meta, w, 32, PDF_INK2));
+      return out;
+    };
+    /* iki sütun yan yana akar; sayfa biterse ikisi de sonraki sayfada sürer */
+    const flow = (cols) => {
+      const sp = pg; const sy = y; let ep = pg; let ey = y;
+      cols.forEach((col) => {
+        let p = sp; let cy = sy;
+        col.atoms.forEach((a, i) => {
+          const gap = i && a.t !== col.atoms[i - 1].t ? 10 : 0;
+          if (cy + gap + a.h > PDF_PH - PDF_MB) { p++; while (pages.length <= p) pages.push([]); cy = PDF_MT; } else cy += gap;
+          pages[p].push(Object.assign({ x: col.x, y: cy, cw: col.w, right: false }, a)); cy += a.h;
+        });
+        if (p > ep || (p === ep && cy > ey)) { ep = p; ey = cy; }
+      });
+      pg = ep; y = ey;
+    };
+    for (let ci = 0; ci < list.length; ci++) {
+      const c = list[ci]; const { card, rows } = pdfCardAtoms(c, ci); const col = mmColor(ci, 'light');
+      const konu = textAtoms(c.konu || 'Kart ' + c.no, FN.konu, CW - 150, LH.konu, PDF_INK);
+      const headH = 22 + konu.length * LH.konu + 26;
+      if (room() < headH + 200) newPage();
+      pages[pg].push({ t: 'kh', x: PDF_MX, y, no: c.no, col, h: headH });
+      konu.forEach((a, i) => pages[pg].push(Object.assign({ x: PDF_MX + 150, y: y + 18 + i * LH.konu, cw: CW - 150 }, a)));
+      y += headH;
+      if (!rows.length) { pages[pg].push(Object.assign({ x: PDF_MX, y, cw: CW }, textAtoms('Bu kartta dosya yok.', FN.meta, CW, 34, PDF_INK2)[0])); y += 50; }
+      for (const r of rows) {
+        const n = r.n; const ind = Math.min(4, Math.max(0, r.d - 2)) * 28; const qx = PDF_MX + ind; const qw = QW - ind;
+        const q = [{ t: 'num', s: r.gen ? 'Genel cevap' : n.num.t, a: n.num.a, b: n.num.b, h: 44, col, gen: !!r.gen }];
+        if (!r.gen) q.push(...await fileAtoms(n.f, qw, false, n.ad));
+        else q.push(...textAtoms('Kartın bir dosyaya bağlı olmayan cevabı', FN.meta, qw, 32, PDF_INK2));
+        let a = [{ t: 'lab', s: 'Cevap', h: 34 }];
+        for (const y2 of n.ans) a = a.concat(await fileAtoms(y2.f, AW, true, fileAd(y2.f)));
+        if (a.length === 1) a.push(...textAtoms('—', FN.a, AW, LH.a, PDF_INK2));
+        const head = (col) => Math.min(PDF_PH - PDF_MT - PDF_MB, col[0].h + (col[1] ? col[1].h + 10 : 0)); // numara ilk parçasından ayrılmasın
+        if (room() < Math.max(150, head(q), head(a))) newPage();
+        const rp = pg; const ry = y;
+        flow([{ x: qx, w: qw, atoms: q }, { x: AX, w: AW, atoms: a }]);
+        if (pg === rp) pages[pg].push({ t: 'bar', x: qx - 14, y: ry + 6, h: y - ry - 6, col, d: r.d }); else { pages[rp].push({ t: 'bar', x: qx - 14, y: ry + 6, h: PDF_PH - PDF_MB - ry - 6, col, d: r.d }); for (let p = rp + 1; p <= pg; p++) pages[p].push({ t: 'bar', x: qx - 14, y: PDF_MT, h: (p === pg ? y : PDF_PH - PDF_MB) - PDF_MT, col, d: r.d }); }
+        y += 18; pages[pg].push({ t: 'rule', x: PDF_MX, y, w: CW }); y += 22;
+      }
+      y += 24;
+      if (progress) progress(0.6 * (ci + 1) / list.length); await pdfTick();
+    }
+    while (pages.length > 1 && !pages[pages.length - 1].length) pages.pop();
+    /* sayfaları çiz */
+    const out = []; const SC = 595.28 / PDF_PW;
+    for (let i = 0; i < pages.length; i++) {
+      const cv = document.createElement('canvas'); cv.width = PDF_PW; cv.height = PDF_PH; const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, PDF_PW, PDF_PH); ctx.textBaseline = 'middle';
+      ctx.font = '700 24px ' + F.d; ctx.fillStyle = PDF_INK; ctx.textAlign = 'left'; ctx.fillText(dk.name, PDF_MX, 70);
+      ctx.font = '500 21px ' + F.u; ctx.fillStyle = PDF_INK2; ctx.textAlign = 'right'; ctx.fillText('Kartlar · ' + fmtDate(today(), true), PDF_PW - PDF_MX, 70);
+      ctx.strokeStyle = PDF_RULE; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(PDF_MX, 96); ctx.lineTo(PDF_PW - PDF_MX, 96); ctx.stroke();
+      ctx.textAlign = 'center'; ctx.fillText((i + 1) + ' / ' + pages.length, PDF_PW / 2, PDF_PH - 62); ctx.textAlign = 'left';
+      let photo = false;
+      const pics = {}; for (const op of pages[i]) if (op.t === 'im' && !pics[op.u]) pics[op.u] = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = op.u; });
+      pages[i].forEach((op) => {
+        if (op.t === 'kh') {
+          ctx.fillStyle = op.col; pdfRound(ctx, op.x, op.y + 14, 128, 58, 12); ctx.fill();
+          ctx.font = FN.kno; ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.fillText('Kart ' + op.no, op.x + 64, op.y + 44); ctx.textAlign = 'left';
+          ctx.strokeStyle = op.col; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(op.x, op.y + op.h - 10); ctx.lineTo(PDF_PW - PDF_MX, op.y + op.h - 10); ctx.stroke();
+        } else if (op.t === 'tx') { ctx.font = op.font; ctx.fillStyle = op.color || PDF_INK; ctx.fillText(op.s, op.x, op.y + op.h / 2); }
+        else if (op.t === 'num') {
+          ctx.font = op.gen ? FN.lab : FN.num; let x = op.x; const parts = op.gen ? [[op.s, op.col]] : op.b ? [[op.a, op.col], [op.b, PDF_HN]] : [[op.s, op.col]];
+          parts.forEach(([t, cc]) => { ctx.fillStyle = cc; ctx.fillText(t, x, op.y + op.h / 2); x += ctx.measureText(t).width; });
+        } else if (op.t === 'lab') { ctx.font = FN.lab; ctx.fillStyle = PDF_INK2; ctx.fillText(op.s.toLocaleUpperCase('tr'), op.x, op.y + op.h / 2); }
+        else if (op.t === 'im') {
+          photo = photo || op.kind === 'image';
+          ctx.save(); pdfRound(ctx, op.x, op.y, op.w, op.h, 10); ctx.clip(); if (pics[op.u]) ctx.drawImage(pics[op.u], op.x, op.y, op.w, op.h); ctx.restore();
+          ctx.strokeStyle = PDF_RULE; ctx.lineWidth = 2; pdfRound(ctx, op.x, op.y, op.w, op.h, 10); ctx.stroke();
+          if (op.kind === 'video') { ctx.fillStyle = 'rgba(17,17,17,.6)'; ctx.beginPath(); ctx.arc(op.x + op.w / 2, op.y + op.h / 2, 34, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(op.x + op.w / 2 - 10, op.y + op.h / 2 - 16); ctx.lineTo(op.x + op.w / 2 + 16, op.y + op.h / 2); ctx.lineTo(op.x + op.w / 2 - 10, op.y + op.h / 2 + 16); ctx.closePath(); ctx.fill(); }
+        } else if (op.t === 'bar') { ctx.fillStyle = op.col; ctx.globalAlpha = op.d > 2 ? 0.55 : 0.9; ctx.fillRect(op.x, op.y, op.d > 2 ? 4 : 6, Math.max(0, op.h)); ctx.globalAlpha = 1; }
+        else if (op.t === 'rule') { ctx.strokeStyle = PDF_RULE; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(op.x, op.y); ctx.lineTo(op.x + op.w, op.y); ctx.stroke(); }
+      });
+      const im = await pdfImage(cv, photo);
+      out.push({ w: PDF_PW * SC, h: PDF_PH * SC, imgs: [Object.assign(im, { x: 0, y: 0, w: PDF_PW * SC, h: PDF_PH * SC })] });
+      if (progress) progress(0.6 + 0.4 * (i + 1) / pages.length); await pdfTick();
+    }
+    return pdfBuild(out, dk.name + ' · Kartlar');
+  }
+  /* düğmeler: dosya hazırlanınca paylaşma penceresi (Dosyalar, WhatsApp, yazıcı…); bilgisayarda indirilir */
+  async function pdfMake(kind, deckId) {
+    const dk = S.decks[deckId]; if (!dk) return;
+    if (!deckCards(deckId).length) { toast('Destede kart yok. Önce kart ekle.'); return; }
+    if (UI.pdfBusy) { toast('PDF hazırlanıyor, biraz bekle.'); return; }
+    UI.pdfBusy = true; track(kind === 'map' ? 'pdfHarita' : 'pdfKart');
+    let last = 0;
+    const prog = (x) => { const v = Math.round(x * 100); if (v - last >= 20 || v === 100) { last = v; toast((kind === 'map' ? 'Zihin haritası' : 'Kartlar') + ' PDF\'i hazırlanıyor… %' + v); } };
+    toast((kind === 'map' ? 'Zihin haritası' : 'Kartlar') + ' PDF\'i hazırlanıyor…');
+    try {
+      await pdfFonts();
+      const blob = kind === 'map' ? await pdfMap(deckId, prog) : await pdfCards(deckId, prog);
+      const name = asciiName(dk.name) + (kind === 'map' ? '-Zihin-Haritasi' : '-Kartlar') + '.pdf';
+      UI.lastPdf = { kind, name, size: blob.size };
+      const r = await St.saveFile(name, blob, null, { dialogTitle: 'PDF nereye gitsin? (Dosyalar, WhatsApp, yazıcı…)' });
+      toast(r === 'shared' ? 'PDF hazır: ' + name + '. Kaydet, gönder ya da yazdır.' : 'PDF indirildi: ' + name);
+    } catch (e) {
+      console.warn('pdf', e);
+      toast(e && e.code === 'unavailable' ? 'Bu görünümde dosya kaydedilemiyor.' : 'PDF hazırlanamadı. Tekrar dene.');
+    } finally { UI.pdfBusy = false; }
+  }
+  function pdfBox(dk) {
+    if (!deckCards(dk.id).length) return '';
+    return html`<div class="pdfbox"><p>${icon('pdf')} Desteyi PDF olarak kaydet, gönder ya da yazdır.</p><div class="actions actions--2 pdfrow"><button class="btn btn--secondary btn--sm" type="button" data-act="pdf-map" data-id="${dk.id}">${icon('mmap')} Zihin haritası PDF</button><button class="btn btn--secondary btn--sm" type="button" data-act="pdf-cards" data-id="${dk.id}">${icon('pdf')} Kartlar PDF</button></div><small class="field-note">Haritada bütün dallar açık, sorular dallarda; kartlarda sorular ve cevapları.</small></div>`;
+  }
+  Object.assign(MM_ACTS, {
+    'pdf-map'(el) { return pdfMake('map', el.dataset.id); },
+    'pdf-cards'(el) { return pdfMake('cards', el.dataset.id); },
+  });
+  if (window.__BO_TEST) window.__boPdf = (kind, id) => pdfFonts().then(() => (kind === 'map' ? pdfMap(id) : pdfCards(id)));
+
+  const LAYERS = { mm: mmLayer, exam: examLayer, deck: deckLayer, 'card-form': cardFormLayer, card: cardLayer, review: reviewLayer, box: boxLayer, method: methodLayer, admin: adminLayer, progress: progressLayer, account: accountLayer, teach: teachLayer, class: classLayer };
 
   /* =========================================================
      ALT SAYFALAR (sheet)
@@ -6611,6 +7756,8 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
                 ${pick}<button class="btn btn--ghost btn--wide" type="button" data-act="rec-cancel">Vazgeç</button>`}`;
     }
     if (t === 'text') return textSheet(sh);
+    if (t === 'mm-node') return mmNodeSheet(sh);
+    if (t === 'mm-look') return mmLookSheet();
     if (t === 'dal-menu' || t === 'dal-name') return dalSheet(sh);
     if (t === 'file-name') {
       const dr = UI.draft; const x = dr && (filePaths(dr.photos)[sh.slot] || {})[sh.fid]; const f = dr && (dr.photos[sh.slot] || []).find((y) => fid(y) === sh.fid);
@@ -6620,6 +7767,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
         <div class="fnin"><span class="fnin__p" aria-hidden="true">dosya</span><input class="input tnum" id="fn-in" data-sheet="v" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="${sh.v}" aria-label="Dosyanın numarası" aria-describedby="fn-help"></div>
         <p class="field-note" id="fn-help">${RENAME_HELP[sh.slot]}</p>
         ${isAns(sh.slot) ? fnPick(sh) : ''}
+        ${canAd(f) ? html`<div class="field fad-field"><label for="fad-in">Kısa adı <small>(isteğe bağlı)</small></label><input class="input" id="fad-in" data-sheet="ad" maxlength="${AD_MAX}" autocomplete="off" enterkeyhint="done" placeholder="Örneğin: Yaptırım tablosu" value="${sh.ad || ''}" aria-describedby="fad-help"><small class="field-note" id="fad-help">Kartta ve zihin haritasında ${f.type === 'audio' ? 'sesin' : f.type === 'video' ? 'videonun' : f.type === 'pdf' ? 'PDF\'in' : 'fotoğrafın'} üstünde bu ad yazar.</small></div>` : ''}
         ${ANS[sh.slot] && fileAnswers(dr.photos, sh.slot, f).length ? html`<p class="tip">${icon('flip')}<span>Arka yüzdeki cevapları da yeni numarayı alır.</span></p>` : ''}
         ${sh.err ? html`<p class="formerr" role="alert">${sh.err}</p>` : ''}
         <div class="actions actions--2"><button class="btn btn--primary" type="button" data-act="file-rename-save">Kaydet</button><button class="btn btn--ghost" type="button" data-act="sheet-back">Vazgeç</button></div>
@@ -7031,7 +8179,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
       if (longs.length) requestAnimationFrame(() => requestAnimationFrame(() => longs.forEach((l) => l.classList.remove('is-measuring'))));
     }
     if (!ly && S.ready && (VIEWV.dirty || VIEWV.ver !== S.ver || VIEWV.cfg !== CFGV)) { const y = window.scrollY; renderView(); window.scrollTo(0, y); renderTabbar(); }
-    if (ly) hydrate(ly);
+    if (ly) { hydrate(ly); if (ly.querySelector('.mm-vp')) mmMount(ly); }
     refocus(root, f);
     renderSheet();
     document.body.style.overflow = (ly || UI.sheet) ? 'hidden' : '';
@@ -7743,16 +8891,10 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     },
 
     /* kart oluşturma */
-    'new-card'(el) {
-      if (!canAddCard()) { gotoPremium(limitMsg()); return; }
-      if (!Object.keys(S.decks).length) { openSheet({ type: 'deck-new', color: DECK_COLORS[0], then: 'card' }); return; }
-      const n = allTasks().filter((t) => t.group === 'gunluk').length;
-      const deckId = el.dataset.id || null;
-      if (n) { openSheet({ type: 'gate', n, deckId, autofocus: false }); return; }
-      openCardForm(deckId);
-    },
+    'new-card'(el) { newCard(el.dataset.id || null, false); },
+    'new-card-mm'(el) { newCard(el.dataset.id || null, true); }, // Yeni kart (zihin haritası modu): aynı form, kartın dalları haritada
     'gate-go'() { closeSheet(); startSession(todayTasks().filter((t) => t.group === 'gunluk'), 'normal'); },
-    'gate-skip'() { const id = UI.sheet.deckId; closeSheet(); openCardForm(id); },
+    'gate-skip'() { const id = UI.sheet.deckId; const map = !!UI.sheet.map; closeSheet(); openCardForm(id, map); },
     'pick-deck-for-card'() { openSheet({ type: 'deck-select', autofocus: false }); },
     'select-deck'(el) {
       const dr = UI.draft; dr.deckId = el.dataset.id; S.settings.lastDeck = el.dataset.id;
@@ -7988,7 +9130,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     'toggle-draft-z'(el) { UI.draft.zernuci = el.checked; },
     'save-draft'() { saveDraft(); },
     // Kartı kaydet ve aynı destede hemen yenisini aç (kamera da açılır): eski defterleri art arda girmek için
-    'save-draft-next'() { const deckId = UI.draft && UI.draft.deckId; if (saveDraft()) { track('kaydetyeni'); if (!canAddCard()) { gotoPremium(limitMsg()); return; } openCardForm(deckId); } },
+    'save-draft-next'() { const deckId = UI.draft && UI.draft.deckId; const map = !!(UI.draft && UI.draft.mapView); if (saveDraft()) { track('kaydetyeni'); if (!canAddCard()) { gotoPremium(limitMsg()); return; } openCardForm(deckId, map); } },
     'cancel-draft'() {
       const dr = UI.draft;
       // eklenip yine silinen dosya değişiklik sayılmaz (silinenler kaydedilene kadar telefonda bekler)
@@ -8291,16 +9433,23 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
       if (e) e.stopPropagation();
       const dr = UI.draft; if (!dr) return;
       const slot = el.dataset.slot; const id = el.dataset.fid; const x = (filePaths(dr.photos)[slot] || {})[id]; if (!x) return;
-      openSheet({ type: 'file-name', slot, fid: id, v: x.path.join('.'), err: '', ret: UI.sheet && UI.sheet.type !== 'file-name' ? UI.sheet : null, autofocus: true });
+      const f = (dr.photos[slot] || []).find((y) => fid(y) === id);
+      openSheet({ type: 'file-name', slot, fid: id, v: x.path.join('.'), v0: x.path.join('.'), ad: (f && f.ad) || '', ad0: (f && f.ad) || '', err: '', ret: UI.sheet && UI.sheet.type !== 'file-name' ? UI.sheet : null, autofocus: !(el.dataset && el.dataset.focus === 'ad') });
     },
     'file-rename-save'() {
       const sh = UI.sheet; if (!sh || sh.type !== 'file-name') return;
-      const err = renameFile(sh.slot, sh.fid, sh.v);
+      const dr = UI.draft; const fl = dr && (dr.photos[sh.slot] || []).find((y) => fid(y) === sh.fid);
+      const moved = String(sh.v || '').trim() !== String(sh.v0 || '');
+      const err = moved ? renameFile(sh.slot, sh.fid, sh.v) : '';
       if (err) { sh.err = err; renderSheet(); const f = $('#fn-in'); if (f) f.focus(); return; }
-      track('adver');
+      const ad = String(sh.ad || '').replace(/\s+/g, ' ').trim().slice(0, AD_MAX);
+      const adCh = !!fl && canAd(fl) && ad !== String(sh.ad0 || '').trim();
+      if (adCh) { if (ad) fl.ad = ad; else delete fl.ad; track('kisaad'); }
+      if (moved) track('adver');
       const name = fileName(UI.draft.photos, sh.slot, { id: sh.fid });
       if (sh.ret) openSheet(sh.ret); else closeSheet();
-      renderLayers(); updateCamera(); toast('Yeni adı: ' + name + '.');
+      renderLayers(); updateCamera();
+      toast(moved ? 'Yeni adı: ' + name + (adCh && ad ? ' · ' + ad : '') + '.' : adCh ? (ad ? name + ' için kısa ad: ' + ad + '.' : name + ' dosyasının kısa adı kaldırıldı.') : 'Değişiklik yok.');
     },
     'file-rename-auto'() {
       const sh = UI.sheet; const dr = UI.draft; const f = dr && (dr.photos[sh.slot] || []).find((y) => fid(y) === sh.fid);
@@ -8666,6 +9815,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
 
     'confirm-ok'() { const fn = UI.sheet.onOk; const ret = UI.sheet.ret; closeSheet(); if (fn) fn(); if (ret && UI.draft) openSheet(ret); refresh(); },
   };
+  Object.assign(A, MM_ACTS); // zihin haritası (0.43)
 
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   function resetAccForm() { UI.acc = { tab: 'in', name: '', email: '', pass: '', share: false, busy: false, err: '', msg: '', bm: '', by: '', age: '', parent: false }; }
@@ -8795,7 +9945,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     dr.removed.push(ph);
   }
   /* taslağın telefonda dosyası olmayan içeriği: yazılar, dallar, dal adları (0.40). Çıkarken değişiklik var mı diye bakılır. */
-  const draftSig = (dr) => JSON.stringify(SLOTS.map((k) => (dr.photos[k] || []).map((f) => [fid(f), isText(f) ? f.text || '' : '', f.dal || '', f.dad || null])));
+  const draftSig = (dr) => JSON.stringify(SLOTS.map((k) => (dr.photos[k] || []).map((f) => [fid(f), isText(f) ? f.text || '' : '', f.dal || '', f.dad || null, f.ad || ''])));
   /* Taslakta dosya silme (0.38): sorulmadan silinir. Sorunun cevapları, kazanımın ya da ip ucunun altındaki ip uçları (ve
      onların cevapları) da gider; ana başlığın kazanımları kalır, ana başlıksız olur. Sonraki dosyalar bir numara öne kayar,
      dal içinde tek dosya kalsa da durur. Bildirimdeki "Geri al" her şeyi silinmeden önceki hâline döndürür ('undo-del'). */
@@ -8894,16 +10044,24 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     toast(mv.failed ? (mv.total - mv.failed) + ' dosya taşındı, ' + mv.failed + ' dosya taşınamadı.' : (to === 'cloud' ? 'Dosyaların buluta taşındı.' : 'Dosyaların bu cihaza indirildi.'));
   }
 
-  function openCardForm(deckId) {
+  function newCard(deckId, map) {
+    if (!canAddCard()) { gotoPremium(limitMsg()); return; }
+    if (!Object.keys(S.decks).length) { openSheet({ type: 'deck-new', color: DECK_COLORS[0], then: 'card' }); return; }
+    const n = allTasks().filter((t) => t.group === 'gunluk').length;
+    if (n) { openSheet({ type: 'gate', n, deckId, map, autofocus: false }); return; }
+    openCardForm(deckId, map);
+  }
+  function openCardForm(deckId, map) {
     const okD = (x) => !!(x && S.decks[x] && !isReceived(S.decks[x])); // paylaşılan desteye kart eklenmez
     const own = ownDeckIds();
     if (!own.length) { openSheet({ type: 'deck-new', color: DECK_COLORS[Object.keys(S.decks).length % DECK_COLORS.length], then: 'card' }); return; }
     const id = okD(deckId) ? deckId : okD(S.settings.lastDeck) ? S.settings.lastDeck : own[0];
     UI.draft = { id: null, deckId: id, no: '', noManual: false, konu: '', origKonu: '', createdAt: today(), photos: emptyPhotos(), hints: [], zernuci: S.settings.zernuci !== false, side: 'front', added: [], removed: [], hof: {} };
     UI.draft.no = String(defaultNo(UI.draft)); UI.draft.sig0 = draftSig(UI.draft);
+    if (map) { UI.draft.mapView = true; UI.draft.mm = mmInit('edit'); track('haritaForm'); } // zihin haritası modu: kamera kendiliğinden açılmaz, harita görünür
     pushLayer({ type: 'card-form' });
     // Yeni kartta kamera hemen açılır: Ana Başlıklar → Genel Kazanımlar → Öğrendiğim Detaylar → İp uçları → Cevap art arda çekilir.
-    if (S.settings.autoCam !== false && camOK()) openCamera({ kind: 'slot', slot: 'ana' }, { auto: true });
+    if (!map && S.settings.autoCam !== false && camOK()) openCamera({ kind: 'slot', slot: 'ana' }, { auto: true });
   }
   function discardDraft() {
     const dr = UI.draft;
@@ -9854,7 +11012,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
   const pageTitle = (k) => (isAns(k) ? 'Cevap' : SLOT_NAMES[k]);
   /* dal (0.36): soruda "· Dal1", cevapta adın yanında çok küçük "dal1" (0.40: en içteki dal, Dal1.2 ya da verilen ad) */
   const dalLh = (x) => { const d = dalIn(x); return !d ? '' : isAns(x.slot) ? ' <small class="vdal" data-dk="' + d.tone + '">' + ESC(dalMini(d)) + '</small>' : ' · <span class="vdal vdal--q" data-dk="' + d.tone + '">' + ESC(dalLabel(d)) + '</span>'; };
-  const filePage = (x, no) => { const d = dalIn(x); return { ph: x.f, no, slot: x.slot, path: x.path, of: x.f.of || '', nm: x.html.s, label: pageTitle(x.slot) + ' · ' + x.name + (d ? (isAns(x.slot) ? ' (' + dalMini(d) + ')' : ' · ' + dalLabel(d)) : ''), lh: ESC(pageTitle(x.slot)) + ' · <span class="vname">' + x.html.s + '</span>' + dalLh(x), grp: PAGE_GRP[x.slot][0], chip: PAGE_GRP[x.slot][1] }; };
+  const filePage = (x, no) => { const d = dalIn(x); const ad = fileAd(x.f); return { ph: x.f, no, slot: x.slot, path: x.path, of: x.f.of || '', nm: x.html.s, label: pageTitle(x.slot) + ' · ' + x.name + (d ? (isAns(x.slot) ? ' (' + dalMini(d) + ')' : ' · ' + dalLabel(d)) : '') + (ad ? ' · ' + ad : ''), lh: ESC(pageTitle(x.slot)) + ' · <span class="vname">' + x.html.s + '</span>' + dalLh(x) + (ad ? ' · <b class="vad">' + ESC(ad) + '</b>' : ''), grp: PAGE_GRP[x.slot][0], chip: PAGE_GRP[x.slot][1] }; };
   function frontPages(c) {
     const ph = c.photos || {}; const no = c.no || '?'; const P = filePaths(ph);
     const out = outline(ph, P).filter((x) => !x.f.bos).map((x) => filePage(x, no)); // aşağı kaydırdıkça: dosya1 → dosya1.1 → dosya1.1.1 … (boş yerin sayfası yok)
@@ -10576,6 +11734,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
      St.setLocal('newsSeen')): başka hesaba geçince yeniden çıkmaz. Yeni kurulumda gösterilmez. Ayarlar'da sürüm yazısının
      yanında "Yenilikler" ile yeniden açılır. */
   const NEWS = [
+    { v: '0.43', items: ['Zihin Haritası Modu: deste sayfasında "Bu desteyi tekrar et"in altında. Ortada destenin adı; her dokunuşta sıradaki kartın dalı açılır. Dalın ucuna dokununca alt dalı açılır (dosya1 → dosya1.1 → dosya1.1.1); dalın yazısına dokununca kart çevrilir gibi cevabı çıkar. Her kart ayrı renkte.', 'Her dalda Bildim / Bilemedim: bilemediğin dalda kırmızı çarpı, bildiğinde tik; ikinci kez üst üste bildiğinden sonra tikin yanında kaç kez üst üste bildiğin yazar. Seri bozulursa sıfırlanır.', 'Tekrar ekranında da "Nasıl yapılır?"ın altında Zihin Haritası Modu: o anki karta kadarki kartlar açık; merkeze dokununca o anki kart açılır. Altta Hatırladım / Hatırlamadım; çarpı koyduğun dallar hata adresi olur, ayrıca yazmana gerek yok.', 'Yeni kart (zihin haritası modu): kartı haritada hazırla. Dalın ucundaki + alt dal ekler; dala dokununca cevabını eklersin. Fotoğraf, yazı, ses, video ve PDF her zamanki gibi.', 'Haritanın görünümü: Klasik ya da Yumuşak çizgiler; Açık ya da Gece. Kendiliğinden uygulamanın temasında açılır.', 'Fotoğraf, video, ses ve PDF\'e kısa ad: dosyanın adına dokun, "Kısa adı"nı yaz. Ad kartta da haritada da görünür.', 'PDF: deste sayfasında "Zihin haritası PDF" ve "Kartlar PDF" düğmeleri. Haritada bütün dallar açık; kartlarda sorular ve cevapları.'] },
     { v: '0.42', items: ['Görüntüleyicide sağa kaydırınca sonraki dosya, aşağı kaydırınca dosyanın uzantıları gelir (dosya1 → dosya1.1, dosya1.2…); yukarı kaydırınca üst dosyaya dönersin. Altta "↑ dosya1" ve "Uzantıları" düğmeleri de var.', 'Fotoğraflar ve videolar iki parmakla yakınlaştırılır; büyük fotoğraf tek parmakla gezilir. Fotoğrafa dokununca da büyür; "Küçült" ile eski haline döner.', 'İp uçları artık Öğrendiğim Detaylar\'da: eklerken "Hangi kazanımın detayı?" seçersen detay o kazanıma bağlanır (dosya1.1.1), seçmezsen serbest kalır. Yanındaki "İp uçları" yazısı yalnızca bu bölümün ip ucu olduğunu gösterir.', 'Anlatımını klavyeyle de yazabilirsin: tekrarda "Anlatımını kaydet" kutusunda "Yazı".'] },
     { v: '0.41', items: ['Uzantı ekle: bir dosyayı açınca altındaki "Uzantı ekle"ye dokun; uzantısının (dosya1 için dosya1.1, dosya1.2…) ekleme penceresi o dosya seçili açılır. Ses kaydında ve yazıda "Kaydet + uzantı ekle", kamerada "Uzantısını çek" de var.', 'Fotoğraflar daha kaliteli: kamera, telefon destekliyorsa kendi fotoğraf çekimiyle tam çözünürlükte çeker; fotoğraflar daha büyük ve daha net kaydedilir. Çekerken deklanşör bir an dolu görünür, telefonu kıpırdatma.', 'Dalın adı istediğin kadar uzun olabilir; uzun ad kesilmez, alt satıra geçer.'] },
     { v: '0.40', items: ['Yazı: fotoğraf ve ses kaydı gibi yazı da ekleyebilirsin. Bölümün ekleme düğmelerinde ve kamerada "Yazı yaz"a dokun; "Kaydet + cevabını yaz" ile cevabına geç. Yazının tamamı dokununca açılır, oradan düzenlenir. Kart araması yazıların içinde de arar.', 'Dala sürükleyerek ekle: dosyaya basılı tut, bir dalın çerçevesine bırak. Daldan çıkarmak için "Daldan çıkar"a bırak.', 'Dalın adına dokun: adını değiştir (Göller, Akarsular…), dosyalarını değiştir ya da içinde yeni dal oluştur (Dal1.1, Dal1.2…).', 'Sorularda kurduğun dallar, o soruların cevaplarında da aynı ad ve renkte çerçeve olarak görünür.'] },
@@ -10742,7 +11901,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
   const myName = () => (ACC && ACC.session && String(ACC.session.name || '').trim().split(/\s+/)[0]) || '';
   const fromText = (f) => (f ? f + ' paylaştı' : 'Bir arkadaşın paylaştı');
   function shareSig(id) { // destenin paylaşılan içeriği (kartlar, numaralar, konular, dosyalar, ip uçları)
-    const s = JSON.stringify(deckCards(id).map((c) => [c.id, c.no, c.konu || '', contentFiles(c).map((f) => (isText(f) ? 'tx:' + f.text : f.ref || f.src) + (f.dal ? '~' + f.dal : '') + (f.dad ? '~' + JSON.stringify(f.dad) : '')), (c.hints || []).map((h) => [h.item, (h.list || []).map((x) => [x.text || '', x.sub || ''])])]));
+    const s = JSON.stringify(deckCards(id).map((c) => [c.id, c.no, c.konu || '', contentFiles(c).map((f) => (isText(f) ? 'tx:' + f.text : f.ref || f.src) + (f.dal ? '~' + f.dal : '') + (f.dad ? '~' + JSON.stringify(f.dad) : '') + (f.ad ? '~ad:' + f.ad : '')), (c.hints || []).map((h) => [h.item, (h.list || []).map((x) => [x.text || '', x.sub || ''])])]));
     let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
     return (h >>> 0).toString(36) + '.' + s.length.toString(36);
   }
@@ -12195,7 +13354,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
   /* Dokunuş koruması: aynı düğmeye çok hızlı ikinci dokunuş (yanlışlıkla çift dokunma) yok sayılır; böylece bir anlatım iki kez
      sayılmaz, bir kart iki kez kaydedilmez. Süren bir işlem (kaydetme, yedek, giriş…) bitmeden aynısı yeniden başlamaz ve
      düğmesi "sürüyor" görünür; çok kısa işlemlerde bu görünüm hiç çıkmaz. Sayfa gezintisi gibi art arda dokunulan düğmeler hariç. */
-  const REPEAT_OK = new Set(['viewer-next', 'viewer-prev', 'viewer-up', 'viewer-down', 'zoom-off', 'viewer-zoom', 'viewer-jump', 'box-up', 'box-down', 'cal-next', 'cal-prev', 'cal-day', 'tab',
+  const REPEAT_OK = new Set(['mm-center', 'mm-tip', 'mm-zin', 'mm-zout', 'viewer-next', 'viewer-prev', 'viewer-up', 'viewer-down', 'zoom-off', 'viewer-zoom', 'viewer-jump', 'box-up', 'box-down', 'cal-next', 'cal-prev', 'cal-day', 'tab',
     'toggle-how', 'hint-toggle', 'hint-show', 'addr-toggle', 'flip-draft', 'flip-layer', 'flip-review', 'viewer-go-open',
     'au-toggle', 'au-back', 'au-rate', 'cl-send-pick', 'cl-send-start', 'cl-send-class']); // aç/kapa düğmeleri de
   const TAP_MS = window.__BO_TAPMS != null ? +window.__BO_TAPMS : 350; // denemeler hızlı tıklar: yalnızca koruma denemesinde açık
@@ -12212,6 +13371,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
   document.addEventListener('touchstart', () => {}, { passive: true }); // iOS'ta :active (dokunuşa karşılık) için gerekli
   document.addEventListener('click', (e) => {
     if (Date.now() < DRAG.until && e.target.closest && e.target.closest('.thumb, [data-drop]')) { e.preventDefault(); return; } // sürükleyip bırakınca dosya açılmasın
+    if (MM_DRAG && Date.now() - MM_DRAG.at < 400 && Math.hypot(e.clientX - MM_DRAG.x, e.clientY - MM_DRAG.y) < 30 && e.target.closest && e.target.closest('.mm-vp')) { e.preventDefault(); MM_DRAG = null; return; } // haritayı gezdirip bırakınca
     const el = e.target.closest('[data-act]'); if (!el) return;
     if (el.closest('.is-leaving')) { e.preventDefault(); return; } // kapanmakta olan sayfanın ya da pencerenin kopyası hiçbir şey yapmaz
     const act = el.dataset.act;
@@ -12244,7 +13404,8 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     if (UI.sheet) { A['close-sheet'](); return true; }
     const top = UI.layers[UI.layers.length - 1];
     if (!top) return false;
-    if (top.type === 'review') A['end-session']();
+    if (top.type === 'review' && UI.session && UI.session.map && UI.session.phase === 'task') A['mm-review-off'](); // zihin haritasından kart moduna
+    else if (top.type === 'review') A['end-session']();
     else if (top.type === 'card-form') A['cancel-draft']();
     else popLayer();
     return true;
@@ -12282,7 +13443,9 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
       if (t.dataset.field === 'no') { // kart numarası elle: kartın üstündeki numaralar hemen değişsin (yazarken sayfa yenilenmez)
         UI.draft.noManual = true; const n = String(draftNo());
         $$('#layers .pcard__title b, #layers .pcard .no').forEach((el) => { el.textContent = n; });
+        $$('#layers .mm-c__n').forEach((el) => { el.textContent = 'Kart ' + n; });
       }
+      if (t.dataset.field === 'konu') $$('#layers .mm-c__t').forEach((el) => { el.textContent = t.value.trim() || 'Konu adı'; }); // haritanın ortası
       return;
     }
     if (t.dataset.sheet && UI.sheet) { // yazmaya başlayınca hata yazısı kalkar
