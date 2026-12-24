@@ -1581,7 +1581,8 @@ body.has-mini .layer__body { padding-bottom: 76px; }
 body.has-mini-mk .layer__body { padding-bottom: 124px; }
 body.has-mini:not(.sheet-open) .toast { bottom: calc(var(--tabbar-h) + 96px + var(--sab)); }
 body.has-mini-mk:not(.sheet-open) .toast { bottom: calc(var(--tabbar-h) + 124px + var(--sab)); }
-body.fbar-open:not(.sheet-open):not(.cam-open) .toast { bottom: calc(150px + var(--sab)); } /* dosyanın düğmelerini örtmesin (0.47) */
+body.fbar-open:not(.sheet-open):not(.cam-open) .toast { bottom: calc(150px + var(--sab)); }
+body.km-open:not(.sheet-open):not(.cam-open) .toast { bottom: calc(172px + var(--sab)); } /* dosyanın düğmelerini örtmesin (0.47) */
 body.sheet-open .mini { z-index: 65; }
 body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
 /* ses kutucuğu: çalıyor, duraklatıldı, kaldığı yer */
@@ -2060,6 +2061,38 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
 .fb .ico { width: 23px; height: 23px; stroke-width: 2; }
 .fb:active { background: var(--paper-3); }
 .fb[data-act="f-del"] { color: var(--danger); }
+/* basılı tutunca (0.50): geçebileceği katmanlar, parmağın üstündeki dosya, bırakılacak yer */
+.km { flex: 1; min-width: 0; display: grid; gap: 5px; }
+.km__t { margin: 2px 0 0; text-align: center; color: var(--ink-2); font: 700 13.5px/1.2 var(--font-ui); }
+.km__row { display: flex; justify-content: safe center; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.km__row::-webkit-scrollbar { display: none; }
+.km__b { flex: 1 0 64px; max-width: 124px; min-height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px 3px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); font: 700 12.5px/1.12 var(--font-ui); text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.km__b b { font: 800 19px/1 var(--font-ui); color: var(--accent); }
+.km__b[aria-pressed="true"] { border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--paper)); }
+.km__b:active, .km__b.is-over { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.km__b:active b, .km__b.is-over b { color: inherit; }
+.lift { position: fixed; left: 0; top: 0; z-index: 200; width: 0; height: 0; pointer-events: none; }
+.lift__in { position: absolute; left: 0; bottom: 22px; width: max-content; display: flex; flex-direction: column; align-items: center; gap: 8px; transform: translateX(-50%); }
+.lift__f { display: block; }
+.lift__f > .thumb, .lift__m { flex: none; max-width: none; margin: 0; box-shadow: 0 14px 30px rgba(0, 0, 0, .38); transform-origin: 50% 100%; animation: lift-in .13s cubic-bezier(.2, .8, .3, 1); }
+.lift__m { width: max-content; max-width: min(230px, 62vw); padding: 7px 11px 8px; border-radius: 12px; border: 2px solid var(--c); background: #fbf6ea; color: #2a2318; font: 600 14.5px/1.3 var(--font-ui); }
+.lift__m b { display: block; color: var(--c); font: 800 13px/1.3 var(--font-ui); }
+.lift__m span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.lift__m img { display: block; max-width: 128px; max-height: 84px; margin-top: 4px; border-radius: 7px; }
+.lift__t { position: relative; z-index: 2; padding: 6px 12px; border-radius: 10px; background: var(--ink); color: var(--paper); font: 800 15px/1.25 var(--font-ui); white-space: nowrap; box-shadow: 0 4px 12px rgba(0, 0, 0, .3); }
+.lift__t[hidden] { display: none; }
+@keyframes lift-in { from { opacity: .2; transform: scale(.75); } }
+.pdf-nes { gap: 2px; }
+.pdf-nes .switch { min-height: 46px; }
+.slot--ed .thumb { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.thumb.is-lifted, .mm-n.is-lifted { opacity: .4; }
+body.lifting #toast, body.lifting #mini-root { visibility: hidden; } /* bırakılacak yeri örtmesin */
+body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border-style: dashed; }
+.slot--ed.is-over { border-style: solid !important; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.mm-n.is-over { z-index: 25; }
+.mm-n.is-over .mm-f { background: color-mix(in srgb, var(--c) 26%, var(--mm-bg)); box-shadow: 0 0 0 6px color-mix(in srgb, var(--c) 26%, var(--mm-bg)), 0 0 0 8.5px var(--c); }
+.is-land.thumb, .mm-n.is-land .mm-f { animation: km-land 1.05s ease-out; }
+@keyframes km-land { 0%, 45% { box-shadow: 0 0 0 4px var(--c, var(--accent)); } 100% { box-shadow: 0 0 0 4px transparent; } }
 .mm-n.is-selb .mm-f { border-radius: 8px; background: color-mix(in srgb, var(--c) 20%, transparent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 20%, transparent); }
 .mm-k.is-on span { transform: rotate(45deg); }
 .mm-k span { transition: transform .15s; }
@@ -2088,6 +2121,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
 .mini-b { flex: 0 1 56px; min-width: 46px; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 3px 1px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper-2); color: var(--ink); font: 800 12px/1 var(--font-ui); cursor: pointer; }
 .mini-b .ico { width: 20px; height: 20px; stroke-width: 2.1; color: var(--accent); }
 @media (max-width: 380px) { .f-view { padding: 0 9px; } .fs__b, .fb { font-size: 11.5px; } .saverow { gap: 4px; } .mini-b { min-width: 42px; font-size: 11px; } .f-foot .btn .ico { display: none; } }
+@media (prefers-reduced-motion: reduce) { .lift__f > .thumb, .lift__m, .is-land.thumb, .mm-n.is-land .mm-f { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .f-strip.is-in, .f-bar.is-in, .f-strip.is-out, .f-bar.is-out { animation: none; } }
 @media (orientation: landscape) and (max-height: 480px) { .f-foot { padding-top: 5px; padding-bottom: 5px; } .f-fields { padding-top: 4px; padding-bottom: 4px; } }
 
@@ -3830,7 +3864,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
   const ACC = window.BO_ACCOUNT && window.BO_ACCOUNT.enabled ? window.BO_ACCOUNT : null; // üyelik (telefon uygulaması)
   const DEV = !!window.__BO_DEV; // yalnızca geliştirme/test sayfaları
   const CLOUD_READY = false; // bulut paketi hazır olunca açılacak; şimdilik her şey cihazda
-  const APP_VERSION = '0.49';
+  const APP_VERSION = '0.50';
 
   /* ---------- güvenli şablon ---------- */
   function Raw(s) { this.s = s; }
@@ -4931,6 +4965,102 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     list.filter((x) => (x.of || '') === (nf.of || '')).forEach((x) => relevel(photos, slot, x, CHILD[slot], fid(nf)));
     normFiles(photos);
     return true;
+  }
+  /* ---------- Katman değiştirme (0.50) ----------
+     1 Ana Başlıklar, 2 Genel Kazanımlar, 3 ve sonrası Öğrendiğim Detaylar'ın katları. Dosya başka bir katmana altındakiler ve
+     cevaplarıyla geçer (relevel).
+     Boş katman kuralı: taşıma ya da silme bir katmanda hiçbir şey bırakmazsa altındaki bütün katmanlar birer katman çıkar; kartta
+     boş bölüm, haritada fazladan dal kalmaz (kmSettle). Baştan beri boş olan katmana (ana başlıksız kart gibi) dokunulmaz. */
+  const KM_NAME = (t) => (t === 1 ? 'Ana Başlık' : t === 2 ? 'Genel Kazanım' : 'Detay');
+  /* soru tarafının dosyaları ekrandaki sırasıyla: { id, f, slot, lay: katmanı, up: bağlı olduğu dosya, i: sırası, x: adı } */
+  function kmTree(ph, PA) {
+    PA = PA || filePaths(ph); const M = detMap(ph, PA); const kids = {}; const tops = []; const l = []; const by = {};
+    FRONT_ORDER.forEach((k) => namedFiles(ph, k, PA).forEach((x) => { if (x.top) tops.push(x); else (kids[x.f.of] = kids[x.f.of] || []).push(x); }));
+    const add = (x) => {
+      const id = fid(x.f); if (by[id]) return;
+      l.push(by[id] = { id, f: x.f, slot: x.slot, lay: x.slot === 'ana' ? 1 : x.slot === 'baslik' ? 2 : 2 + (M[id] || 1), up: x.top ? '' : x.f.of, i: l.length, x });
+      (kids[id] || []).forEach(add);
+    };
+    tops.forEach(add); return { l, by };
+  }
+  const kmUnder = (T, x, id) => { for (let q = x; q; q = T.by[q.up]) if (q.id === id) return true; return false; }; // kendisi ya da altındaki
+  const kmSame = (ph, PA) => FRONT_ORDER.map((k) => namedFiles(ph, k, PA).map((x) => fid(x.f) + ':' + x.name + ':' + (x.top ? '' : x.f.of)).join()).join('|'); // yerlerin özeti
+  /* t katmanına geçince kime bağlanır ('' bağsız, null: bağlanacak dosya yok). Yukarı çıkarken eski üstünün yanına; aşağı inerken
+     hemen önündeki kardeşinin altına (yoksa sonrakinin; daha derine inerken o katmanda kendinden önceki son dosyanın) */
+  function kmPar(T, me, t) {
+    if (t <= 1) return '';
+    const l = T.l.filter((x) => x.lay === t - 1 && !x.f.bos && !kmUnder(T, x, me.id));
+    if (t <= me.lay) { let a = me; while (a && a.lay > t) a = T.by[a.up]; if (a && a !== me && a.lay === t) return a.up; return l.length === 1 ? l[0].id : ''; }
+    if (!l.length) return t === 3 && !T.l.some((x) => x.lay === 2) ? '' : null; // kartta hiç kazanım yoksa serbest detay olur
+    const sib = t - 1 === me.lay ? l.filter((x) => x.up === me.up) : []; const use = sib.length ? sib : l; const pre = use.filter((x) => x.i < me.i);
+    return (pre.length ? pre[pre.length - 1] : use[0]).id;
+  }
+  /* bir dosya yeni katmana altındakilerle çıkar; sırası, dalı ve (yeri boşsa) elle verilmiş numarası kalır */
+  function kmLift(ph, slot, f, to, of) {
+    const n = f.n; const dal = f.dal; const dad = f.dad; relevel(ph, slot, f, to, of);
+    if (dal) { f.dal = dal; if (dad) f.dad = dad; }
+    if (n > 0 && !(ph[to] || []).some((x) => x !== f && (x.of || '') === (f.of || '') && x.n === n)) f.n = n;
+  }
+  /* boşalan katmanın (1 ya da 2) altındakiler birer katman çıkar. Daha derindekiler zaten bir üste bağlı, onlarla gelir; bağsız
+     detaylar join'e bağlanır: boşalan katmandaki dosyanın bağlı olduğu yere birleşirler */
+  function kmRise(ph, lay, join) {
+    const up = (k, to, of) => namedFiles(ph, k).filter((x) => x.top).forEach((x) => kmLift(ph, k, x.f, to, of));
+    if (lay === 1) up('baslik', 'ana', ''); DET_SLOTS.forEach((k) => up(k, 'baslik', lay === 1 ? '' : join));
+  }
+  const kmHad = (ph) => ({ 1: (ph.ana || []).length > 0, 2: (ph.baslik || []).length > 0 }); // işlemden önce dolu katmanlar
+  function kmSettle(ph, had, join) { // kaç katman çıkıldığını döndürür
+    let n = 0;
+    for (; n < 4; n++) {
+      const lay = had[1] && !(ph.ana || []).length ? 1 : had[2] && !(ph.baslik || []).length ? 2 : 0;
+      if (!lay || !detCount(ph) && !(lay === 1 && (ph.baslik || []).length)) break;
+      kmRise(ph, lay, join); normFiles(ph);
+    }
+    return n;
+  }
+  /* Dosyanın yerini değiştir. o: { lay } bir katmana; { near } bir dosyanın yanına (onun katmanına, onun bağlı olduğu yere; kardeşiyse
+     ikisi yer değiştirir); { of } bir dosyanın altına (haritada dala bırakınca). Olmazsa null; olursa { rose: çıkan katman sayısı,
+     melt: katmanında tek dosyaydı, aşağı inince katman boşaldı ve altındakiler onun yanına çıktı, swap: yer değiştirdiği dosya } */
+  function kmGo(ph, id, o) {
+    const T = kmTree(ph); const me = T.by[id]; if (!me) return null; const had = kmHad(ph); let t = o.lay || 0; let of = null; const alone = !T.l.some((x) => x !== me && x.lay === me.lay);
+    if (o.of) { const p = T.by[o.of]; if (!p || p.f.bos || kmUnder(T, p, id)) return null; of = p.id; t = p.lay + 1; }
+    else if (o.near) {
+      const y = T.by[o.near]; if (!y || y === me) return null; t = y.lay;
+      if (!kmUnder(T, y, id) && (y.up || t <= me.lay || !alone)) {
+        of = y.up;
+        if (t === me.lay && of === me.up && y.slot === me.slot) { swapFiles(ph[me.slot], me.f, y.f); normFiles(ph); return { swap: y.id }; }
+      }
+    }
+    if (!t || (of === null && t === me.lay) || (of === me.up && t === me.lay)) return null;
+    if (of === null) of = kmPar(T, me, t);
+    if (of === null) {
+      if (!alone || !T.l.some((x) => x !== me && x.lay === t)) return null; // orada bağlanacak dosya yok
+      T.l.filter((x) => x.up === id).forEach((x) => kmLift(ph, x.slot, x.f, me.slot, me.up));
+      if (me.lay < 3) kmRise(ph, me.lay, me.up);
+      normFiles(ph); const r = t - 1 > me.lay ? kmGo(ph, id, o.near ? o : { lay: t - 1 }) : null;
+      return { melt: 1, rose: 1 + ((r && r.rose) || 0) };
+    }
+    relevel(ph, me.slot, me.f, t === 1 ? 'ana' : t === 2 ? 'baslik' : of ? CHILD[T.by[of].slot] : 'ogren', of); normFiles(ph);
+    return { rose: kmSettle(ph, had, me.lay !== 2 ? '' : t < 2 ? id : me.up) }; // yukarı çıkan dosyadan boşalan katmana çıkanlar onun altına girer
+  }
+  /* kopyada dene: yeni hâli, dosyanın yeni katmanı ve adı; olmuyorsa ya da hiçbir şey değişmiyorsa null */
+  function kmTry(ph, id, o) {
+    const q = clone(ph); const r = kmGo(q, id, o); if (!r) return null; normFiles(q);
+    const PA = filePaths(q); const key = kmSame(q, PA); if (key === kmSame(ph)) return null;
+    const x = kmTree(q, PA).by[id]; return { ph: q, key, lay: x.lay, x: x.x, rose: r.rose || 0, melt: !!r.melt, swap: r.swap || '' };
+  }
+  /* dosyanın geçebileceği katmanlar (şimdiki de): alttaki düğmeler */
+  function kmOpts(ph, id) {
+    const T = kmTree(ph); const me = T.by[id]; if (!me) return []; const out = []; const seen = {}; const max = T.l.reduce((m, x) => Math.max(m, x.lay), 1) + 1;
+    for (let t = 1; t <= max; t++) {
+      if (t === me.lay) { out.push({ t, cur: true }); continue; }
+      const r = kmTry(ph, id, { lay: t }); if (r && !seen[r.key]) { seen[r.key] = 1; out.push({ t, r }); }
+    }
+    return out;
+  }
+  /* iki dosya yer ve ad değiştirir: bağlı oldukları dosya, elle verilen numara ve dal da */
+  function swapFiles(list, fa, fb) {
+    const a = list.indexOf(fa); const b = list.indexOf(fb); list[a] = fb; list[b] = fa;
+    ['of', 'n', 'p', 'dal', 'dad'].forEach((k) => { const o = fa[k]; if (fb[k] === undefined) delete fa[k]; else fa[k] = fb[k]; if (o === undefined) delete fb[k]; else fb[k] = o; });
   }
   /* Numaralar değişince (üstüne başlık, elle numara) kartta bekleyen hata adresleri de yeni numaraya geçer: eski ve yeni
      dosyalar kimlikleriyle eşlenir. İşaretli bilgiler böylece doğru dosyayı göstermeye devam eder. */
@@ -6762,6 +6892,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
   function pickFile() { const dr = UI.draft; const p = dr && dr.pick; return p && p.slot ? (dr.photos[p.slot] || []).find((f) => fid(f) === p.fid) || null : null; }
   function pickHtml() {
     const dr = UI.draft; const p = dr.pick; const map = !!dr.mapView; const b = (act, ic, l, aria) => html`<button class="fb" type="button" data-act="${act}" aria-label="${aria || l}">${icon(ic)}<span>${l}</span></button>`;
+    if (p.km) return html`<div class="km"><p class="km__t">Hangi katmana? Sürükle ya da dokun.</p><div class="km__row">${kmOpts(dr.photos, p.km).map((o) => html`<button class="km__b" type="button" data-act="f-km" data-lay="${o.t}" aria-pressed="${o.cur ? 'true' : 'false'}" aria-label="${o.t + '. katman: ' + KM_NAME(o.t) + (o.cur ? ' (şimdi burada)' : '')}"><b>${o.t}</b><span>${KM_NAME(o.t)}</span></button>`)}</div></div>`; // katman değiştirme (0.50)
     if (p.konu) { const n = konuAns(dr.photos); const has = (dr.photos.konu || []).some((f) => !f.bos) || n; return html`${has ? b('f-view', 'eye', 'Görüntüle', 'Konuyu görüntüle') : ''}${b('f-kons', 'flip', 'Konu Açıklaması', n ? 'Konu Açıklaması ekle (' + n + ' var)' : 'Konu Açıklaması ekle')}${b('f-ks', 'text', 'Kısa cevap', 'Konunun kısa cevabı')}`; }
     const f = pickFile(); const ans = isAns(p.slot); const free = p.slot === 'konu' || p.slot === 'cevap';
     return html`${b('f-view', 'eye', 'Görüntüle')}${!map && !ans && !free ? b('f-swap', 'sync', 'Değiştir', 'Soruyu değiştir') : ''}${UST_NAME[p.slot] ? b('f-ust', 'mvup', 'Üstüne ekle', 'Üstüne yeni ' + UST_NAME[p.slot] + ' ekle') : ''}${b('f-num', 'edit', canAd(f) ? 'Adı, no' : 'Numarası', canAd(f) ? 'Kısa adını ve numarasını değiştir' : 'Numarasını değiştir')}${map && !ans && !free ? b('f-ks', 'note', 'Kısa cevap', ksOf(f).length ? 'Kısa cevabını düzenle' : 'Kısa cevap ekle') : ''}${b('f-del', 'trash', 'Sil')}`;
@@ -6788,7 +6919,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     const ly = formLy(); const dr = UI.draft; if (!ly || !dr) return; const a = ly.querySelector('#fstrip'); const b = ly.querySelector('#fbar'); if (!a || !b) return;
     if (dr.pick && !dr.pick.konu && !pickFile()) dr.pick = null; const was = first ? UI.fp || {} : {};
     putPanel(a, dr.add ? stripHtml() : '', was.add); putPanel(b, dr.pick ? pickHtml() : '', was.pick); UI.fp = { add: !!dr.add, pick: !!dr.pick };
-    document.body.classList.toggle('fbar-open', !!dr.pick); b.setAttribute('aria-label', dr.pick ? (dr.pick.konu ? 'Konu' : fileName(dr.photos, dr.pick.slot, { id: dr.pick.fid })) : '');
+    document.body.classList.toggle('fbar-open', !!dr.pick); document.body.classList.toggle('km-open', !!dr.pick && !!dr.pick.km); b.setAttribute('aria-label', dr.pick ? (dr.pick.konu ? 'Konu' : fileName(dr.photos, dr.pick.slot, { id: dr.pick.fid })) : '');
     const st = dr.mapView && dr.mm; if (st) st.pad = dr.add ? a.offsetHeight : 0;
     const pk = pickKey(); $$('.mm-n', ly).forEach((n) => n.classList.toggle('is-selb', !!pk && n.dataset.k === pk)); $$('.mm-k', ly).forEach((k) => k.classList.toggle('is-on', !!dr.add && !!dr.add.k && k.dataset.k === dr.add.k && !isAns(addSpec(dr.add).slot)));
     $$('.slot--ed .thumb[data-fid]', ly).forEach((t) => t.classList.toggle('is-selb', !!dr.pick && t.dataset.fid === dr.pick.fid)); $$('.slot--ed', ly).forEach((s) => { const on = !!dr.add && s.dataset.slot === dr.add.key && (+s.dataset.lay || 0) === (dr.add.lay > 1 ? dr.add.lay : 0); s.classList.toggle('is-add', on); const p = s.querySelector('.slot__add'); if (p) p.setAttribute('aria-expanded', on ? 'true' : 'false'); });
@@ -6815,7 +6946,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
   }
   function footSync() { const ly = formLy(); const b = ly && ly.querySelector('.f-foot [data-act="save-draft"]'); if (!b) return; const d = document.createElement('div'); d.innerHTML = String(saveBtn(UI.draft)); const n = d.firstElementChild; if (b.outerHTML !== n.outerHTML) b.replaceWith(n); }
   function formMount(ly) {
-    if (!ly.classList.contains('layer--f')) { UI.fp = null; document.body.classList.remove('fbar-open'); return; }
+    if (!ly.classList.contains('layer--f')) { UI.fp = null; document.body.classList.remove('fbar-open', 'km-open'); return; }
     formPanels(true);
     const ty = (on) => { if (ly.classList.contains('is-typing') === on) return; ly.classList.toggle('is-typing', on); if (on && UI.draft && UI.draft.mapView) setTimeout(mmRefresh, 60); };
     ly.addEventListener('focusin', (e) => { if (e.target.id === 'qt-in') ty(true); });
@@ -6890,6 +7021,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     'f-ks'() { const k = pickKey(); if (!k) return; pickClose(); A['mk-open']({ dataset: { k } }); },
     'f-kons'() { stripOpen({ key: 'cevap', k: 'c-draft' }); },
     'f-del'() { const dr = UI.draft; const p = dr && dr.pick; const f = pickFile(); if (!f) return; dr.pick = null; draftDelete(p.slot, f); },
+    'f-km'(el) { const p = UI.draft && UI.draft.pick; if (!p || !p.km) return; if (el.getAttribute('aria-pressed') === 'true') { pickClose(); return; } kmApply(p.km, { lay: +el.dataset.lay }, p.fid); },
     'form-help'() { openSheet({ type: 'form-help', autofocus: false }); },
     'mm-editon'() { deckMapEdit(); },
     'mm-newcard'() { cardNewHere(); },
@@ -8281,9 +8413,10 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
           st.osel = oe.dataset.o; moPaint(st); try { if (navigator.vibrate) navigator.vibrate(14); } catch (x) { /* */ }
           const s = moStart(st, vp, st.osel, 'm', last); if (s) { s.held = true; g = s; grab(e.pointerId); }
         });
-        else if (nd && !oe) ready(() => { const n = nd.closest('.mm-n'); if (n && mkPeek(st, n.dataset.k, n)) { g.peek = true; grab(e.pointerId); } }); // soruya basılı tut: kısa cevabı
+        else if (nd && !oe) ready(() => { const n = nd.closest('.mm-n'); if (!n) return; // düzenlerken dala basılı tut: katmanını değiştir (0.50); öteki haritalarda soruya basılı tut: kısa cevabı
+          if (st.mode === 'edit') { if (liftMap(n.dataset.k, last)) { g.lift = true; if (vp.isConnected) grab(e.pointerId); } } else if (mkPeek(st, n.dataset.k, n)) { g.peek = true; grab(e.pointerId); } });
       } else if (pts.size === 2) {
-        noHold(); if (g && g.peek) mkUnpeek(st); const t = two();
+        if (g && g.lift) return; noHold(); if (g && g.peek) mkUnpeek(st); const t = two();
         if (g && g.ob) { const o = moGet(st, g.ob); g = { ob: g.ob, two: true, o: clone(o), d: t.d, a: t.a, x: t.x, y: t.y, moved: true }; grab(e.pointerId); return; } // iki parmakla: büyüt, döndür, taşı
         const r = vp.getBoundingClientRect(); g = { pinch: true, d: t.d, k: st.k, mx: t.x - r.left, my: t.y - r.top, tx: st.tx, ty: st.ty, moved: true };
       }
@@ -8292,7 +8425,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
       if (!pts.has(e.pointerId) || !g) return;
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); last = e; const st = mmSt(); if (!st) return;
       if (g.ob) { moMove(g, st, e, pts); return; }
-      if (g.peek) return; // kısa cevaba bakarken harita kaymaz
+      if (g.peek || g.lift) return; // kısa cevaba bakarken, dal taşırken harita parmakla kaymaz
       if (g.pinch && pts.size >= 2) {
         const r = vp.getBoundingClientRect(); const t = two(); const k = Math.max(MM_KMIN, Math.min(MM_KMAX, g.k * t.d / g.d));
         const cx = (g.mx - g.tx) / g.k; const cy = (g.my - g.ty) / g.k; st.k = k; st.tx = t.x - r.left - cx * k; st.ty = t.y - r.top - cy * k; apply(); return;
@@ -8307,9 +8440,9 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     const up = (e) => {
       if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId); noHold(); calm(); const st = mmSt();
       if (g && g.peek) mkUnpeek(st);
-      if (g && (g.moved || g.peek || g.held)) MM_DRAG = { at: Date.now(), x: e.clientX, y: e.clientY };
+      if (g && (g.moved || g.peek || g.held || g.lift)) MM_DRAG = { at: Date.now(), x: e.clientX, y: e.clientY };
       if (g && g.ob) { if (st) { moEnd(g, st); if (!g.moved) moShow(st); } g = null; if (pts.size && st) { const q = Array.from(pts.values())[0]; g = { x: q.x, y: q.y, tx: st.tx, ty: st.ty, moved: true }; } return; }
-      if (g && !g.moved && !g.peek && !g.pinch && !pts.size && e.type === 'pointerup' && st && st.mode === 'edit' && !(e.target.closest && e.target.closest('button')) && !stripClose(true)) pickClose(); // kart formu (0.47)
+      if (g && !g.moved && !g.peek && !g.lift && !g.pinch && !pts.size && e.type === 'pointerup' && st && st.mode === 'edit' && !(e.target.closest && e.target.closest('button')) && !stripClose(true)) pickClose(); // kart formu (0.47)
       if (pts.size === 1 && g && g.pinch) { const q = Array.from(pts.values())[0]; g = st ? { x: q.x, y: q.y, tx: st.tx, ty: st.ty, moved: true } : null; }
       else if (!pts.size) g = null;
     };
@@ -8945,12 +9078,17 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     ctx.font = '500 12px ' + F.u; ctx.fillStyle = PDF_INK2; ctx.fillText(o.sub, 0, y0 + tl.length * 17 + 4);
   }
   /* ---------- Zihin haritası PDF'inin seçenekleri (0.46) ----------
-     o = { w: 'q' sorular | 'qk' sorular + kısa cevaplar | 'a' cevaplar (yalnızca uzun ve kısa cevaplar), o: bağımsız nesnelerin cevabı
-     da, p: 'one' tek büyük sayfa | 'a4' kâğıtlara yay }. İkisinde de küçültme yok: 1 px hep 0,75 punto. Tek sayfada sayfa haritanın boyuna
+     o = { w: 'q' sorular | 'qk' sorular + kısa cevaplar | 'a' cevaplar (yalnızca uzun ve kısa cevaplar), p: 'one' tek büyük sayfa |
+     'a4' kâğıtlara yay, nq, na: bağımsız nesnelerin basılacak kısımları [soru, cevap] (0.50; nq soru çıktılarında, na "Cevaplar"da:
+     ikisi ayrı hatırlanır) }. İki kâğıt türünde de küçültme yok: 1 px hep 0,75 punto. Tek sayfada sayfa haritanın boyuna
      büyür; kâğıtlarda önce üst sıra soldan sağa (1, 2, 3), sonra alttaki (4, 5, 6). Kesim yerleri yazıların arasına düşürülür, komşu
      kâğıtlar kenarda biraz ortak basılır (yapıştırma payı). */
   const PDF_PT = 0.75; const PDF_R = 2; const A4W = 793.7; const A4H = 1122.5; const A4M = 34; const A4F = 24; const A4OV = 24;
-  const pdfOpt = () => { const x = S.settings.pdfMap || {}; return { w: ['q', 'qk', 'a'].indexOf(x.w) >= 0 ? x.w : 'q', o: !!x.o, p: x.p === 'a4' ? 'a4' : 'one' }; };
+  const pdfOpt = () => { // x.o: 0.49'a kadar tek düğme vardı ("cevabı da")
+    const x = S.settings.pdfMap || {}; const two = (v, d) => (Array.isArray(v) ? [v[0] ? 1 : 0, v[1] ? 1 : 0] : d);
+    return { w: ['q', 'qk', 'a'].indexOf(x.w) >= 0 ? x.w : 'q', p: x.p === 'a4' ? 'a4' : 'one', nq: two(x.nq, [1, x.o ? 1 : 0]), na: two(x.na, [0, 1]) };
+  };
+  const pdfNes = (o) => (o.w === 'a' ? o.na : o.nq); // seçili çıktıda bağımsız nesnelerin basılacak kısımları: [soru, cevap]
   const ansFont = () => '500 14px ' + mmFam().u;
   const ARS = new Map(); const arOf = (f) => f.ar || ARS.get(phAttr(f)) || 0;
   /* "Cevaplar" çıktısında dal: numarası, kısa cevabı (dalın renginde) ve uzun cevapları; soru yazmaz */
@@ -8974,10 +9112,10 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
       const from = n.vpar ? { x: n.vpar.kx, y: n.vpar.ly } : { x: 0, y: 0 }; // çizgisi de sayılır (boş parça atlanırken)
       items.push({ n, box: q, all: { x0: Math.min(c.x0, from.x) - 8, x1: Math.max(c.x1, from.x) + 8, y0: Math.min(c.y0, from.y) - 8, y1: Math.max(c.y1, from.y) + 8 } }); put({ x0: c.x0 - 4, x1: c.x1 + 4, y0: c.y0 - 6, y1: c.y1 + 6 });
     });
-    objsOf(dk).forEach((x) => {
-      const only = o.w === 'a'; if (only && !o.o) return; const q0 = moLay(x, false); const parts = []; let h = 0;
-      if (!only) { parts.push({ L: q0, y: 0, col: PDF_INK }); h = q0.h; }
-      if (o.o && (x.a || []).length) { const L = moLay(x, true); parts.push({ L, y: h ? h + 7 : 0, col: PDF_GOLD }); h = (h ? h + 7 : 0) + L.h; } if (!parts.length) return;
+    const nes = pdfNes(o); objsOf(dk).forEach((x) => {
+      const q0 = moLay(x, false); const parts = []; let h = 0;
+      if (nes[0] && (x.q || []).length) { parts.push({ L: q0, y: 0, col: PDF_INK }); h = q0.h; }
+      if (nes[1] && (x.a || []).length) { const L = moLay(x, true); parts.push({ L, y: h ? h + 7 : 0, col: PDF_GOLD }); h = (h ? h + 7 : 0) + L.h; } if (!parts.length) return;
       const t = x.r * Math.PI / 180; const dy = (h - q0.h) / 2 * x.s; const v = { x: x.x - dy * Math.sin(t), y: x.y + dy * Math.cos(t), w: x.w, h, s: x.s, t, parts }; // sorunun üst kenarı ekrandaki yerinde kalır, cevap altına eklenir
       const w2 = x.w * x.s / 2; const h2 = h * x.s / 2; const c = Math.abs(Math.cos(t)); const s = Math.abs(Math.sin(t)); const q = { x0: v.x - w2 * c - h2 * s, x1: v.x + w2 * c + h2 * s, y0: v.y - w2 * s - h2 * c, y1: v.y + w2 * s + h2 * c };
       items.push({ o: v, box: q, all: q }); put({ x0: q.x0 - 6, x1: q.x1 + 6, y0: q.y0 - 6, y1: q.y1 + 6 });
@@ -9076,15 +9214,15 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
   function pdfMapSheet(sh) {
     const dk = S.decks[sh.id]; if (!dk) return ''; const o = sh.o; const list = deckCards(dk.id); const nObj = objsOf(dk).length; const nKs = list.reduce((n, c) => n + ((c.photos || {}).ks || []).length + allPhotos(c).filter((f) => ksOf(f).length).length, 0);
     let size = ''; let a4 = ''; try { const P = pdfPlan(dk.id, o); const cm = (v) => numTr(Math.max(1, Math.round(v * PDF_PT / 72 * 2.54))); size = cm(P.W) + ' × ' + cm(P.H) + ' cm'; const G = pdfSheets(P); a4 = G.sheets.length + ' kâğıt' + (G.xs.length > 1 && G.ys.length > 1 ? ' (' + G.ys.length + ' sıra, her sırada en çok ' + G.xs.length + ')' : ''); MM_CACHE.key = ''; } catch (e) { console.warn('pdf plan', e); }
-    const about = o.w === 'a' ? 'yaklaşık ' : ''; const opt = (k, v, t, s) => html`<button class="choice__opt" type="button" role="radio" aria-checked="${o[k] === v ? 'true' : 'false'}" data-act="pdf-opt" data-k="${k}" data-v="${v}"><span class="choice__dot" aria-hidden="true"></span><span class="choice__txt"><b>${t}</b><small>${s}</small></span></button>`;
+    const nes = pdfNes(o); const about = o.w === 'a' ? 'yaklaşık ' : ''; const opt = (k, v, t, s) => html`<button class="choice__opt" type="button" role="radio" aria-checked="${o[k] === v ? 'true' : 'false'}" data-act="pdf-opt" data-k="${k}" data-v="${v}"><span class="choice__dot" aria-hidden="true"></span><span class="choice__txt"><b>${t}</b><small>${s}</small></span></button>`;
     return html`<h2 class="hstack">${icon('mmap')}<span>Zihin haritası PDF</span></h2>
       <div class="field"><span class="lbl">Ne basılsın?</span><div class="choice" role="radiogroup" aria-label="Ne basılsın?">
         ${opt('w', 'q', 'Sorular', 'Bütün dallar açık; yalnızca sorular')}
         ${opt('w', 'qk', 'Sorular + kısa cevaplar', nKs ? 'Kısa cevap sorunun altında' : 'Bu destede henüz kısa cevap yok')}
         ${opt('w', 'a', 'Cevaplar', 'Yalnızca uzun cevaplar ve kısa cevaplar; dalların numarasıyla')}</div></div>
-      ${nObj ? sw('pdf-obj', 'Bağımsız soruların cevabı gözüksün', o.w === 'a' ? (o.o ? 'Cevaplar, haritadaki yerlerinde' : 'Kapalıyken bağımsız nesneler basılmaz') : (o.o ? 'Cevabı sorusunun altında' : 'Yalnızca soruları basılır'), o.o, 'pdf-obj') : ''}
+      ${nObj ? html`<div class="field pdf-nes" role="group" aria-label="Bağımsız nesneler"><span class="lbl">Bağımsız nesneler</span>${sw('pdf-nes-0', 'Soru kısmı gözüksün', '', nes[0], 'pdf-nes')}${sw('pdf-nes-1', 'Cevap kısmı gözüksün', '', nes[1], 'pdf-nes')}</div>` : ''}
       <div class="field"><span class="lbl">Kâğıt</span><div class="choice" role="radiogroup" aria-label="Kâğıt">
-        ${opt('p', 'one', 'Tek büyük sayfa', 'Küçültme yok, sayfa haritanın boyuna büyür' + (size ? ': ' + about + size : ''))}
+        ${opt('p', 'one', 'Tek büyük sayfa', 'Küçültme yok, sayfa büyür' + (size ? ': ' + about + size : ''))}
         ${opt('p', 'a4', 'Kâğıtlara yay', 'Küçültme yok, A4' + (a4 ? ': ' + about + a4 : '') + '. Önce üst sıra soldan sağa, sonra alttaki.')}</div></div>
       <div class="actions actions--2"><button class="btn btn--primary" type="button" data-act="pdf-go">${icon('pdf')} PDF'i hazırla</button><button class="btn btn--ghost" type="button" data-act="close-sheet">Vazgeç</button></div>`;
   }
@@ -9233,10 +9371,11 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
   Object.assign(MM_ACTS, {
     'pdf-map'(el) { const dk = S.decks[el.dataset.id]; if (!dk) return; if (!deckCards(dk.id).length) { toast('Destede kart yok. Önce kart ekle.'); return; } openSheet({ type: 'pdf-map', id: dk.id, o: pdfOpt(), autofocus: false, keepScroll: true }); }, // aşağıdan menü (0.46)
     'pdf-opt'(el) { const sh = UI.sheet; if (!sh || sh.type !== 'pdf-map') return; sh.o[el.dataset.k] = el.dataset.v; renderSheet(); },
-    'pdf-obj'(el) { const sh = UI.sheet; if (!sh || sh.type !== 'pdf-map') return; sh.o.o = !!el.checked; renderSheet(); },
-    'pdf-go'() { const sh = UI.sheet; if (!sh || sh.type !== 'pdf-map') return; const id = sh.id; const o = Object.assign({}, sh.o); S.settings.pdfMap = { w: o.w, o: o.o ? 1 : 0, p: o.p }; saveSettings(); closeSheet(); return pdfMake('map', id, o); },
+    'pdf-nes'(el) { const sh = UI.sheet; if (!sh || sh.type !== 'pdf-map') return; const k = sh.o.w === 'a' ? 'na' : 'nq'; const v = sh.o[k].slice(); v[+el.id.slice(-1)] = el.checked ? 1 : 0; sh.o[k] = v; renderSheet(); }, // soru ve cevap kısmı ayrı (0.50)
+    'pdf-go'() { const sh = UI.sheet; if (!sh || sh.type !== 'pdf-map') return; const id = sh.id; const o = Object.assign({}, sh.o); S.settings.pdfMap = { w: o.w, p: o.p, nq: o.nq, na: o.na }; saveSettings(); closeSheet(); return pdfMake('map', id, o); },
     'pdf-cards'(el) { return pdfMake('cards', el.dataset.id); },
   });
+  if (window.__BO_TEST) window.__boKm = { tree: kmTree, go: kmGo, test: kmTry, opts: kmOpts, had: kmHad, settle: kmSettle, norm: normFiles, draft: () => UI.draft };
   if (window.__BO_TEST) window.__boPdf = (kind, id, o) => pdfFonts().then(() => (kind === 'map' ? pdfMap(id, o) : pdfCards(id)));
 
   const LAYERS = { mm: mmLayer, exam: examLayer, deck: deckLayer, 'card-form': cardFormLayer, card: cardLayer, review: reviewLayer, box: boxLayer, method: methodLayer, admin: adminLayer, progress: progressLayer, account: accountLayer, teach: teachLayer, class: classLayer };
@@ -9258,8 +9397,8 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     const map = !!(UI.draft && UI.draft.mapView); const li = (x) => html`<li>${x}</li>`;
     return html`<h2>Kart nasıl hazırlanır?</h2><ul class="helpl">
       ${li(html`<b>Konu</b> da bir sorudur. Yanındaki <b>+</b> ile sorusunu ekle; cevabı Konu Açıklaması'nda.`)}
-      ${map ? html`${li(html`Dalın ucundaki <b>+</b> alt dal ekler: 1, sonra 1.1, sonra 1.1.1.`)}${li(html`Dala dokun: görüntüle, üstüne ekle, numara, kısa cevap, sil. Cevabı ve ekleri <b>Görüntüle</b>'de.`)}${li('Başka bir kartın dalına dokunursan yaptıkların kaydedilir ve o karta geçersin.')}`
-        : html`${li(html`Bölümün yanındaki <b>+</b> ekleme düğmelerini indirir. Bağlanacağı dosyayı üstten seç: yalnızca onun dosyaları görünür.`)}${li('Dosyaya dokun: görüntüle, değiştir, üstüne ekle, numara, sil.')}${li(html`<b>Cevaplar</b> kartı çevirir. Oklar dosyaları sıralar, dal kurar.`)}`}
+      ${map ? html`${li(html`Dalın ucundaki <b>+</b> alt dal ekler: 1, sonra 1.1, sonra 1.1.1.`)}${li(html`Dala dokun: görüntüle, üstüne ekle, numara, kısa cevap, sil. Cevabı ve ekleri <b>Görüntüle</b>'de.`)}${li(html`Dala <b>basılı tut</b>: katmanını değiştir. Başka bir dalın üstüne sürüklersen onun altına girer; alttan katmanı da seçebilirsin.`)}${li('Başka bir kartın dalına dokunursan yaptıkların kaydedilir ve o karta geçersin.')}`
+        : html`${li(html`Bölümün yanındaki <b>+</b> ekleme düğmelerini indirir. Bağlanacağı dosyayı üstten seç: yalnızca onun dosyaları görünür.`)}${li('Dosyaya dokun: görüntüle, değiştir, üstüne ekle, numara, sil.')}${li(html`Dosyaya <b>basılı tut</b>: katmanını değiştir. Başka bir bölüme sürükle ya da alttan katmanı seç.`)}${li(html`<b>Cevaplar</b> kartı çevirir. Oklar dosyaları sıralar, dal kurar.`)}`}
       ${li(html`<b>Yazı</b> küçük bir kutu açar. Yazıp onayla; kutu sıradaki için açık kalır.`)}
       ${li('Kâğıttaki maddeleri numaralandır: 1, 2, 3… Hata adresini bu numaralarla yazacaksın. 13. maddenin 3. ip ucu için 13.3.')}
       ${UI.draft && !UI.draft.id ? li(html`<b>Zernûcî yöntemi</b>: yarından itibaren 5 gün, sırayla 5, 4, 3, 2, 1 kez anlatım.`) : li(html`<b>Değişiklikleri kaydet</b> seni ekranda bırakır. Çıkmak için sol üstteki çarpıya dokun.`)}</ul>
@@ -10685,7 +10824,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
       dr.photos = u.photos; dr.removed = dr.removed.slice(0, u.removed); dr.fill = u.fill; // dosyalar telefondan silinmemişti
       if (u.drop && fileParts(u.drop).length) dr.removed.push(u.drop); // üste eklenen başlık geri alındı: dosyası kart kaydedilince silinir
       if (UI.sheet) UI.sheet.keepScroll = true;
-      renderSheet(); renderLayers(); toast('Geri alındı: ' + u.what + '.');
+      renderSheet(); renderLayers(); toast(u.msg || 'Geri alındı: ' + u.what + '.');
     },
     /* boş soru yeri (yalnızca 0.37'de kaydedilmiş kartlarda): sıradaki eklenen dosya bu yere girsin; ya da yer (bağlı olanlarla) kalksın */
     'bos-fill'(el) { // boş yere yeni dosya: ekleme şeridi (0.47)
@@ -11742,6 +11881,28 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     saveCard(c); ss.stats.done++; ss.stats.errs += p.errs;
     closeSheet(); toast(keep ? 'Kart ' + repeatText(c.box) + ' hatırlatılacak.' : 'Kart Kitaplığa kaldırıldı.'); gotoNext();
   }
+  /* Katman değiştirme (0.50): kartta, haritada ve sıralama penceresinde ortak. show: kartta gösterilecek dosya (cevap tarafında cevabı) */
+  function kmApply(id, o, show) {
+    const dr = UI.draft; const r = dr && kmTry(dr.photos, id, o); if (!r) { pickClose(); return false; }
+    const map = !!dr.mapView; const T = kmTree(dr.photos); const me = T.by[id]; const nm = (x) => (map ? mmNum(x).t : x.name); const old = nm(me.x) + (show && show !== id ? ' ve cevabı' : ''); const now = nm(r.x);
+    const undo = dr.undo = { photos: dr.photos, removed: dr.removed.length, fill: null, what: old, msg: old + ' eski yerine döndü.' };
+    dr.photos = r.ph; dr.pick = null; dr.add = null; dr.fill = null; undo.after = JSON.stringify(dr.photos); track('katman');
+    const sect = me.lay === 1 ? 'Ana Başlıklar\'da' : me.lay === 2 ? 'Genel Kazanımlar\'da' : 'Bu katmanda';
+    toast(r.swap ? old + ' ile ' + now + ' yer değiştirdi.' : r.melt ? sect + ' başka dosya yoktu: alttakiler bir katman çıktı.'
+      : old + ' artık ' + (r.lay !== me.lay ? KM_NAME(r.lay) + ': ' : '') + now + '.' + (r.rose ? ' Boşalan katmana alttakiler çıktı.' : ''), { act: 'undo-del', label: 'Geri al' });
+    if (UI.sheet) { UI.sheet.keepScroll = true; renderSheet(); }
+    kmShow(id, show); updateCamera(); return true;
+  }
+  /* taşınan dosya görünür olsun ve kısa süre belirginleşsin */
+  function kmShow(id, show) {
+    const dr = UI.draft; const ly = formLy(); if (!ly) { renderLayers(); return; }
+    let el = null; if (dr.mapView) { formPanels(); mmPaint({ anim: true, show: 'draft-' + id }); footSync(); el = ly.querySelector('.mm-n[data-k="draft-' + id + '"]'); }
+    else {
+      formSync(); const b = ly.querySelector('.pcard__body'); el = [show, id].filter(Boolean).map((x) => ly.querySelector('.slot--ed .thumb[data-fid="' + x + '"]')).find(Boolean);
+      if (el && b) { const r = el.getBoundingClientRect(); const v = b.getBoundingClientRect(); if (r.top < v.top + 50) b.scrollTop += r.top - v.top - 60; else if (r.bottom > v.bottom - 8) b.scrollTop += r.bottom - v.bottom + 16; }
+    }
+    if (el && !reduced()) { el.classList.add('is-land'); setTimeout(() => el.classList.remove('is-land'), 1100); }
+  }
   /* Taslaktan çıkan dosya telefondan hemen silinmez: kaydedince (saveDraft) ya da karttan vazgeçince (discardDraft; yalnızca bu
      düzenlemede eklenmişse) silinir. Böylece "Geri al" ile geri gelebilir (0.38). */
   function dropDraftFile(ph) {
@@ -11758,15 +11919,16 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     const nAns = kids.filter((f) => BACK_SLOTS.some((k) => (dr.photos[k] || []).indexOf(f) >= 0)).length; const nHint = kids.length - nAns;
     const name = fileName(dr.photos, slot, ph) + (ph.bos ? ' yeri' : '');
     const undo = { photos: clone(dr.photos), removed: dr.removed.length, fill: dr.fill ? Object.assign({}, dr.fill) : null, what: name };
-    const gone = [ph].concat(kids).map(fid);
+    const gone = [ph].concat(kids).map(fid); const had = kmHad(dr.photos);
     SLOTS.forEach((k) => { dr.photos[k] = (dr.photos[k] || []).filter((f) => gone.indexOf(fid(f)) < 0); });
     [ph].concat(kids).forEach(dropDraftFile);
     if (dr.fill && gone.indexOf(dr.fill.id) >= 0) dr.fill = null;
-    normFiles(dr.photos);
+    normFiles(dr.photos); // boşalan katmana alttakiler çıkar (0.50); az önce boş katmana eklenen dosya siliniyorsa kart eklemeden önceki hâline döner
+    const back = !!dr.fresh && dr.fresh.slot === slot && JSON.stringify(dr.photos) === dr.fresh.base; const rose = ANS[slot] && !back ? kmSettle(dr.photos, had, slot === 'baslik' ? ph.of || '' : '') : 0;
     undo.after = JSON.stringify(dr.photos); dr.undo = undo;
     const what = [nHint ? nHint + ' detay' : '', nAns ? nAns + ' cevap' : ''].filter(Boolean).join(' ve ');
     if (what) undo.what += ' ve bağlı ' + what;
-    toast(name + ' silindi' + (what ? '; bağlı ' + what + ' da silindi' : '') + (freed ? '; ' + freed + ' kazanımı ana başlıksız kaldı' : '') + '.', { act: 'undo-del', label: 'Geri al' });
+    toast(name + ' silindi' + (what ? '; bağlı ' + what + ' da silindi' : '') + (freed && !rose ? '; ' + freed + ' kazanımı ana başlıksız kaldı' : '') + '.' + (rose ? ' Boşalan katmana alttakiler çıktı.' : ''), { act: 'undo-del', label: 'Geri al' });
     if (UI.sheet) UI.sheet.keepScroll = true;
     renderSheet(); renderLayers();
   }
@@ -11885,7 +12047,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
   function discardDraft() { const dr = UI.draft; if (dr) dropAdded(dr); formClose(dr, dr && dr.id); }
   /* form kapanır; geniş haritadan açıldıysa (0.47) düzenlenen kartların dalları orada açık gelir */
   function formClose(dr, id) {
-    UI.draft = null; UI.fp = null; document.body.classList.remove('fbar-open'); UI.layers = UI.layers.filter((l) => l.type !== 'card-form'); const t = UI.layers[UI.layers.length - 1];
+    UI.draft = null; UI.fp = null; document.body.classList.remove('fbar-open', 'km-open'); UI.layers = UI.layers.filter((l) => l.type !== 'card-form'); const t = UI.layers[UI.layers.length - 1];
     if (dr && dr.from === 'mm' && t && t.type === 'mm' && t.mm) {
       const st = t.mm; const ids = (dr.touch || []).concat(id || []); const M = mmModel(st); M.tops.forEach((n, i) => { if (ids.indexOf(n.cid) >= 0) st.cards = Math.max(st.cards, i + 1); });
       Object.keys(M.map).forEach((k) => { const n = M.map[k]; if (ids.indexOf(n.cid) >= 0 && n.kids.length) st.open[k] = n.kids.length; }); st.fitNext = 1;
@@ -11983,6 +12145,8 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
       if (tg) return swapInto(tg, ph, spec.slot);
       const of = ofFor(spec.slot, spec.of); if (of) ph.of = of; // hangi ana başlığın / kazanımın / detayın
       if (isAns(spec.slot) && ph.of) { dr.hof = dr.hof || {}; dr.hof[spec.slot] = ph.of; } // seçim kalır: aynı cevabın ikinci sayfası da oraya
+      const lay = spec.slot === 'ana' ? 1 : spec.slot === 'baslik' ? 2 : 0; // boş katmana ekleniyor: hemen silinirse kart eski hâline döner (0.50)
+      if (lay && !kmHad(dr.photos)[lay] && (detCount(dr.photos) || (dr.photos.baslik || []).length)) dr.fresh = { slot: spec.slot, base: JSON.stringify(dr.photos) };
       dr.photos[spec.slot].push(ph); normFiles(dr.photos);
     } else { deletePhotoFiles(ph); return null; }
     if (ph.ref) dr.added.push(ph.ref); // yazının (0.40) telefonda dosyası yok
@@ -11997,7 +12161,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     return html`<h2>Öğrendiğim Detaylar</h2>
       <p class="hlp">${lay > 1 ? 'Bir üstteki detayların uzantısı: ' + layEg(lay) + '. İstediğin kadar aşağı inebilirsin.' : SLOT_SUBS.ogren}</p>
       ${!par ? '' : lay > 1 ? ddPick(false, sp.of) : detPick(false)}
-      ${list.length ? html`<section class="detgrp" data-slot="${x}">${dalBar(sh, x)}<div class="thumbs thumbs--lg">${dalGrid(sh, x, list, (y) => thumb(y.f, no, 'del-photo', x, { draft: 1, vslot: x, nx: y, drag: x, rename: x }))}</div>${dalOut(sh, x, list)}${dragTip(list.length, par, list)}${x === 'ogren' ? moveZone('ogren') : ''}${dalTools(sh, x, list)}</section>` : html`<div class="empty-slot">Burada detay yok.</div>`}
+      ${list.length ? html`<section class="detgrp" data-slot="${x}">${dalBar(sh, x)}<div class="thumbs thumbs--lg">${dalGrid(sh, x, list, (y) => thumb(y.f, no, 'del-photo', x, { draft: 1, vslot: x, nx: y, drag: x, rename: x }))}</div>${dalOut(sh, x, list)}${dragTip(list.length, par, list)}${moveZone(x)}${dalTools(sh, x, list)}</section>` : html`<div class="empty-slot">Burada detay yok.</div>`}
       ${typed ? html`<p class="tip">${icon('info')}<span>Bu kartta yazılı ip uçları da var (${typed}). <button class="linkbtn" type="button" data-act="edit-hints-typed">Düzenle</button></span></p>` : ''}
       ${SHEET_OK}`;
   }
@@ -13795,6 +13959,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
      St.setLocal('newsSeen')): başka hesaba geçince yeniden çıkmaz. Yeni kurulumda gösterilmez. Ayarlar'da sürüm yazısının
      yanında "Yenilikler" ile yeniden açılır. */
   const NEWS = [
+    { v: '0.50', items: ['Basılı tutarak katman değiştir: kartı düzenlerken bir dosyaya basılı tut, başka bir bölüme sürükleyip bırak. Basılı tutunca alttan geçebileceği katmanlar da çıkar; sürüklemeden birine dokunabilirsin. Altındakiler ve cevapları onunla gider. Beğenmezsen "Geri al"a dokun.', 'Zihin haritasında da aynısı: haritayı düzenlerken bir dala basılı tut, başka bir dalın üstüne bırak; onun altına girer. Kartın konusunun üstüne bırakırsan ana başlık olur.', 'Boş katman kalmıyor: bir dosyayı taşıyınca ya da silince katmanında hiçbir şey kalmazsa alttaki katmanlar bir katman üste çıkar. Haritada da arada fazladan dal kalmaz.', 'Zihin haritası PDF\'inde bağımsız nesnelerin soru kısmını ve cevap kısmını ayrı ayrı açıp kapatabilirsin.'] },
     { v: '0.49', items: ['Sekmeler arasında geçerken ekran artık yanıp sönmüyor: sayfa dokunduğun anda yerinde. Uygulama açık temada açılırken de bir an koyu görünmüyor.', 'Fotoğraflı kartlar daha çabuk açılıyor; kartı çevirince ve sıradaki karta geçince fotoğraflar beklemeden geliyor. Dokununca büyüyen fotoğrafın yerinde artık siyah ekran yok. (Eski fotoğrafların küçük kopyaları uygulama açıkken arkada bir kez hazırlanır; asıl fotoğraflara dokunulmaz.)', 'Kalabalık zihin haritası takılmadan açılıyor, gezdirirken ve büyütürken akıcı.', 'İnce uzun fotoğrafların (ekran görüntülerinin) altı tam ekranda kesiliyordu; artık tamamı sığıyor.', 'Kart ararken yazma takılmıyor. Otomatik yedek alınırken uygulama yavaşlamıyor; bildirimi de "Kart hazır" gibi az önce çıkan bir bildirimi silmiyor.'] },
     { v: '0.48', items: ['Tekrar ederken cevabı büyütünce altında Bildim ve Bilemedim var (sesli cevapta alttaki çalarda). Bilemedim dediklerin "Hata adresi yaz"a basınca yazılı gelir; numarasını yazman gerekmez. İşaretler zihin haritasındakilerle ortak: kart modunda da haritada da aynı görünür.', 'Tekrar ekranında alttaki düğmeler hem kart modunda hem zihin haritasında tek ince sıra oldu; kartın yeri büyüdü.', 'Kaçıncı tekrarda olduğun artık üstte. "Geri al" sağ üstteki ok. "Bu kartta zorlanıyorum" kart modunda, "Nasıl yapılır?"ın yanında.'] },
     { v: '0.47', items: ['Kart hazırlamak sadeleşti: Kart no ve Konu üstte tek satır, ekranın kalanı kartın ya da zihin haritasının. Kart hazırlarken de harita tam ekran.', 'Bölümün yanındaki ya da dalın ucundaki +\'ya dokununca altı düğme (fotoğraf, video, ses, yazı, galeri, PDF) yukarıdan iner. "Yazı" küçük bir kutu açar: yaz, onayla; kutu sıradaki için açık kalır.', 'Üstten dosya1\'i seçince ekranda yalnızca ona bağlı dosyalar görünür. Başka dosyaya bağlı ya da bağımsız olanlar şerit kapanınca geri gelir.', 'Dosyaya ya da dala dokununca düğmeleri alttan çıkar: Görüntüle, Değiştir, Üstüne ekle, Numarası, Kısa cevap, Sil. Cevabı ve ekleri Görüntüle\'de. Yazıyı düzenlerken de "Bu dosyaya ekle" var.', '"Değişiklikleri kaydet" artık ekrandan çıkarmaz; o ana kadar yaptıklarını kaydeder. Çıkmak için × işaretine dokun.', 'Zihin Haritası Modu\'nda Düzenle: dal ekleme, değiştirme ve silme geniş haritadan da yapılır. Başka bir kartın dalına dokununca yaptıkların kaydedilir ve o karta geçilir. "+ Kart" aynı haritada yeni kart açar.', 'Pencerelerdeki uzun açıklamalar gizli; başlığın yanındaki "?" ile açılır. Yazı ve ses pencerelerinde tek Kaydet var; cevabını, uzantısını, ekini eklemek için yanındaki küçük düğmelere dokun.'] },
@@ -15416,24 +15581,17 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
     if (s.over) s.over.classList.remove('is-over');
     if (drop && s.over) dropFile(s.slot, s.fid, s.over);
   }
-  /* Başka bölüme taşıma (0.34): Ana Başlıklar, Genel Kazanımlar ve Öğrendiğim Detaylar arasında. Dosya yeni bölümün sonuna, bağsız
-     olarak gider ve oranın sıradaki numarasını alır; cevapları da arka yüzde yeni bölümün cevaplarına geçer. Altındakiler
-     (kazanımları, detayları ve onların cevapları) onunla gider, adları yeni yerinden gelir (0.44). */
-  const MOVE_TO = { ana: ['baslik', 'ogren'], baslik: ['ana', 'ogren'], ogren: ['ana', 'baslik'] };
+  /* Başka bölüme taşıma (0.34; 0.50'den beri basılı tutup katman değiştirmeyle aynı: kmApply). Altındakiler ve cevapları onunla gider,
+     adları yeni yerinden gelir; yeni bölümde en yakın üst dosyaya bağlanır; boşalan bölüme alttakiler çıkar. */
+  const MOVE_TO = { ana: ['baslik', 'ogren'], baslik: ['ana', 'ogren'], ogren: ['ana', 'baslik'], ipucu: ['ana', 'baslik'], ekipucu: ['ana', 'baslik'] };
   function moveZone(slot) {
     if (!MOVE_TO[slot]) return '';
     return html`<div class="movezone"><p class="movezone__t">${icon('move')}<span>Başka bölüme taşımak için dosyaya basılı tut, aşağıdakilerden birine sürükle.</span></p>
       <div class="movezone__row">${MOVE_TO[slot].map((k) => html`<span class="movezone__to" role="button" tabindex="0" data-act="move-hint" data-drop="${slot}" data-to="${k}">${SLOT_NAMES[k]}</span>`)}</div></div>`;
   }
   function moveFileTo(from, id, to) {
-    const dr = UI.draft; const P = dr && dr.photos; if (!P || !MOVE_TO[from] || MOVE_TO[from].indexOf(to) < 0) return;
-    const list = P[from] || []; const i = list.findIndex((f) => fid(f) === id); if (i < 0) return;
-    const f = list[i];
-    const oldName = fileName(P, from, f); const kids = CHILD[from] && (P[CHILD[from]] || []).some((k) => k.of === fid(f));
-    relevel(P, from, f, to, ''); // altındakiler ve cevapları da gider (0.44); dalı eski bölümde kalır
-    normFiles(P); dr.undo = null; track('tasi');
-    toast(oldName + ' ' + dative(SLOT_NAMES[to]) + ' taşındı, yeni adı ' + fileName(P, to, f) + '.' + (kids ? ' Altındakiler de onunla gitti.' : ''));
-    renderSheet(); renderLayers(); updateCamera();
+    if (!UI.draft || !MOVE_TO[from] || MOVE_TO[from].indexOf(to) < 0) return;
+    if (!kmApply(id, { lay: to === 'ana' ? 1 : to === 'baslik' ? 2 : 3 })) toast(SLOT_NAMES[to] + ' için bağlanacağı bir dosya yok; önce bir üst bölüme dosya ekle.');
   }
   function dropFile(slot, id, t) {
     if (t.dataset.to) { moveFileTo(slot, id, t.dataset.to); return; }
@@ -15448,9 +15606,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
       const b = list.findIndex((f) => fid(f) === t.dataset.fid); if (b < 0 || b === a) return;
       const fb = list[b]; const oldB = pathName(before[fid(fb)]);
       if (isUnder(dr.photos, id, fid(fb)) || isUnder(dr.photos, fid(fb), id)) { toast(oldA + ' ile ' + oldB + ' alt alta; yer değiştiremez. Adına dokunup numarasını değiştirebilirsin.'); return; }
-      list[a] = fb; list[b] = fa; // yer ve ad değiştirirler: bağlı oldukları dosya, elle verilen numara ve dal da
-      ['of', 'n', 'p', 'dal', 'dad'].forEach((k) => { const o = fa[k]; if (fb[k] === undefined) delete fa[k]; else fa[k] = fb[k]; if (o === undefined) delete fb[k]; else fb[k] = o; });
-      normFiles(dr.photos); toast(oldA + ' ile ' + oldB + ' yer değiştirdi.');
+      swapFiles(list, fa, fb); normFiles(dr.photos); toast(oldA + ' ile ' + oldB + ' yer değiştirdi.');
     } else {
       const of = t.dataset.of || ''; if ((fa.of || '') === of || (!of && HINT_SLOTS[slot])) return;
       list.splice(a, 1); delete fa.n; if (of) fa.of = of; else delete fa.of; list.push(fa); // o dosyanın sonuncusu olur
@@ -15485,7 +15641,120 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
   });
   document.addEventListener('mouseup', () => { const s = DRAG.s; if (s && !s.touch) dragEnd(s, true); });
   document.addEventListener('contextmenu', (e) => { if (e.target.closest && e.target.closest('.thumb[data-drag]')) e.preventDefault(); });
-  document.addEventListener('dragstart', (e) => { if (e.target.closest && e.target.closest('.thumb')) e.preventDefault(); }); // tarayıcının kendi resim sürüklemesi araya girmesin
+  document.addEventListener('dragstart', (e) => { if (e.target.closest && e.target.closest('.thumb, .mm-vp')) e.preventDefault(); }); // tarayıcının kendi resim sürüklemesi araya girmesin
+
+  /* =========================================================
+     BASILI TUTUP KATMAN DEĞİŞTİRME (0.50)
+     Kart formunda dosyaya, haritada dala basılı tutunca dosya parmağın üstüne kalkar, alttan geçebileceği katmanlar çıkar. Kartta bir
+     bölüme, haritada bir dalın ya da kartın konusunun üstüne, ikisinde de alttaki katmanlardan birine bırakılır; bırakmadan önce yeni
+     yeri ve adı üstünde yazar (kmTry ile denenir). Sürüklemeden bırakınca katmanlar ekranda kalır, dokunarak da seçilir. Cevap tarafında
+     cevaba basılı tutunca sorusu cevabıyla birlikte geçer.
+     ========================================================= */
+  const LIFT = { s: null, w: null };
+  function liftBegin(o) { // o: { id: soru dosyası, fid: tutulan (cevap olabilir), slot, el, x, y, map }
+    const dr = UI.draft; const me = dr && !LIFT.s && !UI.sheet ? kmTree(dr.photos).by[o.id] : null; if (!me || me.f.bos) return false;
+    const map = !!o.map; const r = o.el.getBoundingClientRect(); const g = document.createElement('div'); g.className = 'lift'; g.setAttribute('aria-hidden', 'true');
+    let body;
+    if (map) { const n = o.node; const im = o.el.querySelector('.mm-f img'); body = '<div class="lift__m" style="--c:' + mmColor(n.ci, 'light') + '"><b>' + ESC(n.num.t) + '</b>' + (im && im.src ? '<img alt="" src="' + ESC(im.src) + '">' : '<span>' + ESC(n.ad || n.text || EK_NAME[n.f.type] || 'Fotoğraf') + '</span>') + '</div>'; }
+    g.innerHTML = '<div class="lift__in"><span class="lift__t" hidden></span>' + (body || '') + '</div>'; const box = g.firstChild;
+    if (!map) { const c = o.el.cloneNode(true); ['data-act', 'data-fid', 'data-slot'].forEach((a) => c.removeAttribute(a)); c.classList.remove('is-selb', 'is-par'); c.style.width = Math.round(r.width * 0.86) + 'px'; c.style.height = Math.round(r.height * 0.86) + 'px'; const q = document.createElement('div'); q.className = 'thumbs lift__f'; q.appendChild(c); box.appendChild(q); }
+    document.body.appendChild(g);
+    const s = LIFT.s = Object.assign({}, o, { me, g, box, t: box.firstChild, w2: box.lastChild.offsetWidth / 2, x0: o.x, y0: o.y, memo: {}, key: null, r: null, hi: [], moved: false, raf: 0, tw: 0, bh: 0 });
+    if (map) { const st = dr.mm; const M = mmModel(st); s.vis = mmLayout(st, M).filter(mmOwn); s.T = kmTree(dr.photos); }
+    dr.pick = { slot: o.slot, fid: o.fid, km: o.id }; formPanels(); o.el.classList.add('is-lifted'); document.body.classList.add('dragging', 'lifting');
+    try { if (navigator.vibrate) navigator.vibrate(14); } catch (e) { /* */ }
+    liftMove(o.x, o.y); s.raf = requestAnimationFrame(liftTick); return true;
+  }
+  /* parmağın altındaki yer: { o: kmGo'nun isteği, hi: belirginleşecek öğe }; yoksa null */
+  function liftSpot(s, x, y) {
+    const el = document.elementFromPoint(x, y); if (!el) return null;
+    const b = el.closest('#fbar .km__b'); if (b) return +b.dataset.lay === s.me.lay || Math.hypot(x - s.x0, y - s.y0) < 36 ? null : { o: { lay: +b.dataset.lay }, hi: b }; // düğmeler parmağın altında açıldıysa ufak kıpırtı seçmesin
+    if (el.closest('#fbar, #fstrip')) return null;
+    if (s.map) {
+      const st = UI.draft.mm; const vp = mmVp(); if (!st || !vp) return null; const v = vp.getBoundingClientRect(); if (x < v.left || x > v.right || y < v.top || y > v.bottom) return null;
+      const px = (x - v.left - st.tx) / st.k; const py = (y - v.top - st.ty) / st.k; let best = null; // en yakın dal (parmak dalın hemen yanında da olabilir)
+      s.vis.forEach((n) => { const d = Math.hypot(Math.max(n.lx - px, 0, px - n.lx - n.w), Math.max(n.ly - n.h - py, 0, py - n.ly)) * st.k; if (d <= 18 && (!best || d < best.d)) best = { d, n }; });
+      if (!best) return null; const n = best.n; const hi = vp.querySelector('.mm-n[data-k="' + n.k + '"]'); if (n.kind === 'card') return s.me.lay === 1 ? null : { o: { lay: 1 }, hi }; const q = s.T.by[fid(n.f)];
+      return !q || kmUnder(s.T, q, s.id) ? null : { o: { of: q.id }, hi };
+    }
+    const sec = el.closest('.layer--f .slot--ed'); if (!sec) return null; const lay = secAt(sec.dataset.slot, +sec.dataset.lay || 1) + 1; if (lay < 1) return null;
+    const th = el.closest('.thumb[data-fid]'); let near = th ? th.dataset.fid : ''; if (near && isAns(sec.dataset.slot)) { const a = BACK_SLOTS.reduce((q, k) => q || (UI.draft.photos[k] || []).find((f) => fid(f) === near), null); near = a ? a.of || '' : ''; }
+    if (near && near !== s.id) return { o: { near }, hi: sec };
+    return lay === s.me.lay ? null : { o: { lay }, hi: sec };
+  }
+  function liftMove(x, y) {
+    const s = LIFT.s; if (!s) return; s.x = x; s.y = y; if (!s.moved && Math.hypot(x - s.x0, y - s.y0) > 10) s.moved = true;
+    const q = s.moved ? liftSpot(s, x, y) : null; const key = q ? JSON.stringify(q.o) : '';
+    if (key !== s.key) {
+      s.key = key; s.hi.forEach((e) => e.classList.remove('is-over')); s.hi = [];
+      const r = q ? (key in s.memo ? s.memo[key] : (s.memo[key] = kmTry(UI.draft.photos, s.id, q.o))) : null; s.r = r ? { o: q.o } : null; s.t.hidden = !r;
+      if (r) {
+        const nm = s.map ? mmNum(r.x).t : r.x.name;
+        s.t.textContent = r.swap ? nm + ' ile yer değiştirir' : r.melt ? 'Alttakilerle aynı katmanda' : (r.lay !== s.me.lay ? KM_NAME(r.lay) + ' · ' : '') + nm;
+        s.hi = [q.hi, r.melt || r.swap ? null : $('#fbar .km__b[data-lay="' + r.lay + '"]')].filter((e, i, a) => e && a.indexOf(e) === i); s.hi.forEach((e) => e.classList.add('is-over'));
+      }
+      s.tw = r ? s.t.offsetWidth / 2 : 0; s.bh = s.box.offsetHeight;
+    }
+    /* dosya parmağın üstünde durur, bırakılacak yer görünür; ekranın kenarında taşmaz */
+    const vw = window.innerWidth; const fit = (w) => Math.max(w + 6, Math.min(vw - w - 6, x)); const gx = fit(s.w2); s.g.style.transform = 'translate(' + Math.round(gx) + 'px,' + Math.round(Math.max(y, s.bh + 30)) + 'px)';
+    s.t.style.left = s.tw ? Math.round(fit(s.tw) - gx) + 'px' : '0';
+  }
+  /* parmak kenara gelince kart kayar, harita gezinir */
+  function liftTick() {
+    const s = LIFT.s; if (!s) return; s.raf = requestAnimationFrame(liftTick); if (!s.moved || !UI.draft) return;
+    const bar = $('#fbar'); const bt = bar && !bar.hidden ? bar.getBoundingClientRect().top : 1e6; if (s.y >= bt) return; const E0 = 46; const sp = (d) => Math.round(Math.min(1, d / E0) * 11);
+    if (s.map) {
+      const st = UI.draft.mm; const vp = mmVp(); const w = vp && vp.querySelector('.mm-world'); if (!w || !st) return; const v = vp.getBoundingClientRect(); const bb = Math.min(v.bottom, bt);
+      const dx = s.x < v.left + E0 ? sp(v.left + E0 - s.x) : s.x > v.right - E0 ? -sp(s.x - v.right + E0) : 0; const dy = s.y < v.top + E0 ? sp(v.top + E0 - s.y) : s.y > bb - E0 ? -sp(s.y - bb + E0) : 0;
+      if (dx || dy) { st.tx += dx; st.ty += dy; w.style.transform = mmTf(st); liftMove(s.x, s.y); } return;
+    }
+    const b = $('#layers .layer--f:not(.is-leaving) .pcard__body'); if (!b) return; const v = b.getBoundingClientRect(); const bb = Math.min(v.bottom, bt); const t0 = b.scrollTop;
+    const dy = s.y < v.top + E0 ? -sp(v.top + E0 - s.y) : s.y > bb - E0 ? sp(s.y - bb + E0) : 0; if (dy) { b.scrollTop += dy; if (b.scrollTop !== t0) liftMove(s.x, s.y); }
+  }
+  function liftEnd(drop) {
+    const s = LIFT.s; if (!s) return; LIFT.s = null; cancelAnimationFrame(s.raf); s.g.remove(); s.hi.forEach((e) => e.classList.remove('is-over'));
+    $$('.is-lifted').forEach((e) => e.classList.remove('is-lifted')); document.body.classList.remove('dragging', 'lifting'); DRAG.until = Date.now() + 450; if (s.map) MM_DRAG = { at: Date.now(), x: s.x, y: s.y };
+    if (drop && s.moved && s.r) { kmApply(s.id, s.r.o, s.fid); return; }
+    if (s.moved) pickClose(); // boşluğa bırakıldı: vazgeçildi. Sürüklemeden bırakıldıysa katmanlar ekranda kalır
+  }
+  /* kartta: dosyaya 380 ms basılı tut (fareyle sürüklemek de olur). Dinleyiciler dokunulan öğenin üstünde: kart bu sırada yenilense de parmak izlenir */
+  function liftCard(w) {
+    const dr = UI.draft; let el = w.el; const id = el.dataset.fid; const slot = el.dataset.slot; if (!dr || !formLy() || dr.mapView) return false;
+    if (dr.add) stripClose(true); if (!el.isConnected) el = formLy().querySelector('.slot--ed .thumb[data-fid="' + id + '"]') || el; // şerit kapanınca (ya da arada yenilenince) kart yeniden çizilir
+    const f = (dr.photos[slot] || []).find((x) => fid(x) === id); const q = isAns(slot) ? f && f.of : id; if (!f || !q) return false;
+    return liftBegin({ id: q, fid: id, slot, el, x: w.x, y: w.y });
+  }
+  const liftThumb = (t) => (t.closest && !t.closest('.del') ? t.closest('.layer--f .slot--ed .thumb[data-act="pick-file"]') : null);
+  document.addEventListener('touchstart', (e) => {
+    const first = e.touches.length === 1; if (LIFT.s && first) liftEnd(false); if (LIFT.w && (first || !LIFT.w.on)) LIFT.w.off(); if (LIFT.s || DRAG.s || !first) return; // taşırken ikinci parmak değerse taşıma sürer
+    const el = liftThumb(e.target); if (!el || !FRONT_ORDER.concat(Object.keys(ANS_OF)).includes(el.dataset.slot)) return;
+    const p0 = e.touches[0]; const node = e.target; const w = LIFT.w = { el, x: p0.clientX, y: p0.clientY, on: false }; const at = (ev) => Array.from(ev.touches).find((t) => t.identifier === p0.identifier) || ev.touches[0];
+    const mv = (ev) => { const t = at(ev); if (!t) return; if (w.on) { if (ev.cancelable) ev.preventDefault(); liftMove(t.clientX, t.clientY); return; } w.x = t.clientX; w.y = t.clientY; if (Math.hypot(w.x - p0.clientX, w.y - p0.clientY) > 10) w.off(); };
+    const up = (ev) => { if (!Array.from(ev.changedTouches).some((t) => t.identifier === p0.identifier)) return; const on = w.on; w.off(); if (on) { if (ev.type === 'touchend' && ev.cancelable) ev.preventDefault(); liftEnd(ev.type === 'touchend'); } };
+    w.off = () => { clearTimeout(w.tm); node.removeEventListener('touchmove', mv); node.removeEventListener('touchend', up); node.removeEventListener('touchcancel', up); if (LIFT.w === w) LIFT.w = null; };
+    node.addEventListener('touchmove', mv, { passive: false }); node.addEventListener('touchend', up); node.addEventListener('touchcancel', up);
+    w.tm = setTimeout(() => { if (LIFT.w !== w) return; if (liftCard(w)) w.on = true; else w.off(); }, 380);
+  }, { passive: true });
+  document.addEventListener('mousedown', (e) => {
+    if (e.button !== 0 || LIFT.s) return; const el = liftThumb(e.target); if (!el || !FRONT_ORDER.concat(Object.keys(ANS_OF)).includes(el.dataset.slot)) return;
+    const w = { el, x: e.clientX, y: e.clientY }; const x0 = w.x; const y0 = w.y; let on = false; const go = () => { clearTimeout(tm); if (!on) on = liftCard(w); if (!on) off(); };
+    const mv = (ev) => { w.x = ev.clientX; w.y = ev.clientY; if (!on && Math.hypot(w.x - x0, w.y - y0) > 8) go(); if (on) { ev.preventDefault(); liftMove(ev.clientX, ev.clientY); } };
+    const up = () => { off(); if (on) liftEnd(true); }; const off = () => { clearTimeout(tm); document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); };
+    const tm = setTimeout(go, 380); document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
+  });
+  document.addEventListener('contextmenu', (e) => { if (e.target.closest && e.target.closest('.slot--ed .thumb')) e.preventDefault(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) liftEnd(false); }); // telefon kilitlendi ya da başka uygulamaya geçildi: vazgeçilir
+  /* haritada: düzenlenen kartın dalı; başka bir kartın dalıysa önce o karta geçilir. Parmak belgenin üstünde izlenir (karta geçince
+     harita yeniden kurulur) */
+  function liftMap(k, e) {
+    const st = mmSt(); let n = st && mmModel(st).map[k]; if (!n || !n.f || n.kind === 'bos' || !UI.draft) return false;
+    if (UI.draft.add) stripClose(true);
+    if (!mmOwn(n)) { const id = fid(n.f); cardSwitch(n.cid, n.slot, id); const s2 = mmSt(); n = s2 && s2.mode === 'edit' ? mmModel(s2).map['draft-' + id] : null; if (!n) return true; } // geçilemediyse (dosya hazırlanıyor…) bildirimi yazdı
+    const vp = mmVp(); const el = vp && vp.querySelector('.mm-n[data-k="' + n.k + '"]'); if (!el || !liftBegin({ id: fid(n.f), fid: fid(n.f), slot: n.slot, el, node: n, x: e.clientX, y: e.clientY, map: true })) return true;
+    const pid = e.pointerId; const mv = (ev) => { if (ev.pointerId === pid) liftMove(ev.clientX, ev.clientY); };
+    const up = (ev) => { if (ev.pointerId !== pid) return; document.removeEventListener('pointermove', mv, true); document.removeEventListener('pointerup', up, true); document.removeEventListener('pointercancel', up, true); liftEnd(ev.type === 'pointerup'); };
+    document.addEventListener('pointermove', mv, true); document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true); return true;
+  }
 
   /* =========================================================
      OLAYLAR
@@ -15858,7 +16127,7 @@ body.sheet-open.has-mini .toast { top: calc(var(--sat) + 84px); }
      Yalnızca sayılar gider: kaç gün kullanıldı, kaç kart ve tekrar yapıldı, hangi özellikler kullanıldı.
      Kartların içeriği ve fotoğraflar hiçbir zaman gönderilmez. İnternet yokken telefonda birikir, bağlanınca gönderilir.
      ========================================================= */
-  const STAT_NAMES = { kart: 'Kart', deste: 'Deste', oturum: 'Tekrar oturumu', tekrar: 'Tekrar', anlatim: 'Anlatım', hata: 'Hata adresi', kamera: 'Kamera çekimi', belge: 'Belge modu', galeri: 'Galeriden', pdf: 'PDF', goruntule: 'Görüntüleyici', kaydir: 'Sayfa kaydırma', atla: 'Maddeye atlama', ipucuAc: 'İp ucu açma', kisayol: 'Ana ekran kısayolu', kaydetyeni: 'Kaydet + yeni', geri: 'Geri alma', arama: 'Arama', ilerleme: 'İlerleme ekranı', takvim: 'Takvim', yedek: 'Yedek alma', video: 'Video ekleme', ses: 'Ses ekleme', sirala: 'Dosya sıralama', adver: 'Dosyaya ad verme', numaraylagit: 'Numarayla gitme', kendikutu: 'Kendi kutusu ekleme', paylas: 'Deste/kart paylaşma', paylasimAl: 'Paylaşılan dosya açma', anlatimKayit: 'Anlatım kaydı', cevapYap: 'Kaydı cevap yapma', kirp: 'Fotoğraf kırpma', kutucuk: 'Ana ekran kutucuğu', sinav: 'Yoğunlaşmış Tekrar', otoyedek: 'Otomatik yedek', hiz: 'Oynatma hızı', tasi: 'Dosyayı başka bölüme taşıma',
+  const STAT_NAMES = { kart: 'Kart', deste: 'Deste', oturum: 'Tekrar oturumu', tekrar: 'Tekrar', anlatim: 'Anlatım', hata: 'Hata adresi', kamera: 'Kamera çekimi', belge: 'Belge modu', galeri: 'Galeriden', pdf: 'PDF', goruntule: 'Görüntüleyici', kaydir: 'Sayfa kaydırma', atla: 'Maddeye atlama', ipucuAc: 'İp ucu açma', kisayol: 'Ana ekran kısayolu', kaydetyeni: 'Kaydet + yeni', geri: 'Geri alma', arama: 'Arama', ilerleme: 'İlerleme ekranı', takvim: 'Takvim', yedek: 'Yedek alma', video: 'Video ekleme', ses: 'Ses ekleme', sirala: 'Dosya sıralama', adver: 'Dosyaya ad verme', numaraylagit: 'Numarayla gitme', kendikutu: 'Kendi kutusu ekleme', paylas: 'Deste/kart paylaşma', paylasimAl: 'Paylaşılan dosya açma', anlatimKayit: 'Anlatım kaydı', cevapYap: 'Kaydı cevap yapma', kirp: 'Fotoğraf kırpma', kutucuk: 'Ana ekran kutucuğu', sinav: 'Yoğunlaşmış Tekrar', otoyedek: 'Otomatik yedek', hiz: 'Oynatma hızı', tasi: 'Dosyayı başka bölüme taşıma', katman: 'Katman değiştirme',
     sesDinle: 'Ses dinleme (çalar)', ogretmenPaneli: 'Öğretmen paneli', sinifOlustur: 'Sınıf oluşturma', sinifKatil: 'Sınıfa katılma', sinifBaglanti: 'Sınıf bağlantısı paylaşma', sinifaGonder: 'Sınıfa deste gönderme', sesGonder: 'Öğretmene ses gönderme', ogretmenKontrolu: 'Öğretmen kontrolü', dukkan: 'Dükkân', dukkanIndir: 'Dükkândan indirme',
     kartSil: 'Kart silme', desteSil: 'Deste silme', dal: 'Dal oluşturma', adDegistir: 'Ad değiştirme', soruDegistir: 'Soru değiştirme',
     yazi: 'Yazı ekleme', dalAd: 'Dal adı verme', dalSurukle: 'Dala sürükleme', altDal: 'Dal içinde dal',
