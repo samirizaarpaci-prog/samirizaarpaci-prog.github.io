@@ -4651,7 +4651,7 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
   const ACC = window.BO_ACCOUNT && window.BO_ACCOUNT.enabled ? window.BO_ACCOUNT : null; // üyelik (telefon uygulaması)
   const DEV = !!window.__BO_DEV; // yalnızca geliştirme/test sayfaları
   const CLOUD_READY = false; // bulut paketi hazır olunca açılacak; şimdilik her şey cihazda
-  const APP_VERSION = '0.53';
+  const APP_VERSION = '0.54';
 
   /* ---------- güvenli şablon ---------- */
   function Raw(s) { this.s = s; }
@@ -10070,7 +10070,7 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
      Ses kaydı kâğıtta çalınamaz: adı ve süresi yazar; videonun ve PDF'in ilk karesi görünür.
      ========================================================= */
   const PDF_ENC = new TextEncoder();
-  const PDF_INK = '#2a2318'; const PDF_INK2 = '#5d503c'; const PDF_RULE = '#d9ceb6'; const PDF_GOLD = '#7f5c14'; const PDF_HN = '#1d6a36';
+  const PDF_INK = '#2a2318'; const PDF_INK2 = '#5d503c'; const PDF_RULE = '#d9ceb6'; const PDF_GOLD = '#7f5c14'; const PDF_TRUNK = '#bfa66f'; const PDF_HN = '#1d6a36';
   async function pdfDeflate(u8) {
     if (!window.CompressionStream) return null;
     try { const st = new Blob([u8]).stream().pipeThrough(new CompressionStream('deflate')); return new Uint8Array(await new Response(st).arrayBuffer()); } catch (e) { return null; }
@@ -10113,9 +10113,10 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
     add(x + 'trailer\n<< /Size ' + next + ' /Root 1 0 R /Info 3 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
     return new Blob(parts, { type: 'application/pdf' });
   }
-  async function pdfFonts() {
-    const F = mmFam(); const list = ['700 30px ' + F.d, '500 26px ' + F.u, '700 26px ' + F.u, '700 30px ' + F.h];
-    if (document.fonts && document.fonts.load) await Promise.all(list.map((f) => document.fonts.load(f).catch(() => null)));
+  async function pdfFonts() { // ş, ğ, İ, ı yazı tipinin ayrı dosyasındadır: o da yüklenmeden çizilirse başka yazı tipiyle çıkar (0.54)
+    const F = mmFam(); const T = 'Aaşğİı12'; const D = document.fonts; if (!D || !D.load) return;
+    const list = ['700 30px ' + F.d, '700 30px ' + F.h].concat([500, 600, 700, 800].map((w) => w + ' 26px ' + F.u)); const miss = list.filter((f) => { try { return !D.check(f, T); } catch (e) { return true; } });
+    if (miss.length) { await Promise.all(miss.map((f) => D.load(f, T).catch(() => null))); MMW.clear(); } // satırlar yeni yazı tipiyle yeniden ölçülür
   }
   /* dosyanın tuvale çizilecek resmi (videoda ve PDF'te ilk karesi); en çok w piksel genişlikte */
   async function pdfImg(f, w) {
@@ -10136,13 +10137,17 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
     const F = mmFam(); const sty = o.sty;
     o.vis.forEach((n) => {
       const g = mmGeo(n, sty); const col = mmColor(n.ci, 'light');
-      ctx.fillStyle = col; ctx.fill(new Path2D(g.rib));
-      if (g.fill) ctx.fill(new Path2D(g.ul)); else { ctx.strokeStyle = col; ctx.lineWidth = g.uw; ctx.lineCap = 'round'; ctx.stroke(new Path2D(g.ul)); }
-      if (n.vk && n.vk.length) { // dalın ucu: alt dalların çıktığı yer
-        ctx.strokeStyle = col; ctx.lineWidth = g.uw || 2; ctx.beginPath(); ctx.moveTo(n.tip, n.ly); ctx.lineTo(n.kx, n.ly); ctx.stroke();
-        ctx.beginPath(); ctx.arc(n.kx, n.ly, 5.5, 0, Math.PI * 2); ctx.fill();
+      const uw = g.uw || MM_SW[mmD(n.d)] * 0.55; ctx.fillStyle = ctx.strokeStyle = col; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      if (n.un) { const v = n.vpar; const r = Math.min(14, Math.abs(n.ly - v.ly) / 2); ctx.lineWidth = uw; ctx.beginPath(); ctx.moveTo(v.kx, v.ly); ctx.lineTo(v.kx, n.ly - r); ctx.quadraticCurveTo(v.kx, n.ly, v.kx + n.s * r, n.ly); ctx.lineTo(n.ax, n.ly); ctx.stroke(); } // alta dizilen dal: dik çizgiden (0.54)
+      else if (n.vpar) { const c = mmCurve(n, sty === 'yumusak'); ctx.lineWidth = uw * 0.85; ctx.beginPath(); ctx.moveTo(c.sx, c.sy); ctx.bezierCurveTo(c.c1[0], c.c1[1], c.c2[0], c.c2[1], n.ax, n.ly); ctx.stroke(); } // uzaktaki dalın çizgisi dik yerinde incelip kaybolmasın
+      else ctx.fill(new Path2D(g.rib));
+      if (g.fill) ctx.fill(new Path2D(g.ul)); else { ctx.lineWidth = g.uw; ctx.stroke(new Path2D(g.ul)); }
+      if (n.vk && n.vk.length && !n.und) { // dalın ucu: alt dalların çıktığı yer; sonraki sütunlara çizgi uzar (0.54)
+        ctx.lineWidth = uw; ctx.beginPath(); ctx.moveTo(n.tip, n.ly); ctx.lineTo(n.hubs && n.hubs.length ? n.hubs[n.hubs.length - 1].kx : n.kx, n.ly); ctx.stroke();
+        [n].concat(n.hubs || []).forEach((h) => { ctx.beginPath(); ctx.arc(h.kx, n.ly, 5.5, 0, Math.PI * 2); ctx.fill(); });
       }
     });
+    (o.hubs || []).forEach((h) => { ctx.strokeStyle = ctx.fillStyle = PDF_TRUNK; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(h.kx, 0); ctx.stroke(); ctx.beginPath(); ctx.arc(h.kx, 0, 7, 0, Math.PI * 2); ctx.fill(); }); // merkezden sonraki sütunlara
     o.vis.forEach((n) => {
       const col = mmColor(n.ci, 'light'); const d = mmD(n.d); const top = n.ly - n.h; const right = n.s < 0; const ax = right ? n.lx + n.w : n.lx;
       ctx.textBaseline = 'middle'; ctx.textAlign = right ? 'right' : 'left';
@@ -10151,6 +10156,7 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
       let x = ax; const ordered = right ? parts.slice().reverse() : parts;
       ordered.forEach(([t, c]) => { ctx.fillStyle = c; ctx.fillText(t, x, top + 10); const w = ctx.measureText(t).width; x += right ? -w : w; });
       if (n.al) n.al.forEach((q) => pdfParts(ctx, q.L, n.lx, top + 20 + q.y, n.w, right, PDF_INK, { font: q.ks ? mkFont() : ansFont(), lh: q.ks ? MK_LH : 19, imgs: o.pimgs })); // "Cevaplar" (0.46)
+      else if (n.ql) pdfParts(ctx, n.ql, right ? n.lx + n.w - n.ql.w : n.lx, top + 20, n.ql.w, right, n.kind === 'bos' ? PDF_INK2 : PDF_INK, { font: n.qf || mmFont(d), lh: MM_LH[d], imgs: o.pimgs }); // sorunun fotoğrafı ya da tamamı (0.54)
       else if (n.lines) {
         ctx.font = mmFont(d); ctx.fillStyle = n.kind === 'bos' ? PDF_INK2 : PDF_INK; const LH = MM_LH[d];
         n.lines.forEach((l, i) => {
@@ -10164,16 +10170,11 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
         ctx.fillStyle = col; ctx.beginPath(); ctx.arc(bx + 17, y + 17, 13, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(bx + 13, y + 11); ctx.lineTo(bx + 23, y + 17); ctx.lineTo(bx + 13, y + 23); ctx.closePath(); ctx.fill();
         ctx.fillStyle = PDF_INK2; ctx.textAlign = 'left'; ctx.fillText(t, bx + 36, y + 17);
-      } else if (n.f) {
-        const bx = right ? ax - 112 : ax; const y = top + 20; const im = o.imgs[n.k];
-        ctx.save(); pdfRound(ctx, bx, y, 112, 76, 8); ctx.fillStyle = '#fbf6ea'; ctx.fill(); ctx.clip();
-        if (im) pdfCover(ctx, im, bx, y, 112, 76, n.kind === 'pdf'); ctx.restore();
-        ctx.strokeStyle = PDF_RULE; ctx.lineWidth = 1; pdfRound(ctx, bx, y, 112, 76, 8); ctx.stroke();
-        if (n.kind !== 'image') { ctx.font = '800 11.5px ' + F.u; const t = n.kind === 'pdf' ? 'PDF' + (n.cf.pages ? ' · ' + n.cf.pages + ' s.' : '') : 'Video'; const w = ctx.measureText(t).width + 12; ctx.fillStyle = '#efe5cf'; pdfRound(ctx, bx + 5, y + 76 - 22, w, 17, 6); ctx.fill(); ctx.fillStyle = PDF_INK2; ctx.textAlign = 'left'; ctx.fillText(t, bx + 11, y + 76 - 13.5); }
       }
-      if (n.sq && !n.al) { ctx.font = '500 9.5px ' + F.u; ctx.fillStyle = PDF_INK2; ctx.textAlign = right ? 'right' : 'left'; ctx.textBaseline = 'middle'; ctx.fillText('Bu cevabın sorusu yok', ax, n.ly + 10); } // (0.51)
+      if (n.sq && (!n.al || n.sqc)) { ctx.font = '500 9.5px ' + F.u; ctx.fillStyle = PDF_INK2; ctx.textAlign = right ? 'right' : 'left'; ctx.textBaseline = 'middle'; ctx.fillText('Bu cevabın sorusu yok', ax + n.bi, n.ly + 10); } // (0.51)
       if (n.ekh) { ctx.font = '800 12px ' + F.u; ctx.fillStyle = col; ctx.textAlign = right ? 'right' : 'left'; ctx.textBaseline = 'middle'; ctx.fillText('+ ek: ' + n.ek.map(ekLabel).join(', '), ax, n.ly - 17); } // ekler (0.44)
-      if (n.kl) pdfParts(ctx, n.kl, right ? n.lx + n.w - n.kl.w : n.lx, n.ly + 7, n.kl.w, right, PDF_INK, { font: mkFont(), lh: MK_LH, imgs: o.pimgs }); // kısa cevap (0.46)
+      if (n.kl) pdfParts(ctx, n.kl, (right ? n.lx + n.w - n.kl.w : n.lx) + n.bi, n.ly + 7, n.kl.w, right, PDF_INK, { font: mkFont(), lh: MK_LH, imgs: o.pimgs }); // kısa cevap (0.46)
+      if (n.ul) pdfParts(ctx, n.ul, (right ? n.lx + n.w - n.ul.w : n.lx) + n.bi, n.ly + 7 + (n.kl ? n.kl.h + 7 : 0), n.ul.w, right, PDF_INK, { font: ansFont(), lh: 19, imgs: o.pimgs }); // uzun cevap (0.54)
     });
     // merkez
     ctx.fillStyle = '#fbf6ea'; ctx.beginPath(); ctx.arc(0, 0, 58, 0, Math.PI * 2); ctx.fill();
@@ -10183,61 +10184,159 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
     ctx.font = '500 12px ' + F.u; ctx.fillStyle = PDF_INK2; ctx.fillText(o.sub, 0, y0 + tl.length * 17 + 4);
   }
   /* ---------- Zihin haritası PDF'inin seçenekleri (0.46) ----------
-     o = { w: 'q' sorular | 'qk' sorular + kısa cevaplar | 'a' cevaplar (yalnızca uzun ve kısa cevaplar), p: 'one' tek büyük sayfa |
-     'a4' kâğıtlara yay, nq, na: bağımsız nesnelerin basılacak kısımları [soru, cevap] (0.50; nq soru çıktılarında, na "Cevaplar"da:
-     ikisi ayrı hatırlanır) }. İki kâğıt türünde de küçültme yok: 1 px hep 0,75 punto. Tek sayfada sayfa haritanın boyuna
+     o = { w: 'q' sorular | 'qk' sorular + kısa cevaplar | 'qa' sorular + kısa ve uzun cevaplar (0.54) | 'a' cevaplar (yalnızca uzun ve kısa
+     cevaplar), p: 'one' tek büyük sayfa | 'a4' kâğıtlara yay, nq, nh, na: bağımsız nesnelerin basılacak kısımları [soru, cevap] (0.50; nq soru
+     çıktılarında, nh 'qa'da, na "Cevaplar"da: ayrı ayrı hatırlanır) }. İki kâğıt türünde de küçültme yok: 1 px hep 0,75 punto. Tek sayfada sayfa haritanın boyuna
      büyür; kâğıtlarda önce üst sıra soldan sağa (1, 2, 3), sonra alttaki (4, 5, 6). Kesim yerleri yazıların arasına düşürülür, komşu
      kâğıtlar kenarda biraz ortak basılır (yapıştırma payı). */
   const PDF_PT = 0.75; const PDF_R = 2; const A4W = 793.7; const A4H = 1122.5; const A4M = 34; const A4F = 24; const A4OV = 24;
   const pdfOpt = () => { // x.o: 0.49'a kadar tek düğme vardı ("cevabı da")
     const x = S.settings.pdfMap || {}; const two = (v, d) => (Array.isArray(v) ? [v[0] ? 1 : 0, v[1] ? 1 : 0] : d);
-    return { w: ['q', 'qk', 'a'].indexOf(x.w) >= 0 ? x.w : 'q', p: x.p === 'a4' ? 'a4' : 'one', nq: two(x.nq, [1, x.o ? 1 : 0]), na: two(x.na, [0, 1]) };
+    return { w: ['q', 'qk', 'qa', 'a'].indexOf(x.w) >= 0 ? x.w : 'q', p: x.p === 'a4' ? 'a4' : 'one', nq: two(x.nq, [1, x.o ? 1 : 0]), na: two(x.na, [0, 1]), nh: two(x.nh, [1, 1]) };
   };
-  const pdfNes = (o) => (o.w === 'a' ? o.na : o.nq); // seçili çıktıda bağımsız nesnelerin basılacak kısımları: [soru, cevap]
+  const pdfNk = (o) => (o.w === 'a' ? 'na' : o.w === 'qa' ? 'nh' : 'nq'); const pdfNes = (o) => o[pdfNk(o)]; // seçili çıktıda bağımsız nesnelerin basılacak kısımları: [soru, cevap]
   const ansFont = () => '500 14px ' + mmFam().u;
   const ARS = new Map(); const arOf = (f) => f.ar || ARS.get(phAttr(f)) || 0;
   /* "Cevaplar" çıktısında dal: numarası, kısa cevabı ve uzun cevapları; soru yazmaz */
   function ansMeasure(n) {
     const long = n.ans.reduce((a, y) => a.concat(y.f.bos ? [] : [y.f], ekOf(y.f)), []); const ks = n.ks || [];
-    n.lines = null; n.ekh = 0; n.long = n.open = n.page = n.cut = false; n.w = ks.length || long.length ? 236 : 104; n.al = []; let h = 0;
+    n.lines = null; n.ekh = 0; n.long = n.open = n.page = n.cut = false; n.w = ks.length || long.length ? 236 : 84; n.al = []; let h = 0;
     if (ks.length) { const L = mpLay(ks, n.w, { font: mkFont(), lh: MK_LH, im: 170 }); n.al.push({ L, y: 0, ks: true }); h = L.h + (long.length ? 7 : 0); }
     if (long.length) { const L = mpLay(long, n.w, { font: ansFont(), lh: 19, im: 420 }); n.al.push({ L, y: h }); h += L.h; }
+    if (n.al.length) n.w = Math.max(84, Math.min(n.w, Math.ceil(Math.max(...n.al.map((q) => q.L.mw))) + 2)); // çizgi cevabın eni kadar (0.54)
     n.ch = h; n.h = 20 + h + (h ? 4 : 0);
   }
-  /* haritanın çıktıdaki yerleşimi: dallar, nesneler, çevresi ve boyu */
+  /* ---------- çıktıda dalın boyu (0.54) ----------
+     Fotoğraflı soru kırpılmadan, kendi oranında (n.ql). "Hepsi" (st.pall): çizginin üstünde sorunun tamamı (varsa kısa adı ve ekleri), altında
+     kısa cevabı (n.kl) ve uzun cevabı (n.ul). */
+  const PQ_W = 190; const PQ_H = 210; const PA_W = 236;
+  function pdfMeasure(n, st) {
+    n.ql = n.ul = null; n.qf = ''; n.sqc = false; if (st.pans) { mmMeasure(n, st); mkMeasure(n, st); return; }
+    if (!st.pall) {
+      mmMeasure(n, st); mkMeasure(n, st);
+      if (!n.lines && n.kind !== 'audio' && n.cf) { n.ql = mpLay([n.cf], PQ_W, { font: ansFont(), lh: 19, im: PQ_H }); n.w = Math.max(n.w, n.ql.w); n.ch = n.ql.h + n.ekh; n.h = 20 + n.ch + 4; }
+      return;
+    }
+    if (n.sq) { ansMeasure(n); n.kl = null; n.sqc = true; n.sh = MQ_H; return; } // sorusuz cevap: cevabın kendisi
+    const d = mmD(n.d); const long = n.ans.reduce((a, y) => a.concat(y.f.bos ? [] : [y.f], ekOf(y.f)), []); const ks = n.ks || []; const T = (text) => ({ type: 'text', text });
+    const q = n.kind === 'card' ? [T(n.text)].concat((n.ek || []).filter((e) => !(isText(e) && String(e.text || '').trim().replace(/\s+/g, ' ').slice(0, 200) === n.text))) : (n.ad ? [T(n.ad)] : []).concat(n.kind === 'bos' ? [T('Sorusu yok')] : [n.cf], n.ek || []);
+    const W = long.length || q.some((f) => !isText(f)) ? PA_W : ks.length ? PQ_W : 168; n.al = null; n.lines = null; n.ekh = 0; n.long = n.open = n.page = n.cut = false;
+    n.qf = mmFont(Math.min(d, 2)); n.ql = mpLay(q, W, { font: n.qf, lh: MM_LH[d], im: 320 }); n.kl = ks.length ? mpLay(ks, W, { font: mkFont(), lh: MK_LH, im: 170 }) : null; n.ul = long.length ? mpLay(long, W, { font: ansFont(), lh: 19, im: 420 }) : null;
+    n.w = Math.max(64, Math.min(W, Math.ceil(Math.max(n.ql.mw, n.kl ? n.kl.mw : 0, n.ul ? n.ul.mw : 0)) + 2)); n.ch = n.ql.h; n.h = 20 + n.ch + 4; n.sh = (n.kl ? 7 + n.kl.h : 0) + (n.ul ? 7 + n.ul.h : 0);
+  }
+  /* ---------- çıktının yerleşimi (0.54): eni ile boyu her zaman dengeli ----------
+     Bütün dallar açık olunca ekrandaki diziliş metrelerce uzun, dar bir şerit (ya da geniş, alçak) çıkarıyordu. Çıktıda sayfa hep A4 oranındadır
+     (yatay ya da dik). Sığmayan dallar yan yana sütunlara dizilir: üst dalın çizgisi sütunun ortasındaki boşluktan geçip sonraki sütuna
+     uzanır (hub). Az dallı ama derin haritada alt dallar yana değil alta dizilir (und). Denenen dizilişlerden sayfası en küçük olan
+     seçilir: kâğıda sığdırılınca yazı en büyük kalır. Sıra değişmez: ilk kart sağ üstte; sağda yukarıdan aşağı, solda aşağıdan yukarı.
+     n.up, n.dn: dalın ve alt dallarının çizgisinin üstünde ve altında kapladığı yer; n.ww: dışa doğru eni */
+  const PB_A = Math.SQRT2; const PB_CG = 14; const PB_IN = 30; const PB_BI = 16; const PB_PAD = 40; const PB_HEAD = 60; const PB_MIN = 560;
+  /* w × h'yi içine alan en küçük A4 oranlı sayfa */
+  function pbPage(w, h) { const a = Math.max(w, h * PB_A); const b = Math.max(h, w * PB_A); return a <= b * 1.03 ? { w: a, h: a / PB_A } : { w: b / PB_A, h: b }; }
+  /* ardışık dallar en çok m sütuna: en uzun sütun olabildiğince kısa */
+  function pbSplit(it, m, gap) {
+    const h = it.map((n) => n.up + n.dn); const fit = (cap) => { const out = [[it[0]]]; let y = h[0]; for (let i = 1; i < it.length; i++) { if (y + gap + h[i] > cap) { out.push([it[i]]); y = h[i]; } else { out[out.length - 1].push(it[i]); y += gap + h[i]; } } return out; };
+    let lo = Math.max(...h); let hi = h.reduce((a, b) => a + b + gap, 0); let best = [it]; const r0 = fit(lo + 0.5); if (r0.length <= m) return r0;
+    for (let i = 0; i < 16 && hi - lo > 1; i++) { const c = (lo + hi) / 2; const r = fit(c); if (r.length <= m) { hi = c; best = r; } else lo = c; }
+    return best;
+  }
+  /* bir sütun; y: dalların çizgisi, üst dalın çizgisine göre. thru: ortasından sonraki sütunun çizgisi geçer */
+  function pbCol(it, gap, thru) {
+    const n = it.length; let t = 0; let ww = 0; const top = it.map((k) => { const a = t; t += k.up + k.dn + gap; ww = Math.max(ww, k.ww); return a; }); const H = t - gap; const end = (i) => top[i] + it[i].up + it[i].dn;
+    if (!thru) { const mid = (top[0] + it[0].up + top[n - 1] + it[n - 1].up) / 2; return { it, ww, y: it.map((k, i) => top[i] + k.up - mid), up: mid, dn: H - mid }; }
+    let s = 1; let c = Infinity; for (let i = 0; i <= n; i++) { const v = Math.max(i ? end(i - 1) : 0, i < n ? H - top[i] : 0); if (v < c - 0.5) { c = v; s = i; } } if (n === 1) s = 1;
+    const U = s ? end(s - 1) : 0; return { it, ww, y: it.map((k, i) => (i < s ? top[i] + k.up - U - PB_CG : top[i] + k.up - top[s] + PB_CG)), up: s ? U + PB_CG : 0, dn: s < n ? H - top[s] + PB_CG : 0 };
+  }
+  const pbDx = (c, base, k, max) => base + Math.max(0, Math.min(max, (Math.max(Math.abs(c.y[0]), Math.abs(c.y[c.y.length - 1])) - 180) * k)); // dallar uzaklaştıkça çizgileri de açılır
+  /* dalın ve altındakilerin boyu: L sütunun en çok boyu, T bu derinlikten sonra alta dizilir */
+  function pbSet(n, L, T, DX) {
+    const up = n.h + 6; const dn = 8 + n.sh; const k = n.vk; n.cols = null; n.und = null; if (!k.length) { n.up = up; n.dn = dn; n.ww = n.pw + 4; return; }
+    k.forEach((x) => pbSet(x, L, T, DX));
+    if (n.d >= T) { let y = dn + 4; n.und = k.map((x) => { const v = y + x.up; y = v + x.dn + MM_GAP; return v; }); n.up = up; n.dn = y - MM_GAP; n.ww = Math.max(n.pw + 4 + (n.sh ? PB_BI : 0), PB_IN + Math.max(...k.map((x) => x.ww))); return; }
+    const H = k.reduce((s, x) => s + x.up + x.dn + MM_GAP, -MM_GAP); const parts = H > L && k.length > 1 ? pbSplit(k, Math.ceil(H / L), MM_GAP) : [k]; let x = n.w + 13;
+    n.up = up; n.dn = dn; n.cols = parts.map((it, i) => { const c = pbCol(it, MM_GAP, i < parts.length - 1); c.hx = x; c.ax = x + pbDx(c, DX, 0.05, 46); x = c.ax + c.ww + 8; n.up = Math.max(n.up, c.up); n.dn = Math.max(n.dn, c.dn); return c; }); n.ww = Math.max(n.pw + 4, x - 8);
+  }
+  /* merkezin bir yanı: cols içten dışa */
+  function pbSide(cols, s, DX) {
+    const out = { s, up: 64, dn: 64, x: 64, cols: [] }; let x = 0; cols.forEach((l, i) => {
+      const last = i === cols.length - 1; const c = pbCol(s > 0 ? l : l.slice().reverse(), MM_CGAP, !last); if (last && l.length === 1 && !i) { const f = -s * MM_UP; c.y[0] += f; c.up -= f; c.dn += f; } // tek kart: sağda merkezin üstünde, solda altında
+      c.hx = x; c.ax = x + (i ? pbDx(c, DX, 0.06, 70) : pbDx(c, MM_R0 + 30, 0.07, 100)); x = c.ax + c.ww + 10; out.x = x; out.up = Math.max(out.up, c.up); out.dn = Math.max(out.dn, c.dn); out.cols.push(c);
+    }); return out;
+  }
+  function pbPut(n, s, ax, ly, par, vis) {
+    n.s = s; n.vpar = par; n.ax = ax; n.ly = ly; n.tip = ax + s * n.w; n.kx = n.tip + s * 13; n.lx = s > 0 ? ax + 2 : ax - 2 - n.w; n.hubs = []; n.un = !!(par && par.und); n.bi = n.und && n.sh ? s * PB_BI : 0; vis.push(n); // bi: altına dal dizilince çizginin altındaki cevap içeriden başlar, dik çizgi üstünden geçmez
+    if (n.und) { const h = { kx: ax + s * (n.bi ? 7 : 10), ly, d: n.d, und: 1 }; n.vk.forEach((k, i) => pbPut(k, s, ax + s * PB_IN, ly + n.und[i], h, vis)); return; }
+    (n.cols || []).forEach((c, i) => { const h = i ? { kx: ax + s * c.hx, ly, d: n.d } : n; if (i) n.hubs.push(h); c.it.forEach((k, j) => pbPut(k, s, ax + s * c.ax, ly + c.y[j], h, vis)); });
+  }
+  /* bütün dallar ölçülür, dizilişler denenir. list: iyiden kötüye [{ cost, w, h, L, T, m }]; put(c): dalları o dizilişe göre yerleştirir,
+     dönen: { vis, hubs: merkezin sütunlarına giden çizgilerin uçları } */
+  function pdfLayout(st, M) {
+    const DX = mmStyle() === 'yumusak' ? 70 : 46; const tops = M.tops; const N = tops.length; const list = []; let deep = 1; let sum = 0; let big = 0;
+    const meas = (n) => { pdfMeasure(n, st); n.vk = n.kids; n.pw = Math.max(n.w, n.kl ? n.kl.mw : 0); const h = n.h + 14 + n.sh; deep = Math.max(deep, n.d); sum += (h + MM_GAP) * (n.w + 13 + DX); big = Math.max(big, h); n.vk.forEach(meas); }; tops.forEach(meas);
+    const half = Math.ceil(N / 2); const split = (m) => (m === 1 ? [tops] : m === 2.5 ? [tops.slice(0, half), tops.slice(half)] : pbSplit(tops, m, MM_CGAP)); // 2.5: ekrandaki gibi, kartların ilk yarısı sağda
+    const sides = (parts) => { const r = Math.ceil(parts.length / 2); return [pbSide(parts.slice(0, r), 1, DX), pbSide(parts.slice(r), -1, DX)]; };
+    const more = (n) => (n.cols && n.cols.length > 1 ? 1 : 0) + n.vk.reduce((s, k) => s + more(k), 0); // sütunu bölünen dallar
+    const tryIt = (L, T, k) => {
+      tops.forEach((n) => pbSet(n, L, T, DX)); const kc = 1 + Math.min(0.06, 0.01 * tops.reduce((s, n) => s + more(n), 0));
+      for (const m of [1, 2, 2.5, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]) {
+        if (m > N) break; const parts = split(m); if (parts.length < Math.floor(m)) continue; const [R, F] = sides(parts); const w = R.x + F.x; const h = Math.max(R.up, F.up) + Math.max(R.dn, F.dn); const pg = pbPage(Math.max(PB_MIN, w + 2 * PB_PAD), h + 2 * PB_PAD + PB_HEAD);
+        list.push({ cost: Math.max(pg.w * pg.h, A4W * A4H) * k * kc * (m === 2.5 ? 0.92 : m > 1 && m % 2 ? 1.03 : 1) * (N > 1 && m === 1 ? 2.4 : 1), w, h, L, T, m }); // ekrandakine benzemeyen diziliş ancak belirgin yer kazandırırsa
+      }
+    };
+    const top = () => list.reduce((a, c) => (!a || c.cost < a.cost ? c : a), null); const ideal = Math.sqrt(sum / PB_A); tryIt(Infinity, 99, 1);
+    for (let f = 2.6; f > 0.34; f *= 0.84) if (ideal * f > big) tryIt(ideal * f, 99, 1);
+    const c0 = top(); if (c0.w > c0.h * PB_A * 1.25) for (let T = deep - 1; T >= 1; T--) [Infinity, ideal * 1.6, ideal].forEach((L) => tryIt(L, T, T >= 3 ? 1.12 : T === 2 ? 1.35 : 2)); // geniş ve alçak kalıyorsa derin dallar alta
+    list.sort((a, c) => a.cost - c.cost);
+    return { list, put(c) {
+      tops.forEach((n) => pbSet(n, c.L, c.T, DX)); const vis = []; const hubs = [];
+      sides(split(c.m)).forEach((S) => S.cols.forEach((q, i) => { const h = i ? { kx: S.s * q.hx, ly: 0, d: 1 } : null; if (h) hubs.push(h); q.it.forEach((n, j) => pbPut(n, S.s, S.s * q.ax, q.y[j], h, vis)); })); return { vis, hubs };
+    } };
+  }
+  /* haritanın çıktıdaki yerleşimi: dallar, nesneler, çevresi ve boyu. Kâğıtlara yayılacaksa dengeli dizilişlerden en az kâğıt tutanı */
   function pdfPlan(deckId, o) {
     const dk = S.decks[deckId]; if (!dk) throw new Error('deste');
-    const st = mmInit('deck', { deckId, print: true, pks: o.w === 'qk', pans: o.w === 'a' }); MM_CACHE.key = ''; const M = mmModel(st);
-    st.cards = M.tops.length; Object.keys(M.map).forEach((k) => { if (M.map[k].kids.length) st.open[k] = M.map[k].kids.length; });
-    const vis = mmLayout(st, M); const sty = mmStyle(); let b = { x0: -64, x1: 64, y0: -64, y1: 64 }; const items = [];
+    const st = mmInit('deck', { deckId, print: true, pks: o.w === 'qk', pall: o.w === 'qa', pans: o.w === 'a' }); MM_CACHE.key = ''; const M = mmModel(st);
+    const LS = pdfLayout(st, M); const build = (c) => pdfPlace(dk, M, o, LS.put(c), c); if (o.p !== 'a4') return build(LS.list[0]);
+    const need = (c) => { const n = (a, s) => Math.max(1, Math.ceil((a - A4OV) / (s - A4OV))); const w = c.w + 2 * PB_PAD - 36; const h = c.h + 2 * PB_PAD + PB_HEAD - 22; const x = A4W - 2 * A4M; const y = A4H - 2 * A4M; return Math.min(n(w, x) * n(h, y - A4F), n(w, y) * n(h, x - A4F)); };
+    const near = LS.list.filter((c) => c.cost <= LS.list[0].cost * 1.3).map((c) => [need(c), c]).sort((a, c) => a[0] - c[0] || a[1].cost - c[1].cost).slice(0, 5); let best = null; near.forEach(([, c]) => { const n = pdfSheets(build(c)).sheets.length; if (!best || n < best.n) best = { n, c }; });
+    return build(best.c);
+  }
+  function pdfPlace(dk, M, o, LY, c0) {
+    const vis = LY.vis; const sty = mmStyle(); let b = { x0: -64, x1: 64, y0: -64, y1: 64 }; const items = [];
     const put = (q) => { b = { x0: Math.min(b.x0, q.x0), x1: Math.max(b.x1, q.x1), y0: Math.min(b.y0, q.y0), y1: Math.max(b.y1, q.y1) }; };
     vis.forEach((n) => {
-      const kw = n.kl ? Math.max(n.w, n.kl.mw) : n.w; const q = { x0: n.s > 0 ? n.lx - 4 : n.lx + n.w - kw - 4, x1: n.s > 0 ? n.lx + kw + 4 : n.lx + n.w + 4, y0: n.ly - n.h - 4, y1: n.ly + 6 + n.sh };
-      const c = Object.assign({}, q); if (n.vk && n.vk.length) { c.x0 = Math.min(c.x0, n.kx - 8); c.x1 = Math.max(c.x1, n.kx + 8); }
+      const kw = Math.max(n.w, n.kl ? n.kl.mw + Math.abs(n.bi) : 0, n.bi ? n.w + PB_BI : 0); const q = { x0: n.s > 0 ? n.lx - 4 : n.lx + n.w - kw - 4, x1: n.s > 0 ? n.lx + kw + 4 : n.lx + n.w + 4, y0: n.ly - n.h - 4, y1: n.ly + 6 + n.sh };
+      const c = Object.assign({}, q); if (n.vk.length && !n.und) { const e = n.hubs.length ? n.hubs[n.hubs.length - 1].kx : n.kx; c.x0 = Math.min(c.x0, n.kx - 8, e - 8); c.x1 = Math.max(c.x1, n.kx + 8, e + 8); }
       const from = n.vpar ? { x: n.vpar.kx, y: n.vpar.ly } : { x: 0, y: 0 }; // çizgisi de sayılır (boş parça atlanırken)
       items.push({ n, box: q, all: { x0: Math.min(c.x0, from.x) - 8, x1: Math.max(c.x1, from.x) + 8, y0: Math.min(c.y0, from.y) - 8, y1: Math.max(c.y1, from.y) + 8 } }); put({ x0: c.x0 - 4, x1: c.x1 + 4, y0: c.y0 - 6, y1: c.y1 + 6 });
     });
+    LY.hubs.forEach((h) => { const q = { x0: Math.min(0, h.kx) - 8, x1: Math.max(0, h.kx) + 8, y0: -8, y1: 8 }; items.push({ t: 1, box: q, all: q }); }); // merkezden sonraki sütunlara giden çizgi (0.54)
     const nes = pdfNes(o); const obj = []; objsOf(dk).forEach((x) => {
       const q0 = moLay(x, false); const parts = []; let h = 0;
       if (nes[0] && (x.q || []).length) { parts.push({ L: q0, y: 0, col: PDF_INK }); h = q0.h; }
       if (nes[1] && (x.a || []).length) { const L = moLay(x, true); parts.push({ L, y: h ? h + 7 : 0, col: PDF_GOLD }); h = (h ? h + 7 : 0) + L.h; } if (!parts.length) return;
       const t = x.r * Math.PI / 180; const dy = (h - q0.h) / 2 * x.s; const v = { x: x.x - dy * Math.sin(t), y: x.y + dy * Math.cos(t), w: x.w, h, s: x.s, t, parts }; // sorunun üst kenarı ekrandaki yerinde kalır, cevap altına eklenir
       const w2 = x.w * x.s / 2; const h2 = h * x.s / 2; const c = Math.abs(Math.cos(t)); const s = Math.abs(Math.sin(t)); const q = { x0: v.x - w2 * c - h2 * s, x1: v.x + w2 * c + h2 * s, y0: v.y - w2 * s - h2 * c, y1: v.y + w2 * s + h2 * c };
-      obj.push({ id: x.id, v, box: q, keep: !!x.ov });
+      obj.push({ id: x.id, v, box: q }); // çıktının dizilişi ekrandakinden farklı: ekranda bilerek dalın üstüne bırakılan (ov) da kenara çekilir (0.54)
     });
-    const off = moAside(obj, moBlocks(vis, sty === 'yumusak')); obj.forEach((x) => {
-      const f = off[x.id] || [0, 0]; const q = { x0: x.box.x0 + f[0], x1: x.box.x1 + f[0], y0: x.box.y0 + f[1], y1: x.box.y1 + f[1] }; x.v.x += f[0]; x.v.y += f[1];
-      items.push({ o: x.v, box: q, all: q }); put({ x0: q.x0 - 6, x1: q.x1 + 6, y0: q.y0 - 6, y1: q.y1 + 6 });
+    const bl = obj.length ? moBlocks(vis, sty === 'yumusak').concat(LY.hubs.map((h) => ({ x0: Math.min(0, h.kx), x1: Math.max(0, h.kx), y0: -8, y1: 8 })), vis.reduce((a, n) => a.concat(n.hubs.map((h) => ({ x0: Math.min(n.kx, h.kx), x1: Math.max(n.kx, h.kx), y0: n.ly - 6, y1: n.ly + 6 })), n.un ? [{ x0: Math.min(n.vpar.kx, n.ax) - 4, x1: Math.max(n.vpar.kx, n.ax) + 4, y0: n.vpar.ly, y1: n.ly + 4 }] : []), [])) : [];
+    const far = []; const near = []; const go = (x, f) => { const q = x.box; x.v.x += f[0]; x.v.y += f[1]; x.box = { x0: q.x0 + f[0], x1: q.x1 + f[0], y0: q.y0 + f[1], y1: q.y1 + f[1] }; }; const m = b;
+    obj.forEach((x) => { // ekranda dallardan çok uzağa konmuş nesne haritanın kenarına alınır: sayfa onun için büyümesin
+      const q = x.box; if (q.x1 >= m.x0 - 40 && q.x0 <= m.x1 + 40 && q.y1 >= m.y0 - 40 && q.y0 <= m.y1 + 40) { near.push(x); return; }
+      go(x, [Math.max(m.x0, Math.min(q.x0, m.x1 - q.x1 + q.x0)) - q.x0, Math.max(m.y0, Math.min(q.y0, m.y1 - q.y1 + q.y0)) - q.y0]); far.push(x);
     });
-    const PAD = 40; const HEAD = 60; const X0 = Math.min(b.x0 - PAD, -300); const X1 = Math.max(b.x1 + PAD, X0 + 560); const Y0 = b.y0 - PAD - HEAD; const Y1 = b.y1 + PAD; // haritanın kendi ölçüsünde sayfanın köşeleri
-    return { dk, M, sty, items, o, X0, Y0, W: X1 - X0, H: Y1 - Y0, total: M.tops.length, headW: 560, headH: HEAD };
+    [near].concat(far.map((x) => [x])).forEach((l) => {
+      const off = moAside(l, bl); l.forEach((x) => { go(x, off[x.id] || [0, 0]); const q = x.box; bl.push(q); items.push({ o: x.v, box: q, all: q }); put({ x0: q.x0 - 6, x1: q.x1 + 6, y0: q.y0 - 6, y1: q.y1 + 6 }); });
+    });
+    const w = Math.max(PB_MIN, b.x1 - b.x0 + 2 * PB_PAD); const h = b.y1 - b.y0 + 2 * PB_PAD + PB_HEAD; const pg = o.p === 'a4' ? { w, h } : pbPage(w, h); // haritanın kendi ölçüsünde sayfa; tek sayfa hep A4 oranında, harita ortasında (0.54)
+    return { dk, M, sty, items, o, hubs: LY.hubs, c: c0, X0: (b.x0 + b.x1) / 2 - pg.w / 2, Y0: b.y0 - PB_PAD - PB_HEAD - (pg.h - h) / 2, W: pg.w, H: pg.h, total: M.tops.length, headW: PB_MIN };
   }
-  /* bir boyutu kâğıtlara böl: her parça en çok size; kesim, en az yazının üstünden geçen yere (parçanın son üçte birinde) */
+  /* bir boyutu kâğıtlara böl: her parça en çok size. Kâğıt sayısı en az tutulur (0.54); artan pay kadar geriye bakılıp kesim en az yazının üstünden geçirilir */
   function pdfCuts(from, len, size, spans) {
-    const out = [from]; const end = from + len; let p = from;
+    const out = [from]; const end = from + len; let p = from; const step = size - A4OV; let left = Math.max(1, Math.ceil((len - A4OV) / step)); // kalan kâğıt
     while (end - p > size) {
-      let best = p + size - A4OV; let cost = Infinity;
-      for (let c = p + size - A4OV; c > p + size * 0.62; c -= 4) { let k = 0; for (const s of spans) if (s[0] < c + 2 && s[1] > c - 2) k++; if (k < cost) { cost = k; best = c; if (!k) break; } }
+      let best = p + step; let cost = Infinity; left--; const low = Math.max(p + size * 0.5, end - A4OV - left * step);
+      for (let c = p + step; c >= low; c -= 4) { let k = 0; for (const s of spans) if (s[0] < c + 2 && s[1] > c - 2) k++; if (k < cost) { cost = k; best = c; if (!k) break; } }
       out.push(best); p = best;
     }
     return out;
@@ -10258,7 +10357,9 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
     const F = mmFam(); ctx.textBaseline = 'middle';
     L.list.forEach((b) => {
       const f = b.f; const top = y + b.y;
-      if (b.t === 'tx') { ctx.font = o.font; ctx.fillStyle = col; ctx.textAlign = right ? 'right' : 'left'; b.lines.forEach((l, i) => { if (l) ctx.fillText(l, right ? x + w : x, top + i * o.lh + o.lh / 2); }); return; }
+      if (b.t === 'tx') { // sol yandaki uzun yazı (üç satır ve üstü) da satır başları hizalı basılır; sağ kenara dayanır (0.54)
+        ctx.font = o.font; ctx.fillStyle = col; const par = right && b.lines.length > 2; const r = right && !par; const tx = r ? x + w : par ? x + w - Math.max(...b.lines.map((l) => ctx.measureText(l).width)) : x; ctx.textAlign = r ? 'right' : 'left'; b.lines.forEach((l, i) => { if (l) ctx.fillText(l, tx, top + i * o.lh + o.lh / 2); }); return;
+      }
       if (b.t === 'au') { ctx.font = '700 13.5px ' + F.u; const t = 'Ses' + (f.dur && durTxt(f.dur) ? ' · ' + durTxt(f.dur) : ''); const tw = ctx.measureText(t).width + 30; const bx = right ? x + w - tw : x; ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(bx + 12, top + 14, 11, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(bx + 9, top + 9); ctx.lineTo(bx + 17, top + 14); ctx.lineTo(bx + 9, top + 19); ctx.closePath(); ctx.fill(); ctx.textAlign = 'left'; ctx.fillText(t, bx + 30, top + 14); return; }
       const bx = right ? x + w - b.w : x; const im = o.imgs.get(f); if (im) { ctx.save(); ctx.beginPath(); ctx.rect(bx, top, b.w, b.h); ctx.clip(); pdfCover(ctx, im, bx, top, b.w, b.h, f.type === 'pdf'); ctx.restore(); } else { ctx.font = 'italic 500 12px ' + F.u; ctx.fillStyle = PDF_INK2; ctx.textAlign = 'left'; ctx.fillText('Dosya bu cihazda yok', bx, top + 12); }
       if (f.type === 'pdf' || f.type === 'video') { ctx.font = '800 11.5px ' + F.u; const t = f.type === 'pdf' ? 'PDF' + (f.pages ? ' · ' + f.pages + ' s.' : '') : 'Video' + (f.dur && durTxt(f.dur) ? ' · ' + durTxt(f.dur) : ''); const tw = ctx.measureText(t).width + 12; ctx.fillStyle = '#ffffff'; ctx.fillRect(bx, top + b.h - 19, tw, 19); ctx.fillStyle = PDF_INK2; ctx.textAlign = 'left'; ctx.fillText(t, bx + 5, top + b.h - 9); }
@@ -10266,24 +10367,24 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
   }
   /* bir pencerenin (parça ya da kâğıt) resimleri: yalnızca o pencerede görünenler açılır, sonra bırakılır (telefonun belleği) */
   async function pdfLoad(items) {
-    const imgs = new Map(); const th = {}; const jobs = [];
+    const imgs = new Map(); const jobs = [];
     const part = (L, k) => L.list.forEach((b) => { if (b.t === 'im') jobs.push([b.f, Math.min(1600, Math.round(b.w * (k || 1) * PDF_R))]); });
     for (const it of items) {
-      if (it.o) it.o.parts.forEach((q) => part(q.L, it.o.s)); else { const n = it.n; if (n.kl) part(n.kl); (n.al || []).forEach((q) => part(q.L)); if (!n.al && !n.lines && n.kind !== 'audio' && n.f) th[n.k] = await pdfImg(n.f, 240); }
+      if (it.o) it.o.parts.forEach((q) => part(q.L, it.o.s)); else if (it.n) [it.n.ql, it.n.kl, it.n.ul].concat((it.n.al || []).map((q) => q.L)).forEach((L) => { if (L) part(L); });
     }
     for (const [f, w] of jobs) { if (imgs.has(f)) continue; const s = !f.type || f.type === 'image' ? f : f.thumb; if (!s || (!s.ref && s.src !== 'sample')) continue; const k = await inkThumb(s.src, s.ref, Math.max(160, Math.round(w / 80) * 80)); if (!k) continue; const im = await new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = k.u; }); if (im) imgs.set(f, im); }
-    return { imgs, th };
+    return { imgs };
   }
   /* haritanın bir penceresini tuvale çizer; ctx haritanın ölçüsüne ayarlı gelir */
   function pdfDraw(ctx, P, items, L) {
-    const F = mmFam(); const nodes = items.filter((x) => x.n).map((x) => x.n); const kind = P.o.w === 'a' ? 'Cevaplar · ' : P.o.w === 'qk' ? 'Sorular ve kısa cevaplar · ' : '';
+    const F = mmFam(); const nodes = items.filter((x) => x.n).map((x) => x.n); const kind = { a: 'Cevaplar · ', qk: 'Sorular ve kısa cevaplar · ', qa: 'Sorular, kısa ve uzun cevaplar · ' }[P.o.w] || '';
     ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillStyle = PDF_INK; ctx.font = '700 22px ' + F.d; ctx.fillText(P.dk.name, P.X0 + 40, P.Y0 + 34);
     ctx.font = '500 14px ' + F.u; ctx.fillStyle = PDF_INK2; ctx.fillText('Zihin haritası · ' + kind + P.total + ' kart · ' + fmtDate(today(), true) + ' · Bilgi Odası', P.X0 + 40, P.Y0 + 58);
-    pdfMapDraw(ctx, { vis: nodes, sty: P.sty, imgs: L.th, pimgs: L.imgs, title: P.dk.name, sub: P.total + ' kart' });
+    pdfMapDraw(ctx, { vis: nodes, hubs: P.hubs, sty: P.sty, pimgs: L.imgs, title: P.dk.name, sub: P.total + ' kart' });
     items.forEach((it) => { if (!it.o) return; const o = it.o; ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(o.t); ctx.scale(o.s, o.s); o.parts.forEach((q, i) => pdfParts(ctx, q.L, -o.w / 2, -o.h / 2 + q.y, o.w, false, q.col, { font: moFont(q.col === PDF_GOLD), lh: MO_LH, imgs: L.imgs })); ctx.restore(); });
   }
   async function pdfMap(deckId, o, progress) {
-    o = Object.assign(pdfOpt(), o || {}); await pdfRatios(deckId, o); const P = pdfPlan(deckId, o); const title = P.dk.name + ' · Zihin haritası' + (o.w === 'a' ? ' · Cevaplar' : ''); const R = PDF_R; const pages = []; let done = 0;
+    o = Object.assign(pdfOpt(), o || {}); await pdfRatios(deckId, o); const P = pdfPlan(deckId, o); const title = P.dk.name + ' · Zihin haritası' + ({ a: ' · Cevaplar', qk: ' · Sorular ve kısa cevaplar', qa: ' · Sorular ve cevaplar' }[o.w] || ''); const R = PDF_R; const pages = []; let done = 0;
     const step = async (n) => { done++; if (progress) progress(done / n); await pdfTick(); };
     if (o.p === 'a4') {
       const G = pdfSheets(P); const n = G.sheets.length; const F = mmFam();
@@ -10300,9 +10401,12 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
       }
       return pdfBuild(pages, title);
     }
-    const pw = Math.ceil(P.W * R); const ph = Math.ceil(P.H * R); const T = 2048; const out = []; const n = Math.ceil(pw / T) * Math.ceil(ph / T); const u = Math.max(1, Math.ceil(Math.max(P.W, P.H) * PDF_PT / 14400 * 100) / 100); const K = PDF_PT / u; // 14.400 puntodan büyük sayfada ölçü birimi büyür (UserUnit); harita küçülmez
-    for (let ty = 0; ty < ph; ty += T) for (let tx = 0; tx < pw; tx += T) {
-      const tw = Math.min(T, pw - tx); const th = Math.min(T, ph - ty); const view = { x0: P.X0 + tx / R, x1: P.X0 + (tx + tw) / R, y0: P.Y0 + ty / R, y1: P.Y0 + (ty + th) / R };
+    const pw = Math.ceil(P.W * R); const ph = Math.ceil(P.H * R); const out = []; const nx = Math.ceil(pw / 8192); const TW = Math.ceil(pw / nx); const TH = Math.max(256, Math.floor(4194304 / TW)); const OV = 4; // sayfa enine şeritler: telefonun belleği için parça parça; dik kesim çizgilerde çentik gösterirdi (0.54)
+    const sp = P.items.filter((it) => !it.t).map((it) => [(it.box.y0 - P.Y0) * R, (it.box.y1 - P.Y0) * R]); const ys = [0]; // şerit sınırı en az yazının üstünden geçer
+    while (ys[ys.length - 1] + TH < ph) { const p = ys[ys.length - 1]; let best = p + TH; let k0 = Infinity; for (let c = p + TH; c > p + TH * 0.6; c -= 8) { let k = 0; for (const s of sp) if (s[0] < c + 2 && s[1] > c - 2) k++; if (k < k0) { k0 = k; best = c; if (!k) break; } } ys.push(best); }
+    const n = nx * ys.length; const u = Math.max(1, Math.ceil(Math.max(P.W, P.H) * PDF_PT / 14400 * 100) / 100); const K = PDF_PT / u; // 14.400 puntodan büyük sayfada ölçü birimi büyür (UserUnit); harita küçülmez
+    for (let r = 0; r < ys.length; r++) for (let c = 0; c < nx; c++) {
+      const tx = c * TW; const ty = ys[r]; const tw = Math.min(TW + OV, pw - tx); const th = Math.min((r + 1 < ys.length ? ys[r + 1] : ph) - ty + OV, ph - ty); /* komşusuna azıcık biner: arada beyaz çizgi görünmez */ const view = { x0: P.X0 + tx / R, x1: P.X0 + (tx + tw) / R, y0: P.Y0 + ty / R, y1: P.Y0 + (ty + th) / R };
       const its = P.items.filter((it) => pdfHit(it.all, view)); const mid = pdfHit({ x0: -62, x1: 62, y0: -62, y1: 62 }, view) || pdfHit({ x0: P.X0, x1: P.X0 + P.headW, y0: P.Y0, y1: P.Y0 + 76 }, view);
       if (its.length || mid) { // boş parça basılmaz
         const L = await pdfLoad(its); const cv = document.createElement('canvas'); cv.width = tw; cv.height = th; const ctx = cv.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, tw, th); ctx.setTransform(R, 0, 0, R, -tx - P.X0 * R, -ty - P.Y0 * R); pdfDraw(ctx, P, its, L);
@@ -10312,27 +10416,37 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
     }
     return pdfBuild([{ w: pw / R * K, h: ph / R * K, u, imgs: out }], title);
   }
-  /* "Cevaplar"da resimlerin oranı bilinmeli (yerleşim için): ilk seferinde ölçülür */
+  /* çıktıya giren resimli dosyalar */
+  function pdfFiles(c, o) {
+    const back = o.w === 'a' || o.w === 'qa'; const slots = (o.w === 'a' ? [] : Object.keys(ANS)).concat(o.w === 'qa' ? ['konu'] : [], back ? BACK_SLOTS : []);
+    return slots.reduce((a, k) => a.concat(...((c.photos || {})[k] || []).map((f) => [f].concat(back || ANS[k] == null ? ekOf(f) : []))), []).filter((f) => !f.bos && !isText(f) && f.type !== 'audio');
+  }
+  /* resimlerin oranı bilinmeli (kırpılmadan basılır): ilk seferinde ölçülür */
   async function pdfRatios(deckId, o) {
-    if (o.w !== 'a') return;
-    for (const c of deckCards(deckId)) for (const k of BACK_SLOTS) for (const f0 of (c.photos || {})[k] || []) for (const f of [f0].concat(ekOf(f0))) {
-      if (f.bos || isText(f) || f.type === 'audio' || arOf(f)) continue; const x = { type: f.type || 'image', src: f.src, ref: f.ref, thumb: f.thumb }; await mpAr(x); if (x.ar) ARS.set(phAttr(f), x.ar);
+    for (const c of deckCards(deckId)) for (const f of pdfFiles(c, o)) {
+      if (arOf(f)) continue; const x = { type: f.type || 'image', src: f.src, ref: f.ref, thumb: f.thumb }; await mpAr(x); if (x.ar) ARS.set(phAttr(f), x.ar);
     }
   }
   /* PDF penceresi: ne basılsın, hangi kâğıda; seçim hatırlanır */
   function pdfMapSheet(sh) {
     const dk = S.decks[sh.id]; if (!dk) return ''; const o = sh.o; const list = deckCards(dk.id); const nObj = objsOf(dk).length; const nKs = list.reduce((n, c) => n + ((c.photos || {}).ks || []).length + allPhotos(c).filter((f) => ksOf(f).length).length, 0);
-    let size = ''; let a4 = ''; try { const P = pdfPlan(dk.id, o); const cm = (v) => numTr(Math.max(1, Math.round(v * PDF_PT / 72 * 2.54))); size = cm(P.W) + ' × ' + cm(P.H) + ' cm'; const G = pdfSheets(P); a4 = G.sheets.length + ' kâğıt' + (G.xs.length > 1 && G.ys.length > 1 ? ' (' + G.ys.length + ' sıra, her sırada en çok ' + G.xs.length + ')' : ''); MM_CACHE.key = ''; } catch (e) { console.warn('pdf plan', e); }
-    const nes = pdfNes(o); const about = o.w === 'a' ? 'yaklaşık ' : ''; const opt = (k, v, t, s) => html`<button class="choice__opt" type="button" role="radio" aria-checked="${o[k] === v ? 'true' : 'false'}" data-act="pdf-opt" data-k="${k}" data-v="${v}"><span class="choice__dot" aria-hidden="true"></span><span class="choice__txt"><b>${t}</b><small>${s}</small></span></button>`;
+    const nes = pdfNes(o); const key = [dk.id, S.ver, o.w, nes.join(''), mmStyle(), ARS.size].join('|');
+    if (sh.pk !== key) { // sayfanın boyu ve kâğıt sayısı (kâğıt seçimi değişince yeniden hesaplanmaz)
+      sh.pk = key; sh.s1 = sh.s4 = ''; const plan = (p) => pdfPlan(dk.id, Object.assign({}, o, { p })); const cm = (v) => numTr(Math.max(1, Math.round(v * PDF_PT / 72 * 2.54)));
+      const unk = list.some((c) => pdfFiles(c, o).some((f) => !arOf(f))); const about = unk ? 'yaklaşık ' : ''; // oranı ölçülmemiş fotoğraf varsa
+      try { const P = plan('one'); sh.s1 = ': ' + about + cm(P.W) + ' × ' + cm(P.H) + ' cm'; const G = pdfSheets(plan('a4')); const r = G.ys.length; const c = G.xs.length; sh.s4 = ': ' + about + G.sheets.length + ' kâğıt' + (r > 1 && c > 1 ? ' (' + r + ' sıra, her sırada en çok ' + c + '). Önce üst sıra soldan sağa, sonra alttaki.' : c > 1 ? ' yan yana.' : r > 1 ? ' alt alta.' : '.'); MM_CACHE.key = ''; } catch (e) { console.warn('pdf plan', e); }
+    }
+    const opt = (k, v, t, s) => html`<button class="choice__opt" type="button" role="radio" aria-checked="${o[k] === v ? 'true' : 'false'}" data-act="pdf-opt" data-k="${k}" data-v="${v}"><span class="choice__dot" aria-hidden="true"></span><span class="choice__txt"><b>${t}</b>${s ? html`<small>${s}</small>` : ''}</span></button>`;
     return html`<h2 class="hstack">${icon('mmap')}<span>Zihin haritası PDF</span></h2>
       <div class="field"><span class="lbl">Ne basılsın?</span><div class="choice" role="radiogroup" aria-label="Ne basılsın?">
-        ${opt('w', 'q', 'Sorular', 'Bütün dallar açık; yalnızca sorular')}
-        ${opt('w', 'qk', 'Sorular + kısa cevaplar', nKs ? 'Kısa cevap sorunun altında' : 'Bu destede henüz kısa cevap yok')}
-        ${opt('w', 'a', 'Cevaplar', 'Yalnızca uzun cevaplar ve kısa cevaplar; dalların numarasıyla')}</div></div>
+        ${opt('w', 'q', 'Sorular')}
+        ${opt('w', 'qk', 'Sorular + kısa cevaplar', nKs ? '' : 'Bu destede henüz kısa cevap yok')}
+        ${opt('w', 'qa', 'Sorular + kısa ve uzun cevaplar')}
+        ${opt('w', 'a', 'Cevaplar', 'Yalnızca kısa ve uzun cevaplar, dalların numarasıyla')}</div></div>
       ${nObj ? html`<div class="field pdf-nes" role="group" aria-label="Bağımsız nesneler"><span class="lbl">Bağımsız nesneler</span>${sw('pdf-nes-0', 'Soru kısmı gözüksün', '', nes[0], 'pdf-nes')}${sw('pdf-nes-1', 'Cevap kısmı gözüksün', '', nes[1], 'pdf-nes')}</div>` : ''}
       <div class="field"><span class="lbl">Kâğıt</span><div class="choice" role="radiogroup" aria-label="Kâğıt">
-        ${opt('p', 'one', 'Tek büyük sayfa', 'Küçültme yok, sayfa büyür' + (size ? ': ' + about + size : ''))}
-        ${opt('p', 'a4', 'Kâğıtlara yay', 'Küçültme yok, A4' + (a4 ? ': ' + about + a4 : '') + '. Önce üst sıra soldan sağa, sonra alttaki.')}</div></div>
+        ${opt('p', 'one', 'Tek büyük sayfa', 'Küçültme yok, A4 oranında' + sh.s1)}
+        ${opt('p', 'a4', 'Kâğıtlara yay', 'Küçültme yok, A4' + sh.s4)}</div></div>
       <div class="actions actions--2"><button class="btn btn--primary" type="button" data-act="pdf-go">${icon('pdf')} PDF'i hazırla</button><button class="btn btn--ghost" type="button" data-act="close-sheet">Vazgeç</button></div>`;
   }
   /* ---------- Kartlar PDF: A4, solda soru, sağda cevabı ---------- */
@@ -10464,7 +10578,7 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
     try {
       await pdfFonts();
       const blob = kind === 'map' ? await pdfMap(deckId, o, prog) : await pdfCards(deckId, prog);
-      const name = asciiName(dk.name) + (kind === 'map' ? '-Zihin-Haritasi' + (o && o.w === 'a' ? '-Cevaplar' : o && o.w === 'qk' ? '-Kisa-Cevapli' : '') : '-Kartlar') + '.pdf';
+      const name = asciiName(dk.name) + (kind === 'map' ? '-Zihin-Haritasi' + ({ a: '-Cevaplar', qk: '-Kisa-Cevapli', qa: '-Kisa-ve-Uzun-Cevapli' }[(o || {}).w] || '') : '-Kartlar') + '.pdf';
       UI.lastPdf = { kind, name, size: blob.size };
       const r = await St.saveFile(name, blob, null, { dialogTitle: 'PDF nereye gitsin? (Dosyalar, WhatsApp, yazıcı…)' });
       toast(r === 'shared' ? 'PDF hazır: ' + name + '. Kaydet, gönder ya da yazdır.' : 'PDF indirildi: ' + name);
@@ -10475,17 +10589,21 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
   }
   function pdfBox(dk) {
     if (!deckCards(dk.id).length) return '';
-    return html`<div class="pdfbox"><p>${icon('pdf')} Desteyi PDF olarak kaydet, gönder ya da yazdır.</p><div class="actions actions--2 pdfrow"><button class="btn btn--secondary btn--sm" type="button" data-act="pdf-map" data-id="${dk.id}">${icon('mmap')} Zihin haritası PDF</button><button class="btn btn--secondary btn--sm" type="button" data-act="pdf-cards" data-id="${dk.id}">${icon('pdf')} Kartlar PDF</button></div><small class="field-note">Haritada soruları, kısa cevapları ya da yalnızca cevapları basabilirsin; kartlarda sorular ve cevapları.</small></div>`;
+    return html`<div class="pdfbox"><p>${icon('pdf')} Desteyi PDF olarak kaydet, gönder ya da yazdır.</p><div class="actions actions--2 pdfrow"><button class="btn btn--secondary btn--sm" type="button" data-act="pdf-map" data-id="${dk.id}">${icon('mmap')} Zihin haritası PDF</button><button class="btn btn--secondary btn--sm" type="button" data-act="pdf-cards" data-id="${dk.id}">${icon('pdf')} Kartlar PDF</button></div><small class="field-note">Haritada soruları, kısa ve uzun cevapları birlikte ya da ayrı basabilirsin; kartlarda sorular ve cevapları.</small></div>`;
   }
   Object.assign(MM_ACTS, {
-    'pdf-map'(el) { const dk = S.decks[el.dataset.id]; if (!dk) return; if (!deckCards(dk.id).length) { toast('Destede kart yok. Önce kart ekle.'); return; } openSheet({ type: 'pdf-map', id: dk.id, o: pdfOpt(), autofocus: false, keepScroll: true }); }, // aşağıdan menü (0.46)
+    async 'pdf-map'(el) { const dk = S.decks[el.dataset.id]; if (!dk) return; if (!deckCards(dk.id).length) { toast('Destede kart yok. Önce kart ekle.'); return; } await pdfFonts(); openSheet({ type: 'pdf-map', id: dk.id, o: pdfOpt(), autofocus: false, keepScroll: true }); }, // aşağıdan menü (0.46)
     'pdf-opt'(el) { const sh = UI.sheet; if (!sh || sh.type !== 'pdf-map') return; sh.o[el.dataset.k] = el.dataset.v; renderSheet(); },
-    'pdf-nes'(el) { const sh = UI.sheet; if (!sh || sh.type !== 'pdf-map') return; const k = sh.o.w === 'a' ? 'na' : 'nq'; const v = sh.o[k].slice(); v[+el.id.slice(-1)] = el.checked ? 1 : 0; sh.o[k] = v; renderSheet(); }, // soru ve cevap kısmı ayrı (0.50)
-    'pdf-go'() { const sh = UI.sheet; if (!sh || sh.type !== 'pdf-map') return; const id = sh.id; const o = Object.assign({}, sh.o); S.settings.pdfMap = { w: o.w, p: o.p, nq: o.nq, na: o.na }; saveSettings(); closeSheet(); return pdfMake('map', id, o); },
+    'pdf-nes'(el) { const sh = UI.sheet; if (!sh || sh.type !== 'pdf-map') return; const k = pdfNk(sh.o); const v = sh.o[k].slice(); v[+el.id.slice(-1)] = el.checked ? 1 : 0; sh.o[k] = v; renderSheet(); }, // soru ve cevap kısmı ayrı (0.50)
+    'pdf-go'() { const sh = UI.sheet; if (!sh || sh.type !== 'pdf-map') return; const id = sh.id; const o = Object.assign({}, sh.o); S.settings.pdfMap = { w: o.w, p: o.p, nq: o.nq, na: o.na, nh: o.nh }; saveSettings(); closeSheet(); return pdfMake('map', id, o); },
     'pdf-cards'(el) { return pdfMake('cards', el.dataset.id); },
   });
   if (window.__BO_TEST) window.__boKm = { tree: kmTree, go: kmGo, test: kmTry, opts: kmOpts, had: kmHad, settle: kmSettle, norm: normFiles, cut: cardCut, put: cardPut, tcut: treeCut, tput: treePut, draft: () => UI.draft, into: (...x) => cardInto(...x), file: (...x) => fileInto(...x), card: (...x) => fileToCard(...x), sw: (...x) => cardSwitch(...x) };
-  if (window.__BO_TEST) window.__boPlan = (id, o) => pdfPlan(id, Object.assign(pdfOpt(), o || {})).items.map((x) => [x.o ? 'nesne' : 'dal', x.box]); // denemeler için: çıktıdaki yerler
+  if (window.__BO_TEST) { // denemeler için: çıktıdaki yerler ve yazılar
+    const say = (L) => (L ? L.list.map((b) => (b.t === 'tx' ? b.lines.join(' ') : b.t + ' ' + Math.round(b.w || 0) + '×' + Math.round(b.h || 0))).join(' | ') : ''); const plan = (id, o) => pdfPlan(id, Object.assign(pdfOpt(), o || {}));
+    window.__boPlan = (id, o) => plan(id, o).items.filter((x) => !x.t).map((x) => [x.o ? 'nesne' : 'dal', x.box, x.n ? { k: x.n.k, d: x.n.d, s: x.n.s, x: x.n.ax, y: x.n.ly, q: x.n.ql ? say(x.n.ql) : (x.n.lines || []).join(' '), kl: say(x.n.kl), ul: say(x.n.ul), al: (x.n.al || []).map((a) => say(a.L)).join(' / ') } : x.o.parts.map((q) => say(q.L)).join(' / ')]);
+    window.__boSheets = (id, o) => { const P = plan(id, Object.assign({}, o, { p: 'a4' })); const G = pdfSheets(P); const at = (x, y) => G.sheets.some((s) => x >= s.x0 - 1 && x <= s.x0 + G.cw + 1 && y >= s.y0 - 1 && y <= s.y0 + G.ch + 1); return { w: P.W, h: P.H, n: G.sheets.length, xs: G.xs.length, ys: G.ys.length, out: P.items.filter((it) => { const b = it.box; return [[b.x0, b.y0], [b.x1, b.y0], [b.x0, b.y1], [b.x1, b.y1], [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2]].some((q) => !at(q[0], q[1])); }).length }; };
+  }
   if (window.__BO_TEST) window.__boPdf = (kind, id, o) => pdfFonts().then(() => (kind === 'map' ? pdfMap(id, o) : pdfCards(id)));
 
   const LAYERS = { mm: mmLayer, exam: examLayer, deck: deckLayer, 'card-form': cardFormLayer, card: cardLayer, review: reviewLayer, box: boxLayer, method: methodLayer, admin: adminLayer, progress: progressLayer, account: accountLayer, teach: teachLayer, class: classLayer };
@@ -15248,6 +15366,7 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
      St.setLocal('newsSeen')): başka hesaba geçince yeniden çıkmaz. Yeni kurulumda gösterilmez. Ayarlar'da sürüm yazısının
      yanında "Yenilikler" ile yeniden açılır. */
   const NEWS = [
+    { v: '0.54', items: ['Zihin haritası PDF\'inin eni ve boyu artık her zaman dengeli: sayfa A4 oranında, yatay ya da dik. Dallar uzun bir şerit gibi alt alta gitmez, yan yana sütunlara dizilir. Yazılar küçülmez, kartların sırası değişmez.', 'PDF\'te yeni seçenek: Sorular + kısa ve uzun cevaplar. Haritada sorunun tamamı, altında kısa cevabı, onun altında uzun cevabı birlikte basılır.', 'Haritayı kâğıtlara yayınca daha az kâğıt gidiyor. Fotoğraflı sorular çıktıda kırpılmıyor, bütünüyle görünüyor.'] },
     { v: '0.53', items: ['Zihin haritasında cevap eklerken cevabın o an sorunun yanında görünüyor; ayrıca girip bakman gerekmiyor. Soruya dokununca düğmeleriyle birlikte cevabı da açılır, yeniden dokununca kapanır. Cevaba dokunup düzenleyebilir ya da silebilirsin.', 'Hatalı kart artık yarını beklemiyor: 5 dakika sonra yeniden gelir. Hatırlarsan 10 dakika sonra bir kez daha sorulur, sonra İlk 24 Saat kutusuna geçer. Tekrar sürüyorsa araya girer, bitirdiysen bildirim gelir.', 'Günlük Tekrar kutusunun adı Hata Kutusu oldu. Yarını bekleyen hatalı kartların varsa onlar da beklemeden gelir.'] },
     { v: '0.52', items: ['Zihin haritasında cevap artık sorunun üstünde değil, dalın ucuna doğru yanında açılıyor; soru kaybolmuyor. Kısa cevaplar da siyah yazılıyor.', 'Yeni tekrar düzeni: yeni kart 15 dakika sonra gelir, ilk 24 saatte birkaç kez tekrar edilir. Sonra ertesi gün; hatırladıkça ara her seferinde 2,5 katına çıkar.', 'Kutular kartondan elmasa gidiyor: Karton, Ahşap, Demir, Bakır, Gümüş, Altın, Zümrüt, Elmas. Bekleyen kartların tekrar günü değişmedi.', 'Sabit günler: tekrarlar her hafta ve her ay senin seçtiğin güne düşer (örneğin her Pazar ve her ayın 1\'i). Kart çok erken gelmez; o gün çok kart varsa kalanı sonraki günlere bölünür. Ayarlar → Tekrar yöntemi.', 'Kendi kutularım: süresini ya da sabit gününü, kaç kez tekrar edileceğini, adını ve şeklini sen belirlersin. Önceki kutularınla sürdürmek istersen onlar da orada.', 'Zernûcî artık isteğe bağlı: kartı hazırlarken karta basılı tutup açarsın. Hep açık olsun istersen Ayarlar → Yeni kartlarda Zernûcî.'] },
     { v: '0.51', items: ['Bir kart başka bir kartın içine girebiliyor: zihin haritasında karta basılı tut, başka bir karttaki + işaretinin üstüne sürükleyip bırak. Dosyaların adları yeni yerine göre değişir, tekrarları kaldığı yerden sürer. Beğenmezsen "Geri al"a dokun.', 'Bir dosya da kendi kartı olabiliyor: haritada ortaya, destenin adına bırak; kart modunda dosyaya basılı tutup 1. katmanı (Konu) seç. Dosyayı başka bir karta da taşıyabilirsin.', 'Sorusu olmayan cevap ekleyebilirsin: + işaretinden sonra "Sorusuz cevap"a dokun. Yalnızca cevaplardan oluşan bir harita kurabilirsin; "Soru ekle" ile sorusunu sonra yazarsın.', 'Uzun cevaplar da kısa cevaplar gibi haritanın zemininde; altında Bildim ve Bilemedim yazıyor. Cevap açılınca öteki dallar ve bağımsız nesneler kenara çekilir, hiçbir şey üst üste binmez.', 'Her adın yanında çok küçük yazıyla katmanı var; konu katman1. Haritanın üstündeki No ve Konu satırı kalktı: kartın adını değiştirmek için dalına dokun. Zernûcî yöntemi yalnızca karta basılı tutunca çıkıyor. Kart modunda "dal" yerine "küme" yazıyor.', 'Yeni örnek deste: Claude Kullanma Rehberi. 16 kart, zihin haritası için hazırlandı. Ayarlar → Örnek desteler\'den ekle; Hazır Desteler Dükkânı\'nda da ücretsiz.'] },
