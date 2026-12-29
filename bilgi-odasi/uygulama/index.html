@@ -219,6 +219,7 @@ p { margin: 0; }
 .tabbar__in { position: relative; }
 .tabbar__ind { position: absolute; left: 0; bottom: 2px; width: 22px; height: 3px; border-radius: 2px; background: var(--accent); pointer-events: none; transform: translateX(-60px); opacity: 0; }
 .tabbar__ind.is-on { opacity: 1; }
+.tabbar__in > .tab { z-index: 1; } .tabbar__ind { z-index: 0; } /* basılınca küçülen düğme ayrı katman olur; kayan parça yine arkasında kalsın, simgeyi örtmesin (0.57) */
 .tab[aria-current="page"] .ico { transform: translateY(-1px); } /* seçilince simge hafifçe büyüyüp yerine oturur (app.js: placeInd) */
 .tab .dot { position: absolute; top: 6px; right: calc(50% - 18px); min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--accent); color: var(--accent-ink); font-size: 11px; line-height: 17px; text-align: center; }
 
@@ -3386,7 +3387,7 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
   }
   /* Kart d gününde tekrar edilmeli mi? Bir kart günde en fazla bir kez gelir. */
   function cardDue(c, d) {
-    if (!c || c.box === 'kitaplik' || c.wholeDaily) return null;
+    if (!c || c.box === 'kitaplik' || c.wholeDaily || h24Active(c)) return null; // İlk 24 Saat bitmeden sıradaki kutuda sorulmaz (0.57)
     if (c.lastReviewedAt === d) return null;
     const due = dueOf(c);
     return due && due <= d ? { group: c.box, since: due } : null;
@@ -3431,7 +3432,7 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
   function restartFrom(c, box, d) {
     const n = clone(c);
     n.boxEnteredAt = d; n.lastReviewedAt = d;
-    n.yearly = false; n.wholeDaily = false; n.dailyWhole = null;
+    n.yearly = false; n.wholeDaily = false; n.dailyWhole = null; delete n.h24; // elle seçilen kutu: İlk 24 Saat'te kalmaz
     return placeIn(n, entryOf(box, c.deckId), d, c.deckId);
   }
 
@@ -3453,6 +3454,7 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
     if (!c || !c.exam) return c;
     const n = clone(c); const k = n.exam; delete n.exam;
     if (!back || !k || !k.box || n.wholeDaily || STEPS[n.box] || n.box === 'kitaplik') return n;
+    delete n.h24;
     n.boxEnteredAt = d;
     if (k.box === 'kitaplik') { n.box = 'kitaplik'; n.due = null; n.yearly = false; return n; }
     placeIn(n, k.box, d, n.deckId);
@@ -3591,14 +3593,14 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
      Yeni kartın ilk tekrarı eklendikten 15 dakika sonra gelir; her "Hatırladım"dan sonra aralık 2,5 katına çıkar
      (15 dk → 38 dk → 1 sa 34 dk → 3 sa 54 dk → 9 sa 46 dk). Sıradaki tekrar kart eklendikten 24 saat sonrasına düşerse kutu biter.
      "Hatırlamadım" ya da hata adresi: kart Hata Kutusu'na düşer (5 dk, 10 dk), sonra İlk 24 Saat'e baştan girer (0.53).
-     Gece sessiz saatlerine düşen tekrar, sessiz saatlerin bittiği ana kayar. Kartın günlük yolu (Zernûcî ya da İlk Gün) buna
-     bağlı değildir; kart eklendiği günden sonraki bir gün günlük tekrarını yapınca İlk 24 Saat biter.
+     Gece sessiz saatlerine düşen tekrar, sessiz saatlerin bittiği ana kayar.
+     Sıra (0.57): kart bir anda tek kutudadır. Buradaki son tekrarını yapmadan sıradaki kutuya (c.box: yolun ilk kutusu ya da Zernûcî)
+     girmez; yapılmayan tekrar kaybolmaz, burada bekler. Son tekrar yapılınca sıradaki kutuya o gün girmiş sayılır (h24Out).
      Zamanlar milisaniye (Date.now()); kartın h24 alanı: { at, end, n, gap, next, last?, focus?, done? }. */
   const MIN = 60000, HOUR = 3600000;
   const DEFAULT_H24 = { first: 15, factor: 2.5, hours: 24, quietFrom: '23:00', quietTo: '07:00' };
   const H24 = Object.assign({}, DEFAULT_H24);
   const H24_GRACE = 5 * MIN;  // 5 dakika içinde gelecek tekrar şimdiden yapılabilir (yakın bildirimler birleşir)
-  const H24_KEEP = 12 * HOUR; // yapılmayan tekrar, 24 saatin bitiminden 12 saat sonra düşer
   function hmMin(s) { const m = /^(\d{1,2}):(\d{2})$/.exec(String(s == null ? '' : s).trim()); if (!m) return null; const h = +m[1], mi = +m[2]; return h < 24 && mi < 60 ? h * 60 + mi : null; }
   const hmText = (m) => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
   function cleanH24(o) {
@@ -3629,7 +3631,7 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
   function h24Begin(at) {
     return { at, end: at + H24.hours * HOUR, n: 0, gap: H24.first, next: quietShift(at + H24.first * MIN) };
   }
-  /* kart eklendiği günden sonra günlük tekrarını yaptıysa İlk 24 Saat biter */
+  /* 0.56 ve öncesinin kayıtları: kart sıradaki kutusunda tekrar edildiyse İlk 24 Saat'i geçmiştir */
   const h24Settled = (c) => !!(c && c.h24 && c.lastReviewedAt && c.lastReviewedAt > toKey(new Date(c.h24.at)));
   /* Bir kez tekrar yeter (0.45): kart aynı anda birkaç kutudaysa o gün yalnızca bir kutuda sorulur. Öncelik kartın kendi
      tekrarında: Hata Kutusu ya da günü gelmiş kutusu (Premium'da kilitli ya da sonraki güne yayılmış değilse). */
@@ -3639,22 +3641,33 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
     const due = cardDue(c, d);
     return due && !isLocked(due.group) && !deferred(c, d, due.since) ? 'card' : null;
   }
-  /* kart şu an İlk 24 Saat kutusunda mı (sıradaki tekrarı gelmemiş olsa da). Kartın kendi tekrarı bugün geldiyse İlk 24 Saat susar:
-     o tekrar yapılınca biter. Hata Kutusu'ndaki kart orada sorulur. */
-  function h24Active(c, now) {
+  /* kart İlk 24 Saat kutusunda mı (sıradaki tekrarı gelmemiş olsa da). Cevaplanana kadar buradadır; Hata Kutusu'ndaki kart oradadır. */
+  function h24Active(c) {
     const h = c && c.h24;
-    if (!h || c.wholeDaily || h.done || !h.next || c.box === 'kitaplik' || h24Settled(c) || isSkip('h24', c.deckId)) return false;
-    if (now != null && mainDue(c, toKey(new Date(now)))) return false;
-    return now == null || now < Math.max(h.end || 0, h.next) + H24_KEEP;
+    return !(!h || c.wholeDaily || h.done || !h.next || c.box === 'kitaplik' || h24Settled(c) || isSkip('h24', c.deckId));
   }
-  const h24Due = (c, now) => h24Active(c, now) && c.h24.next <= now + H24_GRACE;
+  /* kartın şu an bulunduğu tek kutu (0.57): Hata Kutusu, İlk 24 Saat ya da yoldaki kutusu */
+  const placeOf = (c) => (c.wholeDaily ? 'gunluk' : h24Active(c) ? 'h24' : c.box);
+  /* İlk 24 Saat bitti: kart sıradaki kutusuna bugün girer, günü o kutunun arasıyla */
+  function h24Out(n, now) {
+    const h = n.h24; const d = toKey(new Date(now)); n.h24 = { at: h.at, end: h.end, n: h.n, last: now, done: true };
+    n.boxEnteredAt = d; return placeIn(n, n.box, d, n.deckId);
+  }
+  /* hepsi zamanında hatırlanırsa kalan tekrarların günleri ve kutudan çıkmış hâli; t0: en erken an */
+  function h24Ahead(c, t0) {
+    const n = clone(c); const h = n.h24; let t = Math.max(h.next, t0); let gap = h.gap || H24.first; const days = [];
+    for (let i = 0; i < 60; i++) { const k = toKey(new Date(t)); if (days.indexOf(k) < 0) days.push(k); gap *= H24.factor; const raw = t + gap * MIN; h.n = (h.n || 0) + 1; if (raw > h.end) break; t = quietShift(raw); }
+    return { days, c: h24Out(n, t) };
+  }
+  const h24Days = (at) => h24Ahead({ box: firstBox(), h24: h24Begin(at) }, at).days; // şimdi eklenen kart hangi günler İlk 24 Saat'te
+  const h24Due = (c, now) => h24Active(c) && c.h24.next <= now + H24_GRACE;
   /* İlk 24 Saat tekrarı yapıldı: ok (Hatırladım) aralığı büyütür; değilse kart Hata Kutusu'na düşer */
   function h24Review(c, now, ok, focus) {
     const n = clone(c); const h = n.h24; if (!h || h.done) return n; if (!ok) return failWhole(c, toKey(new Date(now)), focus, now, true);
     const gap = (h.gap || H24.first) * H24.factor;
     h.n = (h.n || 0) + 1; h.last = now; h.gap = gap; delete h.focus;
     const raw = now + gap * MIN;
-    if (raw > h.end) { n.h24 = { at: h.at, end: h.end, n: h.n, last: now, done: true }; return n; }
+    if (raw > h.end) return h24Out(n, now);
     h.next = quietShift(raw);
     return n;
   }
@@ -3805,7 +3818,7 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
       if (!ok) return failWhole(s, d, f, now);
       return (now == null ? main === 'whole' : wholeDue(s, now) || near(wholeNext(s), ERR[(s.dailyWhole || {}).n || 0])) ? wholeReview(s, d, now, true) : null;
     }
-    if (now != null && h24Active(s, now) && (h24Due(s, now) || near(s.h24.next, s.h24.gap) || !ok)) return h24Review(s, now, ok, f);
+    if (now != null && h24Active(s) && (h24Due(s, now) || near(s.h24.next, s.h24.gap) || !ok)) return h24Review(s, now, ok, f);
     if (STEPS[s.box]) {
       if (now == null) return main ? advance(s, d) : null; // takvim: günün tekrarları bir iş
       const z = zState(s); if (zDue(s, now) || (z && zOpen(s, d) && near(z.next, z.gap))) return zReview(s, now, ok, f, d);
@@ -3861,28 +3874,34 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
 
   /* Takvim için ileriye bakış: her iş gününde başarıyla yapılırsa.
      Kartların yalnızca tekrar bilgileri kopyalanır (fotoğraf listeleri, konu, geçmiş değil): takvim hızlı açılsın. */
-  const SCHED = ['id', 'deckId', 'no', 'box', 'bn', 'due', 'kume', 'createdAt', 'boxEnteredAt', 'lastReviewedAt', 'yearly', 'wholeDaily', 'dailyWhole', 'daily', 'lag', 'zernuci', 'later', 'yb'];
+  const SCHED = ['id', 'deckId', 'no', 'box', 'bn', 'due', 'kume', 'createdAt', 'boxEnteredAt', 'lastReviewedAt', 'yearly', 'wholeDaily', 'dailyWhole', 'daily', 'lag', 'zernuci', 'later', 'yb', 'h24'];
   function slim(c) { const o = {}; for (let i = 0; i < SCHED.length; i++) { const k = SCHED[i]; if (c[k] !== undefined) o[k] = c[k]; } return clone(o); }
   function project(cards, from, to) {
-    let sim = cards.map(slim);
+    /* İlk 24 Saat'teki kart (ve yeni bilgi): kalan tekrarlarının günleri 'h24' işi olur (gün başına bir; bugünküler saatli, ayrıca
+       gösterilir), sonra sıradaki kutusuna geçmiş sayılır (0.57) */
+    const extra = {};
+    const pass = (u, d) => { if (!h24Active(u)) return u; const t0 = fromKey(d); t0.setHours(0, 0, 0, 0); const r = h24Ahead(u, t0.getTime()); r.days.forEach((k) => { if (k > d) (extra[k] = extra[k] || []).push(u); }); return r.c; };
+    const passAll = (c, d) => { let n = pass(c, d); subsOf(n).forEach((s) => { const u = subCard(n, s); const r = pass(u, d); if (r !== u) n = subPut(n, r); }); return n; };
+    let sim = cards.map((c) => passAll(slim(c), from));
     const res = {};
     for (let d = from; d <= to; d = addDays(d, 1)) {
-      let ts = tasksFor(sim, d);
+      let ts = tasksFor(sim, d); const noon = fromKey(d).getTime();
       if (PATH && SPLIT_Q && d > from) { const fx = fixedTasks(ts); const q = Math.max(SPLIT_Q, Math.ceil(fx.length / SPLIT_DAYS)); if (fx.length > q) { const out = new Set(fixedSort(fx).slice(q)); ts = ts.filter((t) => !out.has(t)); } } // sabit gün bölünür
       res[d] = ts.map((t) => ({
         kind: t.kind, group: t.group, cardId: t.card.id, deckId: t.card.deckId, no: t.card.no,
         addr: t.addr || null, step: t.step || null, since: t.since, sub: t.sub || null,
       }));
+      (extra[d] || []).forEach((u) => { const id = u.sub ? u.parent : u.id; if (!u.sub || !res[d].some((t) => t.cardId === id && !t.sub)) res[d].push({ kind: 'h24', group: 'h24', cardId: id, deckId: u.deckId, no: u.no, addr: null, step: null, since: d, sub: u.sub || null }); });
       const byId = {};
       sim.forEach((c) => { byId[c.id] = c; });
       ts.forEach((t) => {
         let c = byId[t.card.id];
-        if (t.sub) { byId[c.id] = subReview(c, t.sub, d, null, true); return; }
+        if (t.sub) { byId[c.id] = t.kind === 'whole' ? passAll(subPut(c, recoverWhole(subCard(c, subGet(c, t.sub)), d, undefined, noon)), d) : subReview(c, t.sub, d, null, true); return; }
         if (t.kind === 'card' || t.kind === 'whole') c = subsPass(c, d, null);
         if (t.kind === 'card') { c = settleAlso(c, d); c = (lastVisit(c) && !c.yearly) ? finishSandik(c, d, false) : advance(c, d); }
         else if (t.kind === 'lag') c = lagResult(c, t.addr, d, 0).card;
         else if (t.kind === 'item') c = dailyResult(c, t.addr, d, true);
-        else if (t.kind === 'whole') { c = recoverWhole(c, d); if (zOpen(c, d)) c = advance(c, d); } // kutucuğuna dönen kart o gün tekrarlarını da bitirir
+        else if (t.kind === 'whole') { c = recoverWhole(c, d, undefined, noon); if (zOpen(c, d)) c = advance(c, d); c = passAll(c, d); } // kutucuğuna dönen kart o gün tekrarlarını da bitirir
         byId[t.card.id] = subSettle(c);
       });
       sim = sim.map((c) => byId[c.id]);
@@ -3996,7 +4015,7 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
     EXAM_CAP, examCap, setExam, examBeyond, examCapped, examStart: joined(examStart), examEnd: joined(examEnd),
     ERR, failWhole, wholeFocus, wholeNext, wholeDue, wholeReview: (c, ...a) => { const n = wholeReview(c, ...a); return n.wholeDaily ? n : rejoin(() => n)(); }, recoverWhole: rejoin(recoverWhole), addDaily, dailyResult, threshold, zernuciTally, lagResult, tasksFor, sortTasks, spreadable, spreadPlan, isDeferred,
     taskExplanations, taskMinutes, project, parseAddr, clone,
-    DEFAULT_H24, cleanH24, setH24, getH24, quietShift, h24Plan, h24Begin, h24Settled, h24Active, h24Due, h24Review, H24_GRACE, H24_KEEP,
+    DEFAULT_H24, cleanH24, setH24, getH24, quietShift, h24Plan, h24Begin, h24Settled, h24Active, h24Due, h24Review, H24_GRACE, placeOf, h24Days,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BO = api;
@@ -5427,7 +5446,7 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
   const ACC = window.BO_ACCOUNT && window.BO_ACCOUNT.enabled ? window.BO_ACCOUNT : null; // üyelik (telefon uygulaması)
   const DEV = !!window.__BO_DEV; // yalnızca geliştirme/test sayfaları
   const CLOUD_READY = false; // bulut paketi hazır olunca açılacak; şimdilik her şey cihazda
-  const APP_VERSION = '0.56';
+  const APP_VERSION = '0.57';
 
   /* ---------- güvenli şablon ---------- */
   function Raw(s) { this.s = s; }
@@ -6290,8 +6309,8 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
     const now = nowMs(); const out = { active: [], due: 0, next: null };
     if (!h24Live()) return out;
     units().forEach((c) => {
-      if (!E.h24Active(c, now) || heldAt(c, now)) return;
-      out.active.push(c);
+      if (!E.h24Active(c)) return;
+      out.active.push(c); if (heldAt(c, now)) return; // kutuda sayılır, kartla birlikte sorulur
       if (c.h24.next <= now + E.H24_GRACE) out.due++; else if (!out.next || c.h24.next < out.next) out.next = c.h24.next;
     });
     return out;
@@ -6344,9 +6363,9 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
   const unitNo = (u) => (u.sub ? subTxt(S.cards[u.parent], u, 2) : String(u.no));
   /* yeni bilgi hangi kutuda, kaçıncı tekrarı, ne zaman */
   function subNow(c, s) {
-    const u = E.subCard(c, s); const now = nowMs(); const d = today();
+    const u = E.subCard(c, s); const d = today();
     if (u.wholeDaily) return { g: 'gunluk', when: errWhen(u), k: errN(u) };
-    if (E.h24Active(u, now)) return { g: 'h24', when: whenText(u.h24.next), k: (u.h24.n || 0) + 1 };
+    if (E.h24Active(u)) return { g: 'h24', when: whenText(u.h24.next), k: (u.h24.n || 0) + 1 };
     if (E.STEPS[u.box] && E.zOpen(u, d)) { const z = E.zState(u); return { g: u.box, when: whenText(z.next), k: z.n + 1 }; }
     return { g: u.box, when: E.isLocked(u.box) ? 'Premium ile devam eder' : relDay(nextDate(u), u.box) };
   }
@@ -6852,6 +6871,7 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
   function nextDate(c) {
     if (c.box === 'kitaplik') return null;
     if (c.wholeDaily) return c.dailyWhole && (c.dailyWhole.next ? c.dailyWhole.due : today()); // Hata Kutusu (saati: errWhen)
+    if (E.h24Active(c)) { const k = E.toKey(new Date(c.h24.next)); return k < today() ? today() : k; } // İlk 24 Saat (saati: whenText)
     let best = E.dueOf(c);
     const lt = c.later; // biriken tekrarlar günlere yayıldıysa
     if (best && lt && lt.until && best <= lt.since && today() < lt.until) best = lt.until;
@@ -6861,6 +6881,7 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
   function boxLabel(c) {
     if (c.waiting && c.box === 'kitaplik') return 'Başlamadı · ' + BOX.kitaplik.name + 'ta bekliyor';
     if (c.wholeDaily) return BOX.gunluk.name;
+    if (E.h24Active(c)) return BOX.h24.name;
     if (c.yearly && BOX[c.box] && BOX[c.box].path) return BOX[c.box].name + ' · ' + repeatText(c.box);
     const R = E.repsOf(c.box); return boxName(c.box) + (R > 1 && BOX[c.box] && BOX[c.box].path ? ' ' + ((c.bn || 0) + 1) + '/' + R : '');
   }
@@ -6971,7 +6992,7 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
   }
   /* öteki sekmelerdeki kutular, boş vakitte */
   function restWarm() {
-    try { const { cnt, yn } = boxCounts(); dokuWarm(pathIds().concat(HOME_IDS).filter((k) => BOX[k]).map((k) => kutuPic(BOX[k].kind, k === 'h24' ? h24Info().active.length : (cnt[k] || 0) + (yn[k] || 0))).join('') + '<div class="layer"></div>'); } catch (e) { /* */ }
+    try { const { cnt, yn } = boxCounts(); dokuWarm(pathIds().concat(HOME_IDS).filter((k) => BOX[k]).map((k) => kutuPic(BOX[k].kind, (cnt[k] || 0) + (yn[k] || 0))).join('') + '<div class="layer"></div>'); } catch (e) { /* */ }
   }
   function deskSwatch(id, name, pressed) {
     const a = deskAttrs(id);
@@ -7958,10 +7979,10 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
   function boxCounts() {
     const cnt = {}; Object.keys(BOX).forEach((k) => { cnt[k] = 0; }); let items = 0; const next = {}; const yn = {}; // yn: kutulardaki yeni bilgiler
     units().forEach((c) => {
-      if (c.sub) { const g = c.wholeDaily ? 'gunluk' : c.box; if (g === 'gunluk') items++; else yn[g] = (yn[g] || 0) + 1; }
-      else if (c.wholeDaily) cnt.gunluk++; else cnt[c.box] = (cnt[c.box] || 0) + 1;
+      if (c.sub) { const g = E.placeOf(c); if (g === 'gunluk') items++; else yn[g] = (yn[g] || 0) + 1; }
+      else { const g = E.placeOf(c); cnt[g] = (cnt[g] || 0) + 1; } // her kart tek kutuda sayılır (0.57)
       items += (c.daily || []).length;
-      const nd = nextDate(c); const k = c.wholeDaily ? 'gunluk' : c.box;
+      const nd = nextDate(c); const k = E.placeOf(c);
       if (nd && (!next[k] || nd < next[k])) next[k] = nd;
       (c.daily || []).forEach((x) => { if (!next.gunluk || x.due < next.gunluk) next.gunluk = x.due; });
     });
@@ -8052,7 +8073,7 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
   }
   function dayPlan(k, ts) {
     const groups = groupTasks(ts);
-    const order = E.GROUP_ORDER.filter((g) => groups[g]);
+    const order = ['h24'].concat(E.GROUP_ORDER.filter((g) => g !== 'h24')).filter((g) => groups[g]);
     const deckName = (id) => (S.decks[id] ? S.decks[id].name : 'Deste');
     const isToday = k === today();
     return html`<section class="index dayplan"><div class="dayplan__head"><h2>${fmtLong(k)}</h2><p class="dayplan__meta tnum">${ts.length ? ts.length + ' tekrar' : 'Bu gün tekrar yok.'}</p></div>
@@ -8064,7 +8085,7 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
         list.forEach((t) => { (byDeck[t.deckId] = byDeck[t.deckId] || []).push(t); });
         return html`<div class="plan-group"><h3>${BOX[g].name}</h3>
           ${deckOrder().filter((id) => byDeck[id]).map((id) => {
-            const cardsT = byDeck[id].filter((t) => !t.sub && (t.kind === 'card' || t.kind === 'whole'));
+            const cardsT = byDeck[id].filter((t) => !t.sub && (t.kind === 'card' || t.kind === 'whole' || t.kind === 'h24'));
             const items = byDeck[id].filter((t) => !t.sub && (t.kind === 'lag' || t.kind === 'item'));
             const news = byDeck[id].filter((t) => t.sub).map((t) => { const c = S.cards[t.cardId]; const s = c && E.subGet(c, t.sub); return s ? { c, s } : null; }).filter(Boolean); // sonradan eklenen bilgiler (0.46)
             // Karta dokununca açılır (oradan erken de tekrar edilebilir)
@@ -8187,7 +8208,8 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
   const PATH_QS = [10, 20, 30, 50, 100, 0];
   /* bugün eklenen kart, hepsi hatırlanırsa hangi günlerde gelir */
   function pathDates() {
-    const d = today(); let c = Object.assign({ id: '-', deckId: null, no: 1, createdAt: d, log: [], daily: [], lag: [] }, E.newCardSchedule(d, false)); const out = [];
+    const now = today(); const out = E.isClosed('h24') || E.isLocked('h24') ? [] : E.h24Days(nowMs()).filter((k) => k > now); const d = out.length ? out[out.length - 1] : now; // önce İlk 24 Saat, bitince yolun ilk kutusu (0.57)
+    let c = Object.assign({ id: '-', deckId: null, no: 1, createdAt: d, log: [], daily: [], lag: [] }, E.newCardSchedule(d, false));
     for (let i = 0; i < 40 && c.box !== 'kitaplik' && c.due && !E.isLocked(c.box); i++) { out.push(c.due); c = E.lastVisit(c) ? E.finishSandik(c, c.due, false) : E.advance(c, c.due); }
     return out;
   }
@@ -8421,14 +8443,14 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
     const cards = deckCards(dk.id); const d = today();
     const due = allTasks().filter((t) => t.card.deckId === dk.id);
     const c = { z: 0, kisa: 0, uzun: 0, kit: 0, wait: 0 }; const ro = isReceived(dk);
-    cards.forEach((x) => { if (x.waiting && x.box === 'kitaplik') c.wait++; else if (E.ZSTEPS[x.box]) c.z++; else if (E.TSTEPS[x.box] || (x.box !== 'kitaplik' && E.gapOf(x.box) <= 16.5)) c.kisa++; else if (x.box === 'kitaplik') c.kit++; else c.uzun++; });
+    cards.forEach((x) => { if (x.waiting && x.box === 'kitaplik') c.wait++; else if (x.box !== 'kitaplik' && E.placeOf(x) !== x.box) c.kisa++; else if (E.ZSTEPS[x.box]) c.z++; else if (E.TSTEPS[x.box] || (x.box !== 'kitaplik' && E.gapOf(x.box) <= 16.5)) c.kisa++; else if (x.box === 'kitaplik') c.kit++; else c.uzun++; });
     return layerShell(dk.name, html`
       <section class="paper dkhead" style="--deck-color:${dk.color}">
         <div class="kv dkstats"><span>Zernûcî'de</span><b>${c.z}</b><span>Kısa aralı kutular</span><b>${c.kisa}</b><span>Uzun aralı kutular</span><b>${c.uzun}</b><span>Kitaplık</span><b>${c.kit}</b>${c.wait ? html`<span>Başlamadı</span><b>${c.wait}</b>` : ''}</div>
         ${due.length ? html`<button class="btn btn--primary btn--wide" type="button" data-act="start-deck" data-id="${dk.id}">${icon('play')} Bu desteyi tekrar et (${due.length})</button>` : ''}
         ${cards.length || !ro ? html`<div class="dkacts">${ro ? '' : html`<button class="tilebtn" type="button" data-act="new-card" data-id="${dk.id}">${icon('plus')}<span>Yeni kart</span></button>`}${cards.length ? html`<button class="tilebtn" type="button" data-act="mm-open" data-id="${dk.id}">${icon('mmap')}<span>Zihin Haritası Modu</span></button>` : ''}${ro ? '' : html`<button class="tilebtn" type="button" data-act="new-card-mm" data-id="${dk.id}">${icon('mmplus')}<span>Yeni kart (zihin haritası modu)</span></button>`}</div>` : ''}
       </section>
-      <section class="paper list list--long">${cards.length ? cards.map((x) => html`<button class="item" type="button" data-act="open-card" data-id="${x.id}"><span class="item__no">${x.no}</span><span class="item__main"><b>${x.konu || 'Kart ' + x.no}</b><span>${fmtDate(x.createdAt, true)} · ${boxLabel(x)}${nextDate(x) ? ' · ' + relDay(nextDate(x)) : ''}</span></span>${icon('chev')}</button>`) : html`<div class="item"><span class="item__main"><b>Henüz kart yok</b><span>Bir konuyu bitirince "Yeni kart" ile ekle.</span></span></div>`}</section>
+      <section class="paper list list--long">${cards.length ? cards.map((x) => html`<button class="item" type="button" data-act="open-card" data-id="${x.id}"><span class="item__no">${x.no}</span><span class="item__main"><b>${x.konu || 'Kart ' + x.no}</b><span>${fmtDate(x.createdAt, true)} · ${boxLabel(x)}${E.h24Active(x) ? ' · ' + whenText(x.h24.next) : nextDate(x) ? ' · ' + relDay(nextDate(x)) : ''}</span></span>${icon('chev')}</button>`) : html`<div class="item"><span class="item__main"><b>Henüz kart yok</b><span>Bir konuyu bitirince "Yeni kart" ile ekle.</span></span></div>`}</section>
       ${clDeckSection(dk)}
       ${shareSection(dk)}
       <section class="row-actions"><button class="btn btn--quiet btn--sm" type="button" data-act="rename-deck" data-id="${dk.id}">${icon('edit')} Adı ve rengi</button><button class="btn btn--quiet btn--sm" type="button" data-act="delete-deck" data-id="${dk.id}">${icon('trash')} Desteyi sil</button></section>`);
@@ -8959,9 +8981,9 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
       <button class="btn btn--secondary" type="button" data-act="flip-layer">${icon('flip')} ${ly.side === 'back' ? 'Ön yüze dön' : 'Kartı çevir · Cevap'}</button>
       ${takesBox(c, false)}
       <section class="paper" style="padding:14px 16px;display:grid;gap:10px">
-        <div class="kv"><span>Bulunduğu kutu</span><b>${boxLabel(c)}</b><span>Sıradaki tekrar</span><b>${c.wholeDaily ? errWhen(c) + ' · ' + errN(c) + '. tekrar' : E.isLocked(c.box) ? 'Premium ile devam eder' : zWhen(c) || (nd ? relDay(nd, c.box) : '—')}</b><span>Ay kümesi</span><b>${kumeName(c.kume).replace(' kümesi', '')}</b>
+        <div class="kv"><span>Bulunduğu kutu</span><b>${boxLabel(c)}</b><span>Sıradaki tekrar</span><b>${c.wholeDaily ? errWhen(c) + ' · ' + errN(c) + '. tekrar' : E.h24Active(c) ? whenText(c.h24.next) + ' · ' + (c.h24.n + 1) + '. tekrar' : E.isLocked(c.box) ? 'Premium ile devam eder' : zWhen(c) || (nd ? relDay(nd, c.box) : '—')}</b><span>Ay kümesi</span><b>${kumeName(c.kume).replace(' kümesi', '')}</b>
           ${E.wholeFocus(c).length ? html`<span>Tekrar edilecek bilgiler</span><b>${E.wholeFocus(c).map((a) => addrTxt(c.no, a)).join(', ')}</b>` : ''}
-          ${E.h24Active(c, nowMs()) ? html`<span>${BOX.h24.name}</span><b>${(c.h24.n + 1) + '. tekrar · ' + whenText(c.h24.next)}</b>` : ''}
+          ${E.h24Active(c) ? html`<span>Sonraki kutu</span><b>${boxName(c.box)}</b>` : ''}
           ${(c.daily || []).length ? html`<span>Günlük tekrarda</span><b>${c.daily.map((x) => c.no + '.' + x.addr).join(', ')}</b>` : ''}
           ${lagT.length ? html`<span>Zernûcî'de geride</span><b>${lagT.join(', ')}</b>` : ''}</div>
         ${recent.length ? html`<div style="display:grid;gap:4px"><span class="lbl" style="font-weight:800;font-size:var(--fs-sm)">Son tekrarlar</span>${recent.map((l) => html`<span style="font-size:var(--fs-sm);color:var(--ink-2)">${fmtDate(l.d)} · ${boxName(l.g)} · ${l.r === 'ok' ? 'hatasız' : l.r === 'err' ? 'hata: ' + l.e.map((a) => addrTxt(c.no, a)).join(', ') : l.r === 'fail' ? 'hatırlamadı' : l.r === 'erken' ? 'erken tekrar' : l.r}${l.x ? ' (erken)' : ''}${l.y ? ' (yeni bilgi)' : ''}${l.k > 1 ? ' · ' + l.k + ' tekrar' : ''}</span>`)}</div>` : ''}
@@ -8983,7 +9005,6 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
      Yönerge ve nasıl yapılır yazısı yöneticiden gelir (boşsa varsayılan). Altındaki "hangi düğme ne yapar" kısmı kutunun
      türüne göre buradan gelir; düğme ve kutu adları uygulamayla hep aynı kalsın diye.
      kind: 'box' (kutu sayfası), 'card' | 'lag' | 'item' | 'whole' (tekrar ekranındaki iş) */
-  const firstWhen = () => { const n = E.gapOf(E.firstBox()); return n <= 1.5 ? 'ertesi gün' : BOX[E.firstBox()] ? BOX[E.firstBox()].rule.toLocaleLowerCase('tr') : ''; }; // ilk kutunun zamanı, cümle içinde
   function guideSteps(g, kind) {
     const li = (b, t) => html`<li><b>${b}</b>${t}</li>`;
     const gn = BOX.gunluk.name; const n = E.STEPS[g];
@@ -9000,7 +9021,7 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
       const h = E.getH24();
       return html`<p>Kartı çevirip karşılaştırınca:</p><ul>${li('Hatırladım', ': ara ' + numTr(h.factor) + ' katına çıkar, sıradaki tekrar daha sonra gelir.')}${li('Hata adresi yaz', ': yanlış ya da eksik söylediğin bilgilerin adresini yaz. Cevabı büyütüp Bilemedim dediklerin kendiliğinden yazılır.')}${li('Hatırlamadım', ': konuyu hatırlayamadıysan.')}</ul>
         <p>Hatalı kart ${dative(gn)} düşer: ${errMin(0)} sonra, hatırlayınca ${errMin(1)} sonra yine gelir. Sonra buraya döner ve ara yeniden ${fmtMin(h.first)} ile başlar.</p>
-        <p>Kartın günlük yolu bundan etkilenmez: yeni kart ${firstWhen()} ${boxName(E.firstBox())} kutusunda (Zernûcî'ye aldıysan ertesi gün Zernûcî'de) başlar. Kartın kendi tekrar günü gelince ${BOX.h24.name} ayrıca sormaz.</p>`;
+        <p>Kart buradaki son tekrarı da cevaplanınca sıradaki kutuya geçer: ${boxName(E.firstBox())} (Zernûcî'ye aldıysan Zernûcî). O zamana kadar yalnızca burada durur; yapmadığın tekrar kaybolmaz.</p>`;
     }
     if (g === 'gunluk') {
       const item = html`doğru anlattıysan <b>Doğru söyledim</b>'e dokun, bilgi ${ablative(gn)} çıkar. Yine yanlışsa <b>Yine hatalı</b>'ya dokun; yarın yeniden gelir.`;
@@ -9046,21 +9067,20 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
       });
       rows = items;
     } else if (g === 'h24') {
-      const now = nowMs();
-      rows = units().filter((c) => E.h24Active(c, now) && !heldAt(c, now)).map((c) => ({ c: cardOf(c), y: c.sub ? 1 : 0, label: c.sub ? 'Yeni bilgi ' + unitNo(c) : c.konu || 'Kart ' + c.no, at: c.h24.next, n: c.h24.n }));
+      rows = units().filter((c) => E.h24Active(c)).map((c) => ({ c: cardOf(c), y: c.sub ? 1 : 0, label: c.sub ? 'Yeni bilgi ' + unitNo(c) : c.konu || 'Kart ' + c.no, at: c.h24.next, n: c.h24.n }));
     } else if (E.STEPS[g]) {
       rows = [];
-      cardsList().forEach((c) => { if (c.box === g && !c.wholeDaily) { const o = E.zOpen(c, d); const z = o ? E.zState(c) : null; rows.push(o ? { c, label: c.konu || 'Kart ' + c.no, at: z.next || nowMs(), n: z.n } : { c, label: c.konu || 'Kart ' + c.no, due: nextDate(c) }); } (c.lag || []).forEach((x) => { if ('z' + x.step === g) rows.push({ c, label: 'Bilgi ' + c.no + '.' + x.addr + ' (geride)', due: x.due }); }); });
+      cardsList().forEach((c) => { if (E.placeOf(c) === g) { const o = E.zOpen(c, d); const z = o ? E.zState(c) : null; rows.push(o ? { c, label: c.konu || 'Kart ' + c.no, at: z.next || nowMs(), n: z.n } : { c, label: c.konu || 'Kart ' + c.no, due: nextDate(c) }); } (c.lag || []).forEach((x) => { if ('z' + x.step === g) rows.push({ c, label: 'Bilgi ' + c.no + '.' + x.addr + ' (geride)', due: x.due }); }); });
     } else {
-      rows = cardsList().filter((c) => c.box === g && !c.wholeDaily).map((c) => ({ c, label: c.konu || 'Kart ' + c.no, due: nextDate(c) }));
+      rows = cardsList().filter((c) => E.placeOf(c) === g).map((c) => ({ c, label: c.konu || 'Kart ' + c.no, due: nextDate(c) }));
     }
     if (g !== 'gunluk' && g !== 'h24') cardsList().forEach((c) => E.subsOf(c).forEach((s) => { // sonradan eklenen bilgiler (0.46)
-      if (s.box !== g || s.wholeDaily) return; const u = E.subCard(c, s); const z = E.STEPS[g] && E.zOpen(u, d) ? E.zState(u) : null; const label = 'Yeni bilgi ' + subTxt(c, s);
+      const u = E.subCard(c, s); if (E.placeOf(u) !== g) return; const z = E.STEPS[g] && E.zOpen(u, d) ? E.zState(u) : null; const label = 'Yeni bilgi ' + subTxt(c, s);
       rows.push(z ? { c, y: 1, label, at: z.next || nowMs(), n: z.n } : { c, y: 1, label, due: nextDate(u) });
     }));
     const byDeck = {}; rows.forEach((r) => { (byDeck[r.c.deckId] = byDeck[r.c.deckId] || []).push(r); });
     const locked = E.isLocked(g); const nY = g === 'gunluk' ? 0 : rows.filter((r) => r.y).length;
-    const early = !locked && g !== 'gunluk' && g !== 'kitaplik' && cardsList().some((c) => c.box === g && !c.wholeDaily && (!E.cardDue(c, d) || E.isDeferred(c, d) || E.splitDay(c)));
+    const early = !locked && g !== 'gunluk' && g !== 'kitaplik' && cardsList().some((c) => E.placeOf(c) === g && (!E.cardDue(c, d) || E.isDeferred(c, d) || E.splitDay(c)));
     return layerShell(m.name, html`
       <section class="paper" style="padding:14px 16px;display:flex;gap:14px;align-items:center">
         ${E.STEPS[g] ? html`<span class="tray" style="padding:6px;width:74px"><span class="cell" style="aspect-ratio:1"><b style="font-size:1.4rem">${m.short || m.name}</b></span></span>` : html`<span class="box" data-kind="${m.kind}" data-dolu="${dolu(rows.length)}" style="width:74px" aria-hidden="true"><span class="box__in"></span></span>`}
@@ -9087,11 +9107,11 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
         <p>Bir konuyu bitirince kartını oluşturursun: başlıkların, öğrendiklerin ve cevapların fotoğrafı. Tekrarda başlıklara bakıp konuyu kendi kendine ya da bir arkadaşına anlatırsın.</p>
         ${pathStrip()}
       </section>
-      ${sec(1, BOX.h24.name, html`<p>${h24How()}</p><p>Bu kısa tekrarlar kartın günlük yolunu değiştirmez; kartın ilk günlük tekrarı yapılınca ${BOX.h24.name} biter. İstemezsen Kutular sekmesinden kapatabilirsin.</p>`)}
+      ${sec(1, BOX.h24.name, html`<p>${h24How()}</p><p>Kart son kısa tekrarı da cevaplanınca sıradaki kutuya geçer. Yapmadığın tekrar kaybolmaz, burada bekler. İstemezsen Kutular sekmesinden kapatabilirsin.</p>`)}
       ${sec(2, PATH_NAME[m], html`${intro}<p>${ablative(boxName(end))} sonra sen karar verirsin: "Tamam" dersen kart Kitaplığa kalkar, "Devam" dersen ${repeatText(end)} hatırlatılır.</p><p style="color:var(--ink-2);font-size:var(--fs-sm)">Yöntemi Ayarlar → Tekrar yöntemi'nden değiştirebilirsin: uzayan aralıklar, sabit günler ya da kendi kutuların.</p>`)}
       ${sec(3, 'Hatalar', html`<p>Bir bilgiyi yanlış anlatırsan adresini yazarsın: 4. kartın 13. maddesinin 3. ip ucu için 4.13.3. Tek bir hata bile olsa ya da kartı hiç hatırlamazsan kart o an ${dative(BOX.gunluk.name)} düşer: ${errMin(0)} sonra, hatırlayınca ${errMin(1)} sonra yine gelir. Orada yalnızca hatalı bilgileri tekrar etmen yeterli. Sonra ${ablative(BOX.h24.name)} yeniden başlar, ${ablative(F)} (kapalıysa sıradaki kutudan) devam eder.</p>
-        <p>${locative(BOX.h24.name)} hata yapılan kart da aynı yoldan geçip oraya döner; yarınki yeri değişmez. Zernûcî ve Tahkîm'deki kart kendi kutucuğuna döner.</p>
-        <p>Yapmadığın tekrar kaybolmaz, ertesi gün listenin başına gelir. Kart aynı gün birkaç kutuda birden varsa bir kez sorulur; öteki kutuda yeniden sorulmaz.</p>`)}
+        <p>${locative(BOX.h24.name)} hata yapılan kart da aynı yoldan geçip oraya döner. Zernûcî ve Tahkîm'deki kart kendi kutucuğuna döner.</p>
+        <p>Yapmadığın tekrar kaybolmaz, ertesi gün listenin başına gelir. Kart her an tek bir kutudadır; oradaki tekrarı cevaplanmadan sıradaki kutuya geçmez.</p>`)}
       ${sec(4, 'Zernûcî ve Tahkîm (isteğe bağlı)', html`<p><b>Zernûcî:</b> zor bir konuyu ilk günlerde çok tekrar etmek istersen. Kart 5 gün boyunca her gün 5, 4, 3, 2, 1 kez anlatılır; her gün başka bir teknikle: Feynman, hafıza teknikleri, zihin haritası, şerh, hepsi birlikte. Kartı hazırlarken karta basılı tutup seçersin; hep açık olsun istersen Ayarlar → Yeni kartlarda Zernûcî.</p>
         <p><b>Tahkîm:</b> zorlandığın kart 3 gün boyunca her gün 3, 2, 1 kez anlatılır, sonra ${ablative(chainHead())} devam eder.</p>
         <p>İkisinde de tekrarlar gün içine yayılır: ${[0, 1, 2, 3].map((k) => fmtMin(h.first * Math.pow(h.factor, k))).join(' → ')}. Bugün bitmeyenler yarın kaldığı yerden sürer.</p>`)}`);
@@ -9511,7 +9531,7 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
   /* Hata Kutusu'ndaki kart hatırlanınca ne olur: "10 dk sonra bir kez daha gelir", "İlk 24 Saat'e geçer", "Zernûcî 5'lik kutucuğuna döner" */
   function errNext(c) {
     const d = today(); const now = nowMs(); const n = E.wholeReview(c, d, now, true); if (n.wholeDaily) return errMin(E.ERR.length - 1) + ' sonra bir kez daha gelir';
-    return E.h24Active(n, now) ? dative(BOX.h24.name) + ' geçer' : E.STEPS[n.box] && E.zOpen(n, d) ? trayOf(n.box) + ' ' + (BOX[n.box].short || BOX[n.box].name) + ' kutucuğuna döner' : boxName(n.box) + ' kutusundan devam eder';
+    return E.h24Active(n) ? dative(BOX.h24.name) + ' geçer' : E.STEPS[n.box] && E.zOpen(n, d) ? trayOf(n.box) + ' ' + (BOX[n.box].short || BOX[n.box].name) + ' kutucuğuna döner' : boxName(n.box) + ' kutusundan devam eder';
   }
   /* bu oturumda hatalı olup hâlâ Hata Kutusu'nda olan kartlar */
   function errLeft(ss) {
@@ -9520,7 +9540,7 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
     return out;
   }
   function endLayer(ss) {
-    const st = ss.stats; const er = errLeft(ss); const now = ss.q = errReady(ss, true).length; const inH = Object.keys(ss.back).filter((id) => S.cards[id] && E.h24Active(S.cards[id], nowMs())).length;
+    const st = ss.stats; const er = errLeft(ss); const now = ss.q = errReady(ss, true).length; const inH = Object.keys(ss.back).filter((id) => S.cards[id] && E.h24Active(S.cards[id])).length;
     if (!ss.endAt) ss.endAt = Date.now(); const nu = Date.now() - ss.endAt < 1200; // halka yalnızca ekran ilk açılınca çizilir (0.55)
     return layerShell('Tekrar bitti', html`
       <section class="paper result" style="text-align:center;justify-items:center">
@@ -9623,9 +9643,9 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
     const days = []; for (let i = 13; i >= 0; i--) { const k = E.addDays(d, -i); days.push({ k, n: byDay[k] || 0 }); }
     const max = days.reduce((m, x) => Math.max(m, x.n), 0); const top = niceTop(max);
     const total14 = days.reduce((s, x) => s + x.n, 0);
-    const STG = [['z', 'Zernûcî'], ['t', 'Tahkîm']].concat(PBOX.map((b) => [b.id, b.name]), [['kitaplik', 'Kitaplık']]);
+    const STG = [['h24', BOX.h24.name], ['z', 'Zernûcî'], ['t', 'Tahkîm']].concat(PBOX.map((b) => [b.id, b.name]), [['kitaplik', 'Kitaplık']]);
     const sc = {}; let inDaily = 0;
-    cards.forEach((c) => { if (c.wholeDaily) { inDaily++; return; } const k = E.ZSTEPS[c.box] ? 'z' : E.TSTEPS[c.box] ? 't' : c.box; sc[k] = (sc[k] || 0) + 1; });
+    cards.forEach((c) => { if (c.wholeDaily) { inDaily++; return; } const k = E.h24Active(c) ? 'h24' : E.ZSTEPS[c.box] ? 'z' : E.TSTEPS[c.box] ? 't' : c.box; sc[k] = (sc[k] || 0) + 1; });
     const smax = Math.max(1, inDaily, ...Object.values(sc));
     const errs = {};
     recent.forEach(({ c, l }) => {
@@ -12528,7 +12548,7 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
     addrs = sp.main; c = E.h24Review(passSubs(c, sp, none), nowMs(), ok, addrs);
     c = logCard(c, d, 'h24', ok ? 'ok' : addrs && addrs.length ? 'err' : 'fail', addrs || []); saveCard(c);
     ss.stats.done++;
-    if (!ok) errSaid(c); else toast(c.h24.done ? 'Kart ' + c.no + ' ' + accusative(BOX.h24.name) + ' tamamladı.' : 'Kart ' + c.no + ' · sıradaki tekrar: ' + whenText(c.h24.next));
+    if (!ok) errSaid(c); else toast(c.h24.done ? 'Kart ' + c.no + ' ' + accusative(BOX.h24.name) + ' tamamladı. ' + (c.box === 'kitaplik' ? 'Kitaplığa kalktı.' : boxName(c.box) + ' kutusuna geçti: ' + (E.isLocked(c.box) ? 'Premium ile devam eder.' : relDay(nextDate(c)) + '.')) : 'Kart ' + c.no + ' · sıradaki tekrar: ' + whenText(c.h24.next));
     gotoNext();
   }
   /* Hata Kutusu'ndaki kart yine hatalı: 5 dk sonra yine gelir (adres yazıldıysa yalnızca o bilgiler işaretli, yoksa kartın tamamı) */
@@ -13286,7 +13306,7 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
       const c = S.cards[el.dataset.id];
       openSheet({ type: 'confirm', title: 'Kart ' + c.no + ' silinsin mi?', text: 'Kart, fotoğrafları ve tekrar geçmişi silinir. Bu geri alınamaz.', ok: 'Kartı sil', danger: true, autofocus: false, onOk: () => { if (!isSampleCard(c)) track('kartSil'); removeCard(c); UI.layers = UI.layers.filter((l) => !(l.type === 'card' && l.id === c.id)); toast('Kart silindi.'); } });
     },
-    'early-card'(el) { const c = S.cards[el.dataset.id]; if (!c) return; const t = readyTask(c); if (t) { beginSession([t], 'normal'); return; } startSession([{ kind: 'card', group: c.box, card: c, since: null }], 'early'); }, // sırası gelmişse asıl tekrar
+    'early-card'(el) { const c = S.cards[el.dataset.id]; if (!c) return; const t = readyTask(c); if (t) { beginSession([t], 'normal'); return; } startSession([{ kind: 'card', group: E.placeOf(c), card: c, since: null }], 'early'); }, // sırası gelmişse asıl tekrar
     'free-review'(el) { const c = S.cards[el.dataset.id]; beginSession([{ kind: 'card', group: 'kitaplik', card: c }], 'free'); },
     'open-exam'() { UI.examDraft = examDraftFrom(S.settings.exam); pushLayer({ type: 'exam' }); },
     'exam-pick'(el) {
@@ -13351,7 +13371,7 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
 
     /* kutular */
     'open-box'(el) { pushLayer({ type: 'box', group: el.dataset.group }); },
-    'early-box'(el) { const g = el.dataset.group; const d = today(); const list = cardsList().filter((c) => c.box === g && !c.wholeDaily && (!E.cardDue(c, d) || E.isDeferred(c, d) || E.splitDay(c))); startSession(E.sortTasks(list.map((c) => ({ kind: 'card', group: g, card: c, since: null })), deckOrder(), d), 'early'); },
+    'early-box'(el) { const g = el.dataset.group; const d = today(); const list = cardsList().filter((c) => E.placeOf(c) === g && (!E.cardDue(c, d) || E.isDeferred(c, d) || E.splitDay(c))); startSession(E.sortTasks(list.map((c) => ({ kind: 'card', group: g, card: c, since: null })), deckOrder(), d), 'early'); },
 
     /* tekrar */
     'start-today'() { startSession(todayTasks()); },
@@ -14091,7 +14111,7 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
     saveCard(c); ss.stats.done++;
     if (c.wholeDaily) { ss.err[c.id] = 1; toast('Kart ' + c.no + ' · bir kez daha: ' + errWhen(c)); closeSheet(); gotoNext(); return; }
     ss.back[c.id] = 1;
-    if (E.h24Active(c, now)) toast('Kart ' + c.no + ' ' + dative(BOX.h24.name) + ' geçti. Sıradaki tekrar: ' + whenText(c.h24.next));
+    if (E.h24Active(c)) toast('Kart ' + c.no + ' ' + dative(BOX.h24.name) + ' geçti. Sıradaki tekrar: ' + whenText(c.h24.next));
     else if (E.STEPS[c.box] && E.zOpen(c, d)) toast('Kart ' + c.no + ' ' + trayOf(c.box) + ' ' + (BOX[c.box].short || BOX[c.box].name) + ' kutucuğuna döndü. Sıradaki tekrar: ' + whenText(E.zState(c).next));
     else { const nd = nextDate(c); toast('Kart yeniden yola çıktı: ' + boxName(c.box) + (nd ? ', ' + relDay(nd).toLocaleLowerCase('tr') : '') + '.'); }
     closeSheet(); gotoNext();
@@ -14437,7 +14457,7 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
       S.settings.lastDeck = dk.id; saveSettings();
       const leftTxt = cardsLeft() <= 5 ? (cardsLeft() ? ' Ücretsiz ' + cardsLeft() + ' kart hakkın kaldı.' : ' Ücretsiz kart hakkın doldu.') : '';
       const h24T = c.h24 && !E.isLocked('h24') ? ' İlk tekrar: ' + whenText(c.h24.next) + ' (' + BOX.h24.name + ').' : '';
-      if (!o.quiet) toast(c.lastReviewedAt ? 'Kart ' + c.no + ' hazır. İçindekilerin tekrarı kaldığı yerden sürüyor.' : (E.ZSTEPS[c.box] ? 'Kart ' + c.no + ' hazır.' + h24T + ' Yarın ' + BOX[c.box].name + ' kutuda.' : c.due ? 'Kart ' + c.no + ' hazır.' + h24T + ' Günlük tekrarı ' + relDay(c.due).toLocaleLowerCase('tr') + '.' : 'Kart ' + c.no + ' hazır.' + h24T) + leftTxt);
+      if (!o.quiet) toast(c.lastReviewedAt ? 'Kart ' + c.no + ' hazır. İçindekilerin tekrarı kaldığı yerden sürüyor.' : (E.h24Active(c) ? 'Kart ' + c.no + ' hazır.' + h24T : E.ZSTEPS[c.box] ? 'Kart ' + c.no + ' hazır.' + h24T + ' Yarın ' + BOX[c.box].name + ' kutuda.' : c.due ? 'Kart ' + c.no + ' hazır.' + h24T + ' Günlük tekrarı ' + relDay(c.due).toLocaleLowerCase('tr') + '.' : 'Kart ' + c.no + ' hazır.' + h24T) + leftTxt);
       if (c.h24) askNotify();
     }
     if (ws) { dr.touch = (dr.touch || []).concat(Object.keys(dr.also || {})); dr.also = {}; dr.gone = {}; dr.wv = (dr.wv || 0) + 1; }
@@ -16340,6 +16360,7 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
      St.setLocal('newsSeen')): başka hesaba geçince yeniden çıkmaz. Yeni kurulumda gösterilmez. Ayarlar'da sürüm yazısının
      yanında "Yenilikler" ile yeniden açılır. */
   const NEWS = [
+    { v: '0.57', items: ['Kart artık her an tek bir kutuda. İlk 24 Saat\'teki kart, sıradaki kutuda da görünmüyor ve orada sayılmıyor.', 'Kart, bulunduğu kutudaki tekrarı cevaplanmadan sıradaki kutuya geçmiyor. İlk 24 Saat\'in son tekrarını da cevaplayınca sıradaki kutuya girer; yapmadığın tekrar kaybolmaz, kutusunda bekler.', 'Kartın sayfasında bulunduğu kutu ve sonraki kutu ayrı ayrı yazıyor. Takvim de bu sıraya göre.', 'Sekme değiştirirken simge ve ad artık kaybolmuyor.'] },
     { v: '0.56', go: 'dogal', items: ['Çalışma masan yenilendi: pencereden gün ışığı vuran gerçek bir masa. Kutular, desteler, takvim ve kâğıtlar gerçek eşya gibi duruyor. Koyu temada aynı masa, lamba ışığında.', 'On iki masa var: Açık Meşe, Koyu Ceviz, Beyaz Huş, Zeytin Ağacı, Rahle, Kütüphane, Bahçe, Hasır, Keten, Mermer, Traverten ve Kayrak. Rahle\'nin deseni artık gerçek oyma gibi. Taş\'ın yerine Traverten, Çuha\'nın yerine Kütüphane geldi.', 'Masa\'da kutunun adı önündeki etikette, kart sayısı öndeki kartın üstünde yazıyor. "Tekrara başla" kutuların üstünde: aşağı kaydırman gerekmez.', 'Sepya ve Koyu temada yazılar büyüdü, sayfalar sadeleşti.', 'Uygulamayı ilk kez açanlar artık Sepya ile başlıyor. Senin seçtiğin tema değişmez.'] },
     { v: '0.55', items: ['Yeni tema: Modern. Lacivert zemin, firuze düğmeler, büyük ve sade yazılar; masa yok. Zeminini Lacivert, Beyaz ya da telefona göre seçebilir, rengini değiştirebilirsin. Ana ekrandaki kutucuk da ona uyar. Ayarlar → Tema.', 'Geçişler bütün temalarda yenilendi: sayfa dokunduğun kutunun içinden büyüyerek açılır, geri dönünce o kutuya döner. Sekmeler yana kayar. Tema değişince yeni renk dokunduğun yerden ekrana yayılır.', 'Alttan açılan pencereyi parmağınla aşağı çekerek kapatabilirsin.', 'Deste sayfasının başı sadeleşti: sayılar, tek büyük tekrar düğmesi, altında üç kısa yol. Karttaki kısa yazılar artık boyu kadar yer kaplıyor; Koyu temada yazı kutuları da koyu.', 'Açık renkli sayfalarda telefonun üstündeki saat ve pil koyu yazılır; önceden zor seçiliyordu.'], go: 'modern' },
     { v: '0.54', items: ['Zihin haritası PDF\'inin eni ve boyu artık her zaman dengeli: sayfa A4 oranında, yatay ya da dik. Dallar uzun bir şerit gibi alt alta gitmez, yan yana sütunlara dizilir. Yazılar küçülmez, kartların sırası değişmez.', 'PDF\'te yeni seçenek: Sorular + kısa ve uzun cevaplar. Haritada sorunun tamamı, altında kısa cevabı, onun altında uzun cevabı birlikte basılır.', 'Haritayı kâğıtlara yayınca daha az kâğıt gidiyor. Fotoğraflı sorular çıktıda kırpılmıyor, bütünüyle görünüyor.'] },
@@ -18396,7 +18417,7 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
       days.push(widgetDay(k, E.tasksFor(cards, k, t0.getTime()).filter((t) => !lockedTask(t)), false));
     }
     const h24 = []; // zamanı henüz gelmemiş saatli tekrarlar: [zaman, kutu] (İlk 24 Saat, Hata Kutusu, Zernûcî, Tahkîm)
-    if (h24Live()) units().forEach((c) => { if (E.h24Active(c, now) && c.h24.next > now + E.H24_GRACE && !E.mainDue(c, E.toKey(new Date(c.h24.next))) && !heldAt(c, c.h24.next)) h24.push([c.h24.next, BOX.h24.name]); });
+    if (h24Live()) units().forEach((c) => { if (E.h24Active(c) && c.h24.next > now + E.H24_GRACE && !heldAt(c, c.h24.next)) h24.push([c.h24.next, BOX.h24.name]); });
     if (zLive()) units().forEach((c) => { if (!E.isLocked(c.box) && E.zOpen(c, d)) { const z = E.zState(c); if (z.next > now + E.H24_GRACE && !heldAt(c, z.next)) h24.push([z.next, trayOf(c.box)]); } });
     if (errLive()) units().forEach((c) => { const nx = E.wholeNext(c); if (nx > now && !heldAt(c, nx)) h24.push([nx, BOX.gunluk.name]); });
     h24.sort((p, q) => p[0] - q[0]);
@@ -18483,19 +18504,14 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
   /* kutucuğun günü açılınca ilk tekrar: gece sessiz saatleri bitince (sessiz saat yoksa hatırlatma saatinde) */
   function trayOpenAt(k) { const t0 = E.fromKey(k); t0.setHours(0, 0, 0, 0); const q = E.quietShift(t0.getTime()); return q > t0.getTime() ? q : E.quietShift(dailyAt(k).getTime()); }
   /* Saatli tekrarlar: İlk 24 Saat ile Zernûcî ve Tahkîm kutucukları (0.45) aynı kuralla. Her tekrarın zamanında bildirim; 5 dakika
-     içindekiler tek bildirimde birleşir. Kartın kendi tekrarı aynı gün geldiyse İlk 24 Saat için ayrıca bildirim yok: o gün bir kez
-     sorulur, bildirimi de kendi kutusunun adıyla gelir. */
+     içindekiler tek bildirimde birleşir. Kart bir anda tek kutudadır (0.57): İlk 24 Saat bitmeden sıradaki kutusunun bildirimi kurulmaz. */
   function clockNotes(h24On, zOn) {
     const now = nowMs(); const soon = now + 30000; const d = today(); const items = [];
     const add = (at, c, g, k, addr) => { if (at > soon && !heldAt(c, at)) items.push({ at, c, g, k, addr: addr || '', y: c.sub ? unitNo(c) : '' }); }; // y: sonradan eklenen bilgi (0.46)
     units().forEach((c) => {
       if (c.wholeDaily) { const nx = E.wholeNext(c); const at = nx ? E.quietShift(nx) : 0; if (h24On && at && !byDaily(at)) add(at, c, 'gunluk', errN(c)); return; } // Hata Kutusu (0.53): gece yalnızca bildirim bekler
-      const tray = !!E.STEPS[c.box] && !E.isLocked(c.box);
-      if (h24On && c.h24 && !c.h24.done && c.h24.next > soon) {
-        const at = c.h24.next; const main = E.mainDue(c, E.toKey(new Date(at)));
-        if (!main) { if (E.h24Active(c, at)) add(at, c, 'h24', (c.h24.n || 0) + 1); }
-        else if (!tray && !byDaily(at) && !E.isLocked(c.box)) add(at, c, c.box, 1);
-      }
+      const in24 = E.h24Active(c); const tray = !in24 && !!E.STEPS[c.box] && !E.isLocked(c.box);
+      if (h24On && in24 && c.h24.next > soon && !byDaily(c.h24.next)) add(c.h24.next, c, 'h24', (c.h24.n || 0) + 1);
       if (!zOn) return;
       if (tray) {
         const z = E.zState(c); const nd = E.zOpen(c, d) ? null : nextDate(c); const at = nd ? trayOpenAt(nd) : z.next;
@@ -18544,7 +18560,7 @@ body.lifting .slot--ed:not([data-slot="konu"]):not([data-slot="cevap"]) { border
         if (!ts.length) continue;
         const at = dailyAt(k);
         if (at.getTime() <= now + 30000) continue;
-        const cardsN = ts.filter((t) => !t.sub && (t.kind === 'card' || t.kind === 'whole')).length; const items = ts.length - cardsN;
+        const cardsN = ts.filter((t) => !t.sub && (t.kind === 'card' || t.kind === 'whole' || t.kind === 'h24')).length; const items = ts.length - cardsN;
         const parts = [cardsN ? cardsN + ' kart' : '', items ? items + ' bilgi' : ''].filter(Boolean).join(' ve ');
         /* hangi kutular: "İlk Gün", "Zernûcî, Yarı Hafta"… (en çok üçü) */
         const names = []; ts.forEach((t) => { const n = E.STEPS[t.group] ? trayOf(t.group) : BOX[t.group] ? BOX[t.group].name : ''; if (n && names.indexOf(n) < 0) names.push(n); });

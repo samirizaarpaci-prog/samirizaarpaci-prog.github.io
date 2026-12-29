@@ -1,5 +1,5 @@
 /* Bilgi Odası web sürümü: çevrimdışı çalışsın diye uygulama kabuğunu ve yazı tiplerini saklar. build.py üretir. */
-const VERSION = 'f23cb77885';
+const VERSION = 'bcd2af8384';
 const SHELL = 'bo-kabuk-' + VERSION;
 const EXTRA = 'bo-dis';
 const DOKU = 'bo-doku-d880959c0a'; // masa, kutu ve kâğıt resimleri: bir kez görülen saklanır, çevrimdışı da gelir
